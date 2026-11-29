@@ -47,7 +47,14 @@ class PriceEstimateView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        result = estimate_price(
+        # `return_trip: true` (publication d'un trajet retour) : fourchette sous
+        # le prix d'un transport dedie, voir pricing_return_trip.py.
+        estimer = estimate_price
+        if request.data.get('return_trip') in (True, 'true', '1', 1):
+            from ..pricing_return_trip import estimate_return_trip_price
+            estimer = estimate_return_trip_price
+
+        result = estimer(
             pickup_lat=pickup_lat,
             pickup_lng=pickup_lng,
             dropoff_lat=dropoff_lat,

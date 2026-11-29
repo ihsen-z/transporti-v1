@@ -21,6 +21,7 @@ import {
 } from './requestSchema';
 import { usePaymentConfig } from '@/features/payments/api/usePaymentConfig';
 import { paymentOptions } from './paymentOptions';
+import { parseAmount } from '@/shared/format/amount';
 
 // Toute la logique de la demande cliente. La feuille ne fait que composer.
 
@@ -161,7 +162,8 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
     if (!trip) return;
 
     const body: SendRequestBody = {
-      proposed_price: Number(values.price),
+      // Le schema garantit un montant lisible ; `?? 0` ne sert qu'au typage.
+      proposed_price: parseAmount(values.price) ?? 0,
       payment_method: values.method,
       description: values.description.trim(),
       goods_type: values.goodsType,

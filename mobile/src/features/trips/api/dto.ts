@@ -10,6 +10,9 @@ export interface EstimatePriceRequest {
   dropoff_lat: number;
   dropoff_lng: number;
   job_type: JobType;
+  // Vrai a la publication d'un trajet retour : fourchette SOUS le prix d'un
+  // transport dedie, bornee au plafond especes (pricing_return_trip.py).
+  return_trip?: boolean;
 }
 
 export interface EstimatePriceResponse {
@@ -18,6 +21,9 @@ export interface EstimatePriceResponse {
   distance_km: number;
   grid_source: string;
   base_calculated: number;
+  // Presents seulement quand `return_trip` est demande.
+  dedicated_reference?: number;
+  capped_by_cod?: boolean;
   error?: string;
 }
 

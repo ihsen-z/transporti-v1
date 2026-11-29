@@ -53,6 +53,17 @@ describe('publishSchema', () => {
     expect(chemins(valide({ priceMin: 'cher' }))).toContain('priceMin');
   });
 
+  it('accepte la virgule decimale du pave numerique', () => {
+    // Recette du 16/11 : « Montant invalide » sur des prix d'apparence juste.
+    expect(valide({ priceMin: '134,4', priceMax: '215,04' }).success).toBe(true);
+  });
+
+  it('dit « requis » et non « invalide » sur un prix vide', () => {
+    const r = valide({ priceMin: '' });
+    const messages = r.success ? [] : r.error.issues.map((i) => i.message);
+    expect(messages).toEqual(['trips.errors.required']);
+  });
+
   it('refuse une fourchette inversee, sur le champ haut', () => {
     expect(chemins(valide({ priceMin: '150', priceMax: '80' }))).toContain('priceMax');
   });

@@ -73,6 +73,8 @@ export function PublishReturnForm() {
         onPress={f.onSubmit}
         variant="cta"
         loading={f.publishPending}
+        // Publier pendant que l'estimation revient enverrait des prix vides.
+        disabled={f.estimatePending}
         style={s.submit}
       />
     </View>

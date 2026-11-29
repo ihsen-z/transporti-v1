@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { isAmount } from '@/shared/format/amount';
+
 // Schéma de la demande cliente sur un trajet retour (lot 6.1). Les messages
 // sont des CLÉS i18n, traduites au rendu — schéma statique, comme publishSchema.
 //
@@ -30,7 +32,8 @@ export const requestSchema = z
     day: z.string(),
     fromTime: z.string(),
     untilTime: z.string(),
-    price: z.string().regex(/^\d+(\.\d{1,2})?$/, 'search.errors.price'),
+    // Virgule decimale du pave numerique acceptee (voir amount.ts).
+    price: z.string().refine(isAmount, 'search.errors.price'),
     method: z.enum(['DIGITAL', 'COD']),
   })
   // Un jour choisi sans heures ne décrit aucun créneau : le transporteur
