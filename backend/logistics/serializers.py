@@ -1114,6 +1114,9 @@ class ReturnTripRequestSerializer(serializers.ModelSerializer):
     job_pickup = serializers.SerializerMethodField()
     job_dropoff = serializers.SerializerMethodField()
     job_date = serializers.DateTimeField(source='job.scheduled_time', read_only=True)
+    # Recette du 05/12 : sans l'etat de la course, une demande acceptee puis
+    # livree restait affichee « a payer » chez la cliente.
+    job_status = serializers.CharField(source='job.status', read_only=True)
 
     class Meta:
         from .models import ReturnTripRequest
@@ -1128,7 +1131,7 @@ class ReturnTripRequestSerializer(serializers.ModelSerializer):
             'goods_type', 'weight_kg', 'volume_m3',
             'pickup_address', 'pickup_governorate',
             'pickup_from', 'pickup_until',
-            'job_pickup', 'job_dropoff', 'job_date',
+            'job_pickup', 'job_dropoff', 'job_date', 'job_status',
             'created_at', 'updated_at',
         ]
         read_only_fields = fields

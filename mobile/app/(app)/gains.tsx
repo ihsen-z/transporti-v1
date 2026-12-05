@@ -22,6 +22,7 @@ import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { colors, spacing, fontSize, tracking } from '@/shared/theme';
 import { DebtBanner } from '@/features/wallet/components/DebtBanner';
+import { usePaymentConfig } from '@/features/payments/api/usePaymentConfig';
 
 // 5ᵉ onglet transporteur : le PORTEFEUILLE, pas un tableau de KPI.
 //
@@ -50,6 +51,7 @@ export default function GainsScreen() {
   // par corridor : c'est la meme question, « ou est ma valeur ».
   const fidelite = useLoyalClients(isTransporter);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const paiement = usePaymentConfig();
 
   const d = wallet.data;
 
@@ -65,24 +67,30 @@ export default function GainsScreen() {
       ) : (
         <>
           <DebtBanner />
-          {/* Solde retirable : la seule somme que la plateforme doit. */}
-          <Card style={styles.hero}>
-            <Txt style={styles.heroLabel}>{t('gains.available')}</Txt>
-            <Txt style={styles.heroValue}>
-              {formatAmount(d.available)}
-              <Txt style={styles.heroUnit}> TND</Txt>
-            </Txt>
-            <Button
-              testID="gains-withdraw"
-              label={t('wallet.withdraw')}
-              onPress={() => setWithdrawOpen(true)}
-              variant="cta"
-              disabled={d.available <= 0}
-            />
-            {d.available <= 0 ? (
-              <Txt style={styles.hint}>{t('wallet.nothing_to_withdraw')}</Txt>
-            ) : null}
-          </Card>
+          {/* Solde retirable : la seule somme que la plateforme doit.
+              Recette du 05/12 : en especes seules, rien ne passe par la
+              plateforme, et « Demander un retrait » a 0 TND laissait croire
+              le contraire. La carte ne s'affiche que s'il y a un paiement en
+              ligne ouvert ou un reliquat reellement retirable. */}
+          {paiement.online_payment_enabled || d.available > 0 ? (
+            <Card style={styles.hero}>
+              <Txt style={styles.heroLabel}>{t('gains.available')}</Txt>
+              <Txt style={styles.heroValue}>
+                {formatAmount(d.available)}
+                <Txt style={styles.heroUnit}> TND</Txt>
+              </Txt>
+              <Button
+                testID="gains-withdraw"
+                label={t('wallet.withdraw')}
+                onPress={() => setWithdrawOpen(true)}
+                variant="cta"
+                disabled={d.available <= 0}
+              />
+              {d.available <= 0 ? (
+                <Txt style={styles.hint}>{t('wallet.nothing_to_withdraw')}</Txt>
+              ) : null}
+            </Card>
+          ) : null}
 
           <View style={styles.grid}>
             <Card style={styles.tile}>

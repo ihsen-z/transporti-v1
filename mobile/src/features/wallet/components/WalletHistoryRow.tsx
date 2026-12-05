@@ -43,7 +43,12 @@ export function WalletHistoryRow({ entry }: { entry: WalletHistoryEntry }) {
           {isCredit ? '+' : '−'}
           {formatAmount(amount)} TND
         </Txt>
-        <Badge label={entry.status} variant="neutral" />
+        {/* Recette du 05/12 : le code brut (HELD, RELEASED) s'affichait tel quel.
+            Un statut inconnu reste lisible plutot que de disparaitre. */}
+        <Badge
+          label={t(`wallet.entry_status.${entry.status}`, { defaultValue: entry.status })}
+          variant="neutral"
+        />
       </View>
     </View>
   );

@@ -30,6 +30,8 @@ export interface TripRequest {
   job_pickup: string;
   job_dropoff: string;
   job_date: string;
+  /** Etat de la course (TransportJob.status) : COMPLETED une fois livree. */
+  job_status?: string;
   created_at: string;
   updated_at: string;
 }
@@ -154,6 +156,9 @@ export type OngletExpedition =
   | "en-cours"
   | "terminees";
 
+/** Etats d'une course qui ne demandent plus rien au client. */
+const COURSE_CLOSE = new Set(["COMPLETED", "CANCELLED"]);
+
 /** Ce qu'attend une demande envoyée, du point de vue du client. */
 export function ongletDeLaDemande(
   demande: TripRequest,
@@ -166,8 +171,11 @@ export function ongletDeLaDemande(
       // Une contre-proposition attend SA décision — l'onglet prioritaire.
       return "negociation";
     case "ACCEPTED":
-      // Acceptée : le paiement lui revient.
-      return "a-payer";
+      // Acceptee : le paiement lui revient — sauf course deja livree ou
+      // annulee (recette du 05/12), qui rejoint les terminees.
+      return demande.job_status && COURSE_CLOSE.has(demande.job_status)
+        ? "terminees"
+        : "a-payer";
     default:
       // REJECTED, CANCELLED : plus rien à faire.
       return "terminees";

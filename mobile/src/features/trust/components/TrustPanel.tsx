@@ -58,20 +58,23 @@ export function TrustPanel({ visible, onClose }: Props) {
       onClose={onClose}
       testID="trust-panel"
       scroll={false}
+      // Recette du 05/12 : rendue dans le contenu, la ligne « Statut » tombait
+      // sur le fond bleu fixe en texte sombre, donc illisible. Elle vit
+      // desormais DANS l'en-tete, en texte clair.
+      headerChildren={
+        <View style={styles.statusRow}>
+          <Txt style={styles.label}>{t('trust.status_label')}</Txt>
+          <Badge
+            label={t(`trust.status.${currentStatus}`)}
+            variant={statusVariant(currentStatus)}
+          />
+        </View>
+      }
     >
       {status.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          {/* Statut */}
-          <View style={styles.statusRow}>
-            <Txt style={styles.label}>{t('trust.status_label')}</Txt>
-            <Badge
-              label={t(`trust.status.${currentStatus}`)}
-              variant={statusVariant(currentStatus)}
-            />
-          </View>
-
           {/* Véhicule */}
           <Txt style={styles.section}>{t('trust.vehicle_title')}</Txt>
           <TextField
@@ -140,7 +143,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  label: { fontSize: fontSize.md, fontWeight: '600', color: colors.neutral[700] },
+  label: { fontSize: fontSize.md, fontWeight: '600', color: colors.onBlue[100] },
   section: {
     fontSize: fontSize.lg,
     fontWeight: '800',

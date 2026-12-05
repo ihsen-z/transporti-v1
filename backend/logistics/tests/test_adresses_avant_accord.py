@@ -174,3 +174,29 @@ class LibelleDuTrajetSurUneDemandeTests(APITestCase):
         lignes = r.data['results'] if isinstance(r.data, dict) else r.data
         self.assertEqual(lignes[0]['job_pickup'], 'Sfax')
         self.assertEqual(lignes[0]['job_dropoff'], 'Tunis')
+
+
+@override_settings(REST_FRAMEWORK=SANS_LIMITEUR)
+class EtatDeLaCourseSurUneDemandeTests(APITestCase):
+    """Recette du 05/12 : une course livree restait « a payer » chez la cliente."""
+
+    def test_la_cliente_voit_que_la_course_est_livree(self):
+        from logistics.models import ReturnTripRequest
+        transporteur = _user('etat-tr@t.tn', 'TRANSPORTER')
+        verify_transporter(transporteur)
+        cliente = _user('etat-cli@t.tn', 'CLIENT')
+        trajet = TransportJob.objects.create(
+            owner=transporteur, status='COMPLETED', job_type='TRANSPORT',
+            is_return_trip=True, pickup_governorate='Sfax', dropoff_governorate='Tunis',
+            scheduled_time=timezone.now() + timedelta(days=2))
+        ReturnTripRequest.objects.create(
+            job=trajet, client=cliente, status='ACCEPTED',
+            description='Deux palettes', proposed_price=Decimal('120'),
+            payment_method='COD')
+
+        self.client.force_authenticate(cliente)
+        r = self.client.get('/api/trip-requests/my/')
+
+        self.assertEqual(r.status_code, 200, r.data)
+        lignes = r.data['results'] if isinstance(r.data, dict) else r.data
+        self.assertEqual(lignes[0]['job_status'], 'COMPLETED')

@@ -32,6 +32,8 @@ export interface MyRequestDto {
   job_pickup: string;
   job_dropoff: string;
   job_date: string;
+  // Etat de la course (TransportJob.status) : COMPLETED une fois livree.
+  job_status?: string;
   created_at: string;
 }
 

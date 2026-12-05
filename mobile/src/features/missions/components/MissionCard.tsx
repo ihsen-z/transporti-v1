@@ -28,7 +28,14 @@ function formatWhen(iso: string): string {
   return `${dd}/${mm} ${hh}:${mi}`;
 }
 
-export function MissionCard({ mission }: { mission: MissionDto }) {
+interface MissionCardProps {
+  mission: MissionDto;
+  /** Vrai quand la carte est deja affichee DANS le detail de la mission : le
+   *  lien « Voir le detail » pointerait alors sur l'ecran lui-meme. */
+  dansLeDetail?: boolean;
+}
+
+export function MissionCard({ mission, dansLeDetail = false }: MissionCardProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const confirmStart = useConfirmStart();
@@ -88,7 +95,10 @@ export function MissionCard({ mission }: { mission: MissionDto }) {
           cette carte, le detail ne fait que SUIVRE. */}
       <Pressable
         testID={`mission-${mission.id}-open`}
-        onPress={() => router.push(`/mission/${mission.id}`)}
+        onPress={() => {
+          if (!dansLeDetail) router.push(`/mission/${mission.id}`);
+        }}
+        disabled={dansLeDetail}
         accessibilityRole="link"
         accessibilityLabel={t('missions.detail.open')}
         style={styles.route}
