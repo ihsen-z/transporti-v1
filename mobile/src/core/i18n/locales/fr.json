@@ -566,7 +566,7 @@
     "withdraw_confirm_title": "Retirer la demande",
     "withdraw_confirm_msg": "Le transporteur ne pourra plus y répondre. Vous pourrez en envoyer une nouvelle.",
     "tabs": {
-      "attente": "En attente de réponse",
+      "attente": "En attente",
       "negociation": "En négociation",
       "a-payer": "À payer",
       "terminees": "Terminées"

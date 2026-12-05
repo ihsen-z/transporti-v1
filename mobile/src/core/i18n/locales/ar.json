@@ -582,7 +582,7 @@
     "withdraw_confirm_title": "سحب الطلب",
     "withdraw_confirm_msg": "الناقل ما باش يقدر يجاوبك عليه. تنجم تبعث طلب جديد بعد.",
     "tabs": {
-      "attente": "في انتظار الرد",
+      "attente": "في الانتظار",
       "negociation": "قيد التفاوض",
       "a-payer": "في انتظار الدفع",
       "terminees": "منتهية"
