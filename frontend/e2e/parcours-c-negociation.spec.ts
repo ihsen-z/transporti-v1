@@ -7,6 +7,7 @@ import {
   preparerDemandesEnAttente,
   libererDemandesDuClient,
   garantirTrajetsRetourPublies,
+  lireReglages,
 } from "./fixtures/backend";
 
 /**
@@ -126,6 +127,11 @@ test.describe("Parcours C — la negociation converge", () => {
     page,
     request,
   }) => {
+    test.skip(
+      !(await lireReglages(request)).paiementEnLigne,
+      "paiement en ligne ferme par reglage (PAYMENT_GATEWAY=DISABLED) : " +
+        "l'ecran de paiement et son sequestre n'existent pas en especes seules",
+    );
     // Le test consomme la contre-proposition qu'il accepte : sans mise en
     // place, il passerait une fois puis echouerait, ce qui donnerait
     // l'illusion d'une regression.
@@ -204,9 +210,13 @@ test.describe("Parcours C — la negociation converge", () => {
     const cartes = page.getByTestId("demande-recue");
     await expect(cartes.first()).toBeVisible({ timeout: 15_000 });
 
-    const corridors = await cartes.allInnerTexts();
+    // Par l'identifiant du trajet, pas par le texte : deux trajets le meme
+    // jour sur le meme corridor rendent des cartes identiques a l'oeil.
+    const trajets = await cartes.evaluateAll((noeuds) =>
+      noeuds.map((n) => n.getAttribute("data-trajet")),
+    );
     expect(
-      new Set(corridors).size,
+      new Set(trajets).size,
       "les demandes doivent provenir de trajets distincts",
     ).toBeGreaterThan(1);
 

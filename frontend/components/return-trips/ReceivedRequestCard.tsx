@@ -41,6 +41,9 @@ export default function ReceivedRequestCard({
   return (
     <article
       data-testid="demande-recue"
+      // Identifiant du trajet : deux trajets le meme jour sur le meme corridor
+      // ont des cartes au texte identique ; les tests les distinguent par la.
+      data-trajet={demande.job}
       className={`border border-neutral-200 rounded-xl p-4 bg-white ${
         enCours ? "opacity-60" : ""
       }`}
