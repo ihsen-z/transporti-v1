@@ -6,6 +6,7 @@ import { useMyRequests } from '../api/useMyRequests';
 import { MyRequestCard } from './MyRequestCard';
 import { ongletDeLaDemande, type OngletDemande } from '../model/onglets';
 import { Txt } from '@/shared/ui/Txt';
+import { Card } from '@/shared/ui/Card';
 
 interface Props {
   /** Onglet actif. Sans lui, toutes les demandes sont affichées. */
@@ -29,9 +30,13 @@ export function MyRequestsList({ onglet }: Props = {}) {
       {requests.isLoading ? (
         <ActivityIndicator color={colors.brand[500]} />
       ) : data.length === 0 ? (
-        <Txt style={styles.empty} testID="mes-demandes-vide">
-          {onglet ? t(`my_requests.empty_tabs.${onglet}`) : t('my_requests.empty')}
-        </Txt>
+        // Dans une carte : le haut de la liste passe sur le bord du bandeau
+        // bleu, ou un texte gris pose a nu devenait illisible.
+        <Card>
+          <Txt style={styles.empty} testID="mes-demandes-vide">
+            {onglet ? t(`my_requests.empty_tabs.${onglet}`) : t('my_requests.empty')}
+          </Txt>
+        </Card>
       ) : (
         data.map((r: MyRequestDto) => <MyRequestCard key={r.id} request={r} />)
       )}
