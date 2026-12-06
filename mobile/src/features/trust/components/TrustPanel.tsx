@@ -6,6 +6,7 @@ import { Txt } from '@/shared/ui/Txt';
 import { TextField } from '@/shared/ui/TextField';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/Card';
 import { statusVariant } from '@/shared/ui/statusVariant';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import type { DocumentDto, VehicleSubmitBody, VerificationStatus } from '../api/dto';
@@ -58,56 +59,63 @@ export function TrustPanel({ visible, onClose }: Props) {
       onClose={onClose}
       testID="trust-panel"
       scroll={false}
+      // Recette du 05/12 : rendue dans le contenu, la ligne « Statut » tombait
+      // sur le fond bleu fixe en texte sombre, donc illisible. Elle vit
+      // desormais DANS l'en-tete, en texte clair.
+      headerChildren={
+        <View style={styles.statusRow}>
+          <Txt style={styles.label}>{t('trust.status_label')}</Txt>
+          <Badge
+            label={t(`trust.status.${currentStatus}`)}
+            variant={statusVariant(currentStatus)}
+          />
+        </View>
+      }
     >
       {status.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          {/* Statut */}
-          <View style={styles.statusRow}>
-            <Txt style={styles.label}>{t('trust.status_label')}</Txt>
-            <Badge
-              label={t(`trust.status.${currentStatus}`)}
-              variant={statusVariant(currentStatus)}
+          {/* Véhicule — dans une carte blanche : le fond bleu de l'en-tête
+              descend sous le haut du contenu (hauteur minimale du bandeau), et
+              un titre bleu posé à nu y disparaissait (recette du 05/12). */}
+          <Card style={styles.carte}>
+            <Txt style={styles.section}>{t('trust.vehicle_title')}</Txt>
+            <TextField
+              testID="trust-vehicle_type"
+              label={t('trust.vehicle_type')}
+              placeholder={t('trust.vehicle_type_ph')}
+              value={vtype}
+              onChangeText={setVtype}
+              autoCapitalize="sentences"
             />
-          </View>
-
-          {/* Véhicule */}
-          <Txt style={styles.section}>{t('trust.vehicle_title')}</Txt>
-          <TextField
-            testID="trust-vehicle_type"
-            label={t('trust.vehicle_type')}
-            placeholder={t('trust.vehicle_type_ph')}
-            value={vtype}
-            onChangeText={setVtype}
-            autoCapitalize="sentences"
-          />
-          <TextField
-            testID="trust-vehicle_capacity"
-            label={t('trust.vehicle_capacity')}
-            placeholder={t('trust.vehicle_capacity_ph')}
-            value={cap}
-            onChangeText={setCap}
-            keyboardType="numeric"
-          />
-          <TextField
-            testID="trust-vehicle_plate"
-            label={t('trust.vehicle_plate')}
-            placeholder={t('trust.vehicle_plate_ph')}
-            value={plate}
-            onChangeText={setPlate}
-            autoCapitalize="characters"
-          />
-          <Button
-            testID="trust-vehicle-save"
-            label={t('trust.vehicle_save')}
-            onPress={onSave}
-            variant="primary"
-            loading={submit.isPending}
-          />
-          {submit.isSuccess ? (
-            <Txt style={styles.saved}>{t('trust.vehicle_saved')}</Txt>
-          ) : null}
+            <TextField
+              testID="trust-vehicle_capacity"
+              label={t('trust.vehicle_capacity')}
+              placeholder={t('trust.vehicle_capacity_ph')}
+              value={cap}
+              onChangeText={setCap}
+              keyboardType="numeric"
+            />
+            <TextField
+              testID="trust-vehicle_plate"
+              label={t('trust.vehicle_plate')}
+              placeholder={t('trust.vehicle_plate_ph')}
+              value={plate}
+              onChangeText={setPlate}
+              autoCapitalize="characters"
+            />
+            <Button
+              testID="trust-vehicle-save"
+              label={t('trust.vehicle_save')}
+              onPress={onSave}
+              variant="primary"
+              loading={submit.isPending}
+            />
+            {submit.isSuccess ? (
+              <Txt style={styles.saved}>{t('trust.vehicle_saved')}</Txt>
+            ) : null}
+          </Card>
 
           {/* Documents */}
           <Txt style={styles.section}>{t('trust.docs_title')}</Txt>
@@ -134,13 +142,14 @@ export function TrustPanel({ visible, onClose }: Props) {
 
 const styles = StyleSheet.create({
   loader: { marginTop: spacing['2xl'] },
+  carte: { gap: spacing.md },
   content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, gap: spacing.md },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  label: { fontSize: fontSize.md, fontWeight: '600', color: colors.neutral[700] },
+  label: { fontSize: fontSize.md, fontWeight: '600', color: colors.onBlue[100] },
   section: {
     fontSize: fontSize.lg,
     fontWeight: '800',

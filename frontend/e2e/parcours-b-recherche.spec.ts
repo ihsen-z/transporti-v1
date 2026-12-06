@@ -5,6 +5,7 @@ import {
   CORRIDOR,
   libererDemandesDuClient,
   garantirTrajetsRetourPublies,
+  lireReglages,
 } from "./fixtures/backend";
 
 /**
@@ -65,7 +66,9 @@ test.describe("Parcours B — la recherche sans impasse", () => {
 
   test("une recherche sans resultat propose deux sorties nommees", async ({
     page,
+    request,
   }) => {
+    const { canalClassique } = await lireReglages(request);
     await seConnecter(page, "client");
     await page.goto("/recherche");
 
@@ -82,7 +85,13 @@ test.describe("Parcours B — la recherche sans impasse", () => {
     // Les deux sorties doivent exister ET etre de poids comparable. Ni l'une ni
     // l'autre n'est un lot de consolation : c'est le point de bifurcation le
     // plus important du parcours client (IA-3).
-    await expect(page.getByTestId("recherche-repli-publier")).toBeVisible();
+    // Canal classique ferme (lancement) : il ne reste que l'alerte — publier
+    // une demande menerait a un formulaire ferme. Le cul-de-sac reste exclu.
+    if (canalClassique) {
+      await expect(page.getByTestId("recherche-repli-publier")).toBeVisible();
+    } else {
+      await expect(page.getByTestId("recherche-repli-publier")).toHaveCount(0);
+    }
     await expect(page.getByTestId("recherche-repli-alerte")).toBeVisible();
 
     // L'etat vide n'est pas une erreur : aucun role d'alerte ne doit etre pose.
@@ -94,7 +103,12 @@ test.describe("Parcours B — la recherche sans impasse", () => {
 
   test("la branche de repli mene a une demande pre-remplie", async ({
     page,
+    request,
   }) => {
+    test.skip(
+      !(await lireReglages(request)).canalClassique,
+      "canal classique ferme par reglage (CLASSIC_CHANNEL_ENABLED=False) : pas de demande classique a pre-remplir",
+    );
     await seConnecter(page, "client");
     await page.goto("/recherche");
 

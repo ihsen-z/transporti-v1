@@ -37,11 +37,17 @@ export default function MesDemandesScreen() {
   return (
     <AppScreen
       testID="mes-demandes-screen"
-      header={<AppHeader title={t('my_requests.title')} />}
+      // Les onglets vivent DANS l'en-tete : le bandeau bleu grandit avec eux.
+      // Poses dans le contenu, leur seconde ligne chevauchait le bord du
+      // bandeau (recette du 05/12).
+      header={
+        <AppHeader title={t('my_requests.title')}>
+          <MyRequestsTabs actif={onglet} compteurs={compteurs} onSelect={setOnglet} />
+        </AppHeader>
+      }
       refreshControl={queryRefreshControl(requests)}
       contentPaddingBottom={margeBasse}
     >
-      <MyRequestsTabs actif={onglet} compteurs={compteurs} onSelect={setOnglet} />
       <MyRequestsList onglet={onglet} />
     </AppScreen>
   );

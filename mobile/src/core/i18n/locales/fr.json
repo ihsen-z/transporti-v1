@@ -542,7 +542,8 @@
       "ACCEPTED": "Acceptée",
       "REJECTED": "Refusée",
       "CANCELLED": "Annulée",
-      "EXPIRED": "Expirée"
+      "EXPIRED": "Expirée",
+      "DELIVERED": "Livrée"
     },
     "proposed": "Proposé : {{price}} TND",
     "countered": "Contre-proposition : {{price}} TND",
@@ -565,7 +566,7 @@
     "withdraw_confirm_title": "Retirer la demande",
     "withdraw_confirm_msg": "Le transporteur ne pourra plus y répondre. Vous pourrez en envoyer une nouvelle.",
     "tabs": {
-      "attente": "En attente de réponse",
+      "attente": "En attente",
       "negociation": "En négociation",
       "a-payer": "À payer",
       "terminees": "Terminées"
@@ -575,7 +576,9 @@
       "negociation": "Aucune contre-proposition à décider.",
       "a-payer": "Aucune demande acceptée à payer.",
       "terminees": "Aucune demande terminée."
-    }
+    },
+    "delivered": "Course livrée. Vous pouvez laisser un avis.",
+    "cancelled_job": "Course annulée."
   },
   "messaging": {
     "empty": "Aucune conversation.",
@@ -785,6 +788,18 @@
       "forbidden": "Action non autorisée.",
       "network": "Connexion impossible. Vérifiez votre réseau.",
       "unknown": "Une erreur est survenue."
+    },
+    "entry_status": {
+      "INITIATED": "Initié",
+      "HELD": "Bloqué",
+      "RELEASED": "Versé",
+      "REFUNDED": "Remboursé",
+      "FAILED": "Échoué",
+      "REQUESTED": "Demandé",
+      "PROCESSING": "En cours",
+      "PAID": "Payé",
+      "REJECTED": "Refusé",
+      "COLLECTED": "Encaissé"
     }
   },
   "tracking": {
@@ -862,7 +877,7 @@
       "steps": {
         "verifier": {
           "title": "Vérifiez votre identité",
-          "body": "Sans vérification, aucune de vos offres ne peut être acceptée, et le paiement sécurisé est indisponible."
+          "body": "Sans vérification, vous ne pouvez ni publier de retour ni accepter de demande."
         },
         "publier": {
           "title": "Publiez votre premier retour",

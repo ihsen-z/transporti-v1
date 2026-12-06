@@ -30,6 +30,12 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
 
   const isCountered = request.status === 'COUNTERED';
   const accepted = request.status === 'ACCEPTED' || accept.isSuccess;
+  // Etat de la COURSE, pas de la demande : une demande reste ACCEPTED apres
+  // la livraison. Recette du 05/12 : la carte disait encore « paiement en
+  // especes a la livraison » sur une course livree.
+  const livree = request.job_status === 'COMPLETED';
+  const annulee = request.job_status === 'CANCELLED';
+  const statutAffiche = livree ? 'DELIVERED' : annulee ? 'CANCELLED' : request.status;
   // Retirable tant que le transporteur n'a pas encore répondu (ou vient de
   // contre-proposer) — TripRequestCancelView refuse tout autre état.
   const withdrawable =
@@ -64,7 +70,7 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
   return (
     <Card>
       <View style={styles.headerRow}>
-        <Badge label={t(`my_requests.status.${request.status}`)} variant={statusVariant(request.status)} />
+        <Badge label={t(`my_requests.status.${statutAffiche}`)} variant={statusVariant(livree ? 'COMPLETED' : statutAffiche)} />
         <Txt style={styles.when}>{formatWhen(request.job_date)}</Txt>
       </View>
       <View style={styles.route}>
@@ -106,9 +112,13 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
       {accepted ? (
         <View style={styles.block}>
           <Txt style={styles.payment}>
-            {request.payment_method === 'DIGITAL'
-              ? t('my_requests.accepted_digital')
-              : t('my_requests.accepted_cod')}
+            {livree
+              ? t('my_requests.delivered')
+              : annulee
+                ? t('my_requests.cancelled_job')
+                : request.payment_method === 'DIGITAL'
+                  ? t('my_requests.accepted_digital')
+                  : t('my_requests.accepted_cod')}
           </Txt>
           {/* Tout ce qui suit l'acceptation — PIN, paiement, suivi, avis,
               litige — vit maintenant dans l'écran de mission. La carte

@@ -1,4 +1,4 @@
-import { test, expect, seConnecter } from "./fixtures/backend";
+import { test, expect, seConnecter, lireReglages } from "./fixtures/backend";
 
 /**
  * C5.9 — le carnet d'adresses.
@@ -113,7 +113,12 @@ test.describe("C5.9 — carnet d'adresses", () => {
 
   test("LE POINT DE LA FONCTIONNALITE : le carnet remplit le formulaire", async ({
     page,
+    request,
   }) => {
+    test.skip(
+      !(await lireReglages(request)).canalClassique,
+      "canal classique ferme par reglage (CLASSIC_CHANNEL_ENABLED=False) : le formulaire /demandes/nouvelle est redirige",
+    );
     // Sans ce test, tout le reste pourrait passer avec un carnet parfaitement
     // gere et parfaitement inutile.
     await seConnecter(page, "client");

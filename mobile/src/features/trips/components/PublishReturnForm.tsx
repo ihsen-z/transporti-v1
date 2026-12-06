@@ -1,3 +1,4 @@
+import { DebtBanner } from '@/features/wallet/components/DebtBanner';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +40,10 @@ export function PublishReturnForm() {
   return (
     <View style={s.form}>
       {f.showVerificationNotice ? <VerificationNotice /> : null}
+      {/* Recette du 05/12 : un transporteur bloque pour dette remplissait tout
+          le formulaire avant d'etre refuse. Le meme bandeau que sur l'Accueil
+          le previent d'emblee (rien ne s'affiche sous le seuil d'alerte). */}
+      <DebtBanner />
       <RouteSection
         control={f.control}
         errors={f.errors}
@@ -73,6 +78,8 @@ export function PublishReturnForm() {
         onPress={f.onSubmit}
         variant="cta"
         loading={f.publishPending}
+        // Publier pendant que l'estimation revient enverrait des prix vides.
+        disabled={f.estimatePending}
         style={s.submit}
       />
     </View>

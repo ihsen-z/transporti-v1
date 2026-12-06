@@ -16,6 +16,20 @@ jest.mock('@/features/tracking/api/useJobDetail', () => ({
 jest.mock('@/features/requests/api/useJobRequests', () => ({
   useJobRequests: () => mockUseJobRequests(),
 }));
+const mockUseMyMissions = jest.fn();
+jest.mock('../api/useMyMissions', () => ({
+  useMyMissions: () => mockUseMyMissions(),
+}));
+// La carte d'actions a ses propres hooks (mutations) : on la remplace par un
+// temoin, ce test ne verifie que sa PRESENCE dans le detail.
+jest.mock('./MissionCard', () => {
+  const { Text } = jest.requireActual('react-native');
+  return {
+    MissionCard: ({ mission }: { mission: { id: number } }) => (
+      <Text testID={`carte-actions-${mission.id}`}>actions</Text>
+    ),
+  };
+});
 
 function demande(over: Partial<TripRequestDto> = {}): TripRequestDto {
   return {
@@ -62,6 +76,7 @@ beforeEach(() => {
 });
 
 describe('TransporterMissionView', () => {
+  beforeEach(() => mockUseMyMissions.mockReturnValue({ data: [] }));
   it('affiche le corridor et le deroule de la mission', () => {
     render(<TransporterMissionView jobId={8} />);
     expect(screen.getByText('Sousse → Tunis')).toBeTruthy();
@@ -88,12 +103,18 @@ describe('TransporterMissionView', () => {
     expect(screen.queryByTestId('demande-marchandise')).toBeNull();
   });
 
-  it('ne duplique PAS les actions de la carte d accueil', () => {
-    // L'ecran SUIT la mission, il ne la pilote pas : dupliquer la cloture
-    // ferait deux sources pour la meme mutation.
+  it('affiche les actions de la mission tant qu elle est active', () => {
+    // Recette du 05/12 : le detail n'avait aucun bouton. Il reprend la MEME
+    // carte que l'Accueil : une seule source pour chaque mutation.
+    mockUseMyMissions.mockReturnValue({ data: [{ id: 8 }] });
     render(<TransporterMissionView jobId={8} />);
-    expect(screen.queryByText('Marquer livré')).toBeNull();
-    expect(screen.queryByText('Code de livraison (4 chiffres)')).toBeNull();
+    expect(screen.getByTestId('carte-actions-8')).toBeTruthy();
+  });
+
+  it('n affiche pas d actions sur une mission terminee', () => {
+    mockUseMyMissions.mockReturnValue({ data: [] });
+    render(<TransporterMissionView jobId={8} />);
+    expect(screen.queryByTestId('carte-actions-8')).toBeNull();
   });
 
   it('rend une sortie quand la mission est inatteignable', () => {

@@ -9,6 +9,8 @@ import { RouteUnavailable } from '@/shared/ui/RouteUnavailable';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import { useJobDetail } from '@/features/tracking/api/useJobDetail';
 import { useJobRequests } from '@/features/requests/api/useJobRequests';
+import { useMyMissions } from '../api/useMyMissions';
+import { MissionCard } from './MissionCard';
 import { MissionTimeline } from '@/features/tracking/components/MissionTimeline';
 import { RequestGoodsSummary } from '@/features/requests/components/RequestGoodsSummary';
 import type { TripRequestDto } from '@/features/requests/api/dto';
@@ -30,10 +32,11 @@ interface Props {
  * ne conviendrait pas, il rend `null` pour le propriétaire par construction —
  * c'est la demande DU CLIENT.
  *
- * L'écran SUIT une mission, il ne la pilote pas : les actions (démarrer,
- * clôturer par PIN, annuler, ouvrir un litige) restent sur `MissionCard`. Les
- * dupliquer ici ferait deux sources pour la même mutation, donc deux états à
- * tenir d'accord — l'objection que le code oppose déjà aux listes dupliquées.
+ * Recette du 05/12 : le transporteur ouvrait sa mission et n'y trouvait AUCUN
+ * bouton — démarrer et livrer n'existaient que sur la carte de l'accueil. Le
+ * détail affiche donc désormais cette MÊME `MissionCard` (mêmes hooks, mêmes
+ * mutations) tant que la mission est active : une seule source pour chaque
+ * action, comme avant, mais accessible là où on la cherche.
  *
  * L'argent n'y figure pas non plus, et c'est délibéré : le détail sert le prix
  * client et le taux de commission, mais PAS le net. Le calculer ici violerait
@@ -44,6 +47,8 @@ export function TransporterMissionView({ jobId }: Props) {
   const { t } = useTranslation();
   const job = useJobDetail(jobId);
   const demandes = useJobRequests(jobId);
+  // Les missions actives portent le net et l'etat d'action (DTO de la carte).
+  const actives = useMyMissions();
 
   if (job.isError) return <RouteUnavailable />;
   if (job.isLoading || !job.data) return <SkeletonList />;
@@ -54,8 +59,11 @@ export function TransporterMissionView({ jobId }: Props) {
   const acceptee =
     (demandes.data ?? []).find((r: TripRequestDto) => r.status === 'ACCEPTED') ?? null;
 
+  const active = (actives.data ?? []).find((m) => m.id === jobId) ?? null;
+
   return (
     <View style={s.contenu}>
+      {active ? <MissionCard mission={active} dansLeDetail /> : null}
       <Card>
         <View style={s.enTete}>
           <Txt style={s.corridor} numberOfLines={2}>

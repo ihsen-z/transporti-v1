@@ -1,4 +1,4 @@
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { Button } from '@/shared/ui/Button';
@@ -11,6 +11,7 @@ import { ScheduleSection } from './request/ScheduleSection';
 import { PriceSection } from './request/PriceSection';
 import { requestStyles as s } from './request/requestStyles';
 import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useKeyboardHeight } from '@/shared/ui/useKeyboardHeight';
 import { spacing } from '@/shared/theme';
 
 interface Props {
@@ -31,6 +32,17 @@ export function SendRequestSheet({ trip, onClose }: Props) {
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
   const sheetPadding = useSheetBottomPadding(spacing.xl);
 
+  // Clavier ouvert : la feuille remonte de sa hauteur et se limite à l'espace
+  // restant au-dessus, pour que le champ en cours de saisie (le prix, tout en
+  // bas) reste visible. Le ScrollView ramène alors le champ actif à l'écran.
+  // La barre de gestes est sous le clavier : sa marge n'a plus lieu d'être.
+  const clavier = useKeyboardHeight();
+  const { height: hauteurEcran } = useWindowDimensions();
+  const decalageClavier =
+    clavier > 0
+      ? { marginBottom: clavier, maxHeight: (hauteurEcran - clavier) * 0.9, paddingBottom: spacing.xl }
+      : { paddingBottom: sheetPadding };
+
   return (
     <Modal
       visible={trip !== null}
@@ -46,7 +58,7 @@ export function SendRequestSheet({ trip, onClose }: Props) {
             l'arbre d'accessibilité, donc la demande était impossible à
             envoyer. `onStartShouldSetResponder` suffit à empêcher le tap de
             remonter au fond, sans confisquer le glissement. */}
-        <View style={[s.sheet, { paddingBottom: sheetPadding }]} onStartShouldSetResponder={() => true}>
+        <View style={[s.sheet, decalageClavier]} onStartShouldSetResponder={() => true}>
           {f.isSuccess ? (
             <View style={s.successBox}>
               <Txt style={s.successText}>{t('search.request.success')}</Txt>

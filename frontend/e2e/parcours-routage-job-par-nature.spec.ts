@@ -4,6 +4,7 @@ import {
   seConnecter,
   garantirTrajetsRetourPublies,
   CORRIDOR,
+  lireReglages,
 } from "./fixtures/backend";
 
 /**
@@ -43,7 +44,12 @@ test.describe("Detail d'un job — separation par nature", () => {
 
   test("le retour arriere depuis la resolution ne reboucle pas", async ({
     page,
+    request,
   }) => {
+    test.skip(
+      !(await lireReglages(request)).canalClassique,
+      "canal classique ferme par reglage (CLASSIC_CHANNEL_ENABLED=False) : /demandes est redirige vers les demandes recues",
+    );
     await seConnecter(page, "client");
     await page.goto("/demandes");
 

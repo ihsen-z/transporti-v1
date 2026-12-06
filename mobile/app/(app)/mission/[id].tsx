@@ -182,7 +182,9 @@ export default function MissionScreen() {
             {/* Le PIN vient désormais du détail du job : il survit au
                 rechargement de l'écran, alors qu'il n'existait auparavant que
                 dans la réponse d'une mutation — donc perdu au premier refresh. */}
-            {d.delivery_pin ? (
+            {/* Le code ne sert qu'a clore la livraison : une fois la course
+                terminee ou annulee, l'afficher n'a plus de sens (recette du 05/12). */}
+            {d.delivery_pin && d.status !== 'COMPLETED' && d.status !== 'CANCELLED' ? (
               <Card style={styles.pinBox}>
                 <Txt style={styles.pinLabel}>{t('tracking.pin_label')}</Txt>
                 <Txt style={styles.pinValue}>{d.delivery_pin}</Txt>

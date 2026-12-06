@@ -30,9 +30,12 @@ export const ONGLETS_DEMANDES: OngletDemande[] = [
   'terminees',
 ];
 
+/** Etats d'une course qui ne demandent plus rien au client. */
+const COURSE_CLOSE = new Set(['COMPLETED', 'CANCELLED']);
+
 /** Ce qu'attend une demande envoyée, du point de vue du client. */
 export function ongletDeLaDemande(
-  demande: Pick<MyRequestDto, 'status'>,
+  demande: Pick<MyRequestDto, 'status'> & Partial<Pick<MyRequestDto, 'job_status'>>,
 ): OngletDemande {
   const statut: MyRequestStatus = demande.status;
   switch (statut) {
@@ -43,8 +46,12 @@ export function ongletDeLaDemande(
       // Une contre-proposition attend SA décision — l'onglet prioritaire.
       return 'negociation';
     case 'ACCEPTED':
-      // Acceptée : le paiement lui revient.
-      return 'a-payer';
+      // Acceptee : le paiement lui revient — sauf si la course est deja
+      // livree ou annulee (recette du 05/12 : une course COD livree restait
+      // « a payer »). Plus rien a faire : elle rejoint les terminees.
+      return demande.job_status && COURSE_CLOSE.has(demande.job_status)
+        ? 'terminees'
+        : 'a-payer';
     default:
       // REJECTED, CANCELLED : plus rien à faire.
       return 'terminees';
@@ -53,7 +60,7 @@ export function ongletDeLaDemande(
 
 /** Nombre de demandes par onglet, pour la pastille de comptage. */
 export function compterParOnglet(
-  demandes: Pick<MyRequestDto, 'status'>[],
+  demandes: (Pick<MyRequestDto, 'status'> & Partial<Pick<MyRequestDto, 'job_status'>>)[],
 ): Record<OngletDemande, number> {
   const compteurs: Record<OngletDemande, number> = {
     attente: 0,

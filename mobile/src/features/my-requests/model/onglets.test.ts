@@ -28,6 +28,13 @@ describe('ongletDeLaDemande', () => {
     },
   );
 
+  it('range une course acceptee puis livree dans les terminees', () => {
+    // Recette du 05/12 : une course COD livree restait « a payer ».
+    expect(ongletDeLaDemande({ status: 'ACCEPTED', job_status: 'COMPLETED' })).toBe('terminees');
+    expect(ongletDeLaDemande({ status: 'ACCEPTED', job_status: 'CANCELLED' })).toBe('terminees');
+    expect(ongletDeLaDemande({ status: 'ACCEPTED', job_status: 'IN_PROGRESS' })).toBe('a-payer');
+  });
+
   it('couvre TOUS les statuts du contrat, sans trou', () => {
     // Un statut ajouté au DTO sans règle ici tomberait silencieusement dans
     // « terminees » et disparaîtrait de la vue du client.

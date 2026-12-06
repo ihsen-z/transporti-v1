@@ -92,3 +92,12 @@ describe.each([
     expect(formesPlurielles.length).toBeGreaterThan(0);
   });
 });
+
+describe('pluriels arabes', () => {
+  it("n'utilisent jamais le suffixe _plural, ignoré en arabe", () => {
+    // Recette du 05/12 : « باقي 3 خطوة ». En v3, l'arabe lit `_0`..`_5` ; une
+    // clé `_plural` y est morte et le singulier s'affiche pour tout nombre.
+    const plat = aplatir(ar);
+    expect(Object.keys(plat).filter((cle) => cle.endsWith('_plural'))).toEqual([]);
+  });
+});

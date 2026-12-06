@@ -20,6 +20,46 @@ import {
 export const BACKEND_URL =
   process.env.E2E_BACKEND_URL ?? "http://localhost:8000";
 
+/** Interrupteurs de la plateforme (GET /api/v1/payments/config/). */
+export interface ReglagesPlateforme {
+  /** Canal classique (annonces + offres) ouvert. */
+  canalClassique: boolean;
+  /** Paiement en ligne (sequestre) ouvert. */
+  paiementEnLigne: boolean;
+}
+
+/**
+ * Lit les interrupteurs du serveur. Le lancement se fait en especes, canal
+ * classique ferme (PR #20) : un test qui suppose ces fonctions ouvertes doit
+ * le DIRE et s'ignorer avec ce motif, pas echouer comme une regression.
+ * Serveur muet : on retient l'etat de lancement (tout ferme), le plus sur.
+ */
+export async function lireReglages(
+  request: APIRequestContext,
+): Promise<ReglagesPlateforme> {
+  try {
+    const reponse = await request.get(`${BACKEND_URL}/api/v1/payments/config/`);
+    if (!reponse.ok()) return { canalClassique: false, paiementEnLigne: false };
+    const corps = (await reponse.json()) as {
+      classic_channel_enabled?: boolean;
+      online_payment_enabled?: boolean;
+    };
+    return {
+      canalClassique: corps.classic_channel_enabled === true,
+      paiementEnLigne: corps.online_payment_enabled === true,
+    };
+  } catch {
+    return { canalClassique: false, paiementEnLigne: false };
+  }
+}
+
+/** Mode de paiement que le serveur acceptera pour une demande de test. */
+async function modeDePaiementAccepte(
+  request: APIRequestContext,
+): Promise<"DIGITAL" | "COD"> {
+  return (await lireReglages(request)).paiementEnLigne ? "DIGITAL" : "COD";
+}
+
 /**
  * Comptes de test, crees par `python manage.py seed_test_data`.
  *
@@ -224,7 +264,7 @@ export async function preparerContrePropositionEnAttente(
         data: {
           description: "Preparation de test",
           proposed_price: "85.00",
-          payment_method: "DIGITAL",
+          payment_method: await modeDePaiementAccepte(request),
         },
       },
     );
@@ -333,7 +373,7 @@ export async function preparerDemandesEnAttente(
         data: {
           description: "Preparation de test",
           proposed_price: "85.00",
-          payment_method: "DIGITAL",
+          payment_method: await modeDePaiementAccepte(request),
         },
       },
     );

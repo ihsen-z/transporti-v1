@@ -14,6 +14,7 @@ import { usePublishReturnTrip } from '../../api/usePublishReturnTrip';
 import { isKycRequired, refusalText } from '@/core/api/refusalText';
 import { needsVerificationNotice } from '@/features/trust/data/verification';
 import { publishSchema, type FormOption, type PublishFormValues } from './publishSchema';
+import { parseAmount } from '@/shared/format/amount';
 import {
   useVehiclePrefill,
   capaciteStructuree,
@@ -120,6 +121,7 @@ export function usePublishTripForm() {
         dropoff_lat: d.lat,
         dropoff_lng: d.lng,
         job_type: jobType,
+        return_trip: true,
       },
       {
         onSuccess: (reponse) => {
@@ -153,8 +155,9 @@ export function usePublishTripForm() {
       dropoff_lng: d.lng,
       scheduled_time: toScheduledTime(values.day, values.time),
       description: values.description,
-      price_tnd_min: Number(values.priceMin),
-      price_tnd_max: Number(values.priceMax),
+      // Le schema garantit deux montants lisibles ; `?? 0` ne sert qu'au typage.
+      price_tnd_min: parseAmount(values.priceMin) ?? 0,
+      price_tnd_max: parseAmount(values.priceMax) ?? 0,
       available_capacity: values.capacity,
       // B-2 — capacité structurée, en plus du libellé texte. Omise quand elle
       // n'est pas réellement connue : on n'invente jamais un chiffre.
