@@ -31,7 +31,15 @@ export function LegalPage({
     <>
       <Header />
       <main className="bg-surface">
-        <div className="mx-auto max-w-3xl px-5 py-14 sm:px-6 sm:py-20 lg:px-8">
+        {/* Ces textes n'existent qu'en français. On fixe donc leur sens de
+            lecture (gauche à droite) : sans cela, quand le site est en arabe,
+            le français s'aligne à droite et sa ponctuation passe en début
+            de ligne. L'en-tête et le pied de page, eux, restent en arabe. */}
+        <div
+          lang="fr"
+          dir="ltr"
+          className="mx-auto max-w-3xl px-5 py-14 text-left sm:px-6 sm:py-20 lg:px-8"
+        >
           <h1 className="text-[28px] font-extrabold tracking-title text-ink-900 sm:text-[34px]">
             {titre}
           </h1>

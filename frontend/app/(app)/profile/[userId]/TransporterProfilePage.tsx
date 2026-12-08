@@ -635,7 +635,7 @@ export default function TransporterProfilePage({
 
               {/* Verified badge */}
               {t.is_verified && (
-                <div className="absolute top-4 end-4 flex items-center gap-1.5 bg-accent-500/90 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg z-10">
+                <div className="absolute top-4 end-4 flex items-center gap-1.5 bg-accent-500 text-sur-action text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg z-10">
                   <BadgeCheck className="w-3.5 h-3.5" />
                   {t_i18n.profile.verified}
                 </div>
@@ -874,7 +874,7 @@ export default function TransporterProfilePage({
                               }
                               className={`text-xs px-2.5 py-1.5 rounded-full border transition-all ${
                                 selected
-                                  ? "bg-accent-500/80 border-accent-400 text-white font-semibold"
+                                  ? "bg-accent-500 border-accent-400 text-sur-action font-semibold"
                                   : "bg-white/5 border-white/15 text-white/50 hover:bg-white/10"
                               }`}
                             >

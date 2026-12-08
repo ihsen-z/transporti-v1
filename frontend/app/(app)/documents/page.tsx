@@ -450,7 +450,7 @@ export default function VerificationPage() {
               <button
                 onClick={handleSubmitReview}
                 disabled={!hasDocuments}
-                className="w-full py-3.5 bg-green-500 text-white rounded-xl font-bold hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:shadow-lg"
+                className="w-full py-3.5 bg-action text-sur-action rounded-xl font-bold hover:bg-action-survol disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:shadow-lg"
               >
                 {t.verify.submitForReview}
               </button>
