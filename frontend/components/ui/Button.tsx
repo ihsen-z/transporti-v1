@@ -74,10 +74,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 /* Hauteurs de la charte : 56px pour une action pleine largeur, 44px ailleurs.
-   Tous les boutons sont des pilules. La taille `sm` monte à 40px : c'est le
-   plus petit bouton qu'on accepte encore de viser au doigt. */
+   Tous les boutons sont des pilules. Même la taille `sm` garde 44px de haut :
+   c'est la cible minimale pour un doigt (WCAG 2.5.5) ; seuls le texte et les
+   marges rétrécissent. */
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-[40px] px-4 text-[13px] rounded-cta gap-1.5",
+  sm: "min-h-[44px] px-4 text-[13px] rounded-cta gap-1.5",
   md: "min-h-[44px] px-5 text-[14.5px] rounded-cta gap-2",
   lg: "min-h-[56px] px-7 text-[16.5px] rounded-cta gap-2",
 };

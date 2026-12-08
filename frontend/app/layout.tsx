@@ -58,11 +58,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    // La variable de police est posée sur <html>, pas sur <body> : `--font-sans`
+    // est définie à la racine et s'appuie sur `--font-readex`. Posée sur
+    // <body>, elle manquait à la racine et l'arabe retombait sur Times.
+    <html lang="fr" className={readex.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
-      <body className={`${readex.variable} font-sans`}>
+      <body className="font-sans">
         <AppI18nProvider>
           <AuthProvider>
             <NotificationProvider>

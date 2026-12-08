@@ -68,8 +68,14 @@ export const keyframes: Record<
 > = {
   /* Arrivée d'une carte ou d'une ligne de liste : 8 px, pas davantage. */
   entre: { from: { opacity: "0", transform: "translateY(8px)" } },
-  /* Arrivée d'un message ou d'un panneau latéral : 12 px. */
-  glisse: { from: { opacity: "0", transform: "translateX(12px)" } },
+  /* Arrivée d'un message ou d'un panneau latéral : 12 px. Le sens suit la
+     langue (--lv-sens vaut -1 en arabe, voir globals.css). */
+  glisse: {
+    from: {
+      opacity: "0",
+      transform: "translateX(calc(12px * var(--lv-sens, 1)))",
+    },
+  },
   /* Apparition d'une pastille de statut. */
   pop: { from: { opacity: "0", transform: "scale(0.6)" } },
   /* La ligne droite d'une carte s'étire depuis le départ. */

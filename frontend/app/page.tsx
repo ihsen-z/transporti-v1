@@ -70,8 +70,9 @@ export default function Home() {
           <div className="halo halo--green !top-[60px]" aria-hidden />
           <div className="halo halo--orange !top-[240px]" aria-hidden />
 
-          <div className="relative z-[1] mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8 lg:py-24">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="relative z-[1] mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-20 lg:px-8 lg:py-24">
+            {/* Sur mobile, marges réduites pour que la ligne reste au-dessus du pli. */}
+            <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
               <div className="animate-fade-in-up">
                 <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.16] px-3.5 py-1.5 text-[12.5px] font-semibold">
                   <span className="h-2 w-2 rounded-full bg-green-300" />
@@ -194,7 +195,9 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="hidden md:block animate-fade-in-up delay-200">
+              {/* Visible aussi sur mobile : la ligne est la signature de la charte.
+                  Sur petit écran, seuls les deux encadrés sont masqués. */}
+              <div className="animate-fade-in-up delay-200">
                 <div className="relative">
                   <div className="glass">
                     <div className="flex flex-col gap-3">
@@ -207,7 +210,7 @@ export default function Home() {
                         distance="270 km"
                         className="px-1 pb-2 pt-1"
                       />
-                      <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
+                      <div className="hidden items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4 md:flex">
                         <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-green-500">
                           <svg
                             className="w-6 h-6 text-white"
@@ -232,7 +235,7 @@ export default function Home() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
+                      <div className="hidden items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4 md:flex">
                         <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-blue-600">
                           <svg
                             className="w-6 h-6 text-white"
@@ -337,7 +340,7 @@ export default function Home() {
                   title: l.step3Title,
                   desc: l.step3Desc,
                   color: "bg-ink-900",
-                  bgColor: "bg-cta-50",
+                  bgColor: "bg-neutral-100",
                 },
               ].map((item, i) => (
                 <AnimatedSection key={item.step} delay={i * 0.15}>
@@ -394,7 +397,7 @@ export default function Home() {
                 {
                   title: l.feat3Title,
                   desc: l.feat3Desc,
-                  iconBg: "bg-cta-600",
+                  iconBg: "bg-ink-900",
                   iconPath: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
                 },
               ].map((feature, i) => (

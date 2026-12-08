@@ -1100,7 +1100,8 @@
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    /* --lv-sens vaut -1 en arabe : l'élément entre alors par la gauche. */
+    transform: translateX(calc(12px * var(--lv-sens, 1)));
   }
   to {
     opacity: 1;
@@ -1491,6 +1492,16 @@ html[dir="rtl"] .table-numbers {
    ----------------------------------------------------------------------------
    Seuls `transform`, `opacity` et `stroke-dashoffset` s'animent.
    ========================================================================== */
+
+/* Sens de lecture, pour les animations horizontales : 1 en français,
+   -1 en arabe. On multiplie un déplacement par cette valeur pour que ce
+   qui « entre par la droite » en français entre par la gauche en arabe. */
+:root {
+  --lv-sens: 1;
+}
+html[dir="rtl"] {
+  --lv-sens: -1;
+}
 
 /* Le trait droit d'une carte s'étire depuis le départ. */
 @keyframes lv-etire {

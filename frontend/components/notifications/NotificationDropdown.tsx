@@ -133,7 +133,7 @@ export default function NotificationDropdown({
                             {notification.title}
                           </h4>
                           {!notification.is_read && (
-                            <span className="flex-shrink-0 w-2 h-2 bg-cta-500 rounded-full mt-1.5" />
+                            <span className="flex-shrink-0 w-2 h-2 bg-blue-700 rounded-full mt-1.5" />
                           )}
                         </div>
                         <p className="text-sm text-neutral-600 mb-2 line-clamp-2">
