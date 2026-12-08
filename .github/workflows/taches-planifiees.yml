@@ -1,0 +1,82 @@
+# Réveil du serveur et tâches de maintenance de la production.
+#
+# L'offre gratuite de Render n'a pas de service « worker » et endort le
+# serveur après 15 minutes sans visite (près d'une minute pour le réveiller).
+# Ce workflow remplace cron-job.org (guide de mise en production, §6.6) :
+#   - réveil       : GET /ping/ toutes les 10 minutes (sans base, sans secret) ;
+#   - fréquentes   : POST /api/v1/taches-planifiees/?groupe=frequentes, chaque heure ;
+#   - quotidiennes : POST /api/v1/taches-planifiees/?groupe=quotidiennes, la nuit.
+#
+# Les tâches demandent le secret CRON_SECRET du dépôt (même valeur que sur
+# Render). Sans lui, seul le réveil tourne et le job l'indique en avertissement.
+#
+# Limites de GitHub : les horaires peuvent glisser quand GitHub est chargé, et
+# sur un dépôt public les workflows planifiés s'arrêtent après 60 jours sans
+# activité (à réactiver dans l'onglet Actions).
+
+name: Tâches planifiées (production)
+
+on:
+  schedule:
+    # Minutes décalées du début d'heure, moment le plus chargé chez GitHub.
+    - cron: '5-59/10 * * * *'
+    - cron: '17 * * * *'
+    - cron: '7 3 * * *'
+      timezone: 'Africa/Tunis'
+  workflow_dispatch:
+    inputs:
+      groupe:
+        description: 'Ce qu''il faut lancer'
+        type: choice
+        options: [reveil, frequentes, quotidiennes]
+        default: reveil
+
+# Le job n'a besoin d'aucun droit sur le dépôt.
+permissions: {}
+
+jobs:
+  appeler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_URL: https://transporti-v1.onrender.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      # Passés par l'environnement, jamais collés dans le script (injection).
+      EVENEMENT: ${{ github.event.schedule }}
+      CHOIX: ${{ inputs.groupe }}
+    steps:
+      - name: Choisir le groupe
+        id: groupe
+        run: |
+          case "$EVENEMENT" in
+            '17 * * * *') groupe=frequentes ;;
+            '7 3 * * *')  groupe=quotidiennes ;;
+            '')           groupe="${CHOIX:-reveil}" ;;  # lancement à la main
+            *)            groupe=reveil ;;
+          esac
+          echo "groupe=$groupe" >> "$GITHUB_OUTPUT"
+          echo "Groupe : $groupe"
+
+      # Toujours en premier : un serveur endormi met près d'une minute à
+      # répondre, d'où le délai de 120 s et les nouvelles tentatives.
+      - name: Réveiller le serveur
+        run: |
+          curl --silent --show-error --fail \
+            --retry 3 --retry-delay 10 --retry-all-errors \
+            --max-time 120 "$BASE_URL/ping/"
+
+      - name: Lancer les tâches
+        if: steps.groupe.outputs.groupe != 'reveil'
+        env:
+          GROUPE: ${{ steps.groupe.outputs.groupe }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning::Secret CRON_SECRET absent du dépôt : tâches « $GROUPE » non lancées."
+            exit 0
+          fi
+          # 200 = toutes les tâches ont réussi ; 500 = au moins une a échoué
+          # (le détail est dans les journaux Render : SCHEDULER_TASK_FAILED).
+          curl --silent --show-error --fail-with-body \
+            --max-time 300 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$BASE_URL/api/v1/taches-planifiees/?groupe=$GROUPE"
