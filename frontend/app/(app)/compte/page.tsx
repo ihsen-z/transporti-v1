@@ -506,7 +506,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={handleSaveNotifications}
-                className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition-colors"
+                className="flex items-center gap-2 px-6 py-3 bg-action text-sur-action rounded-xl font-semibold hover:bg-action-survol transition-colors"
               >
                 {saveStatus === "success" ? (
                   <CheckCircle className="w-5 h-5" />
@@ -601,7 +601,7 @@ export default function SettingsPage() {
                   !newPassword ||
                   newPassword !== confirmPassword
                 }
-                className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-3 bg-action text-sur-action rounded-xl font-semibold hover:bg-action-survol transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {pwSaving ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -657,7 +657,7 @@ export default function SettingsPage() {
               <button
                 onClick={handleSavePreferences}
                 disabled={prefsSaving}
-                className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-3 bg-action text-sur-action rounded-xl font-semibold hover:bg-action-survol transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {prefsSaving ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

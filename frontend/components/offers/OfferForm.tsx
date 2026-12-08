@@ -400,7 +400,7 @@ export function OfferForm({
         <button
           type="submit"
           disabled={loading || !netValid || isAtLimit}
-          className="w-full py-3 bg-brand-600 text-white rounded-lg font-bold hover:bg-brand-700 disabled:opacity-50 transition-colors"
+          className="w-full py-3 bg-action text-sur-action rounded-lg font-bold hover:bg-action-survol disabled:opacity-50 transition-colors"
         >
           {loading ? t.sending : t.sendOffer}
         </button>

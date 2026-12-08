@@ -216,7 +216,7 @@ export function TripRequestDialog({
               (!job.instant_booking && !description.trim()) ||
               (paiement === "COD" && parseFloat(prix) > codMax)
             }
-            className="flex-1 py-3 bg-blue-700 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 py-3 bg-action text-sur-action rounded-xl font-semibold hover:bg-action-survol transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {enCours ? (
               <span className="flex items-center gap-2">

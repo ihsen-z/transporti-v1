@@ -443,7 +443,7 @@ export default function ReturnTripsPage() {
                     <Link
                       data-testid="recherche-repli-publier"
                       href={`/demandes/nouvelle?pickup_governorate=${encodeURIComponent(filters.pickup_governorate)}&dropoff_governorate=${encodeURIComponent(filters.dropoff_governorate)}`}
-                      className="btn-base min-h-[48px] rounded-cta bg-blue-700 px-5 text-[15px] text-white shadow-blue transition-colors hover:bg-blue-800 active:translate-y-px"
+                      className="btn-base min-h-[48px] rounded-cta bg-action px-5 text-[15px] text-sur-action transition-colors hover:bg-action-survol active:translate-y-px"
                     >
                       <PlusCircle className="w-4 h-4" />
                       {t.returnTrips.publishFallback}

@@ -270,7 +270,7 @@ export function TripRequestsPanel({ job, onChanged }: TripRequestsPanelProps) {
           <button
             onClick={handleSaveEdit}
             disabled={saving}
-            className="w-full py-2 bg-blue-700 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+            className="w-full py-2 bg-action text-sur-action rounded-lg text-sm font-semibold hover:bg-action-survol disabled:opacity-50"
           >
             {saving ? t.saving : t.save}
           </button>
@@ -376,7 +376,7 @@ export function TripRequestsPanel({ job, onChanged }: TripRequestsPanelProps) {
                           !counterPrice ||
                           parseFloat(counterPrice) <= 0
                         }
-                        className="px-3 py-1.5 bg-blue-700 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 disabled:opacity-50"
+                        className="px-3 py-1.5 bg-action text-sur-action rounded-lg text-xs font-semibold hover:bg-action-survol disabled:opacity-50"
                       >
                         {t.sendCounter}
                       </button>

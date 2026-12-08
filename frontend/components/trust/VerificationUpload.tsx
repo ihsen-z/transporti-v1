@@ -202,7 +202,7 @@ function SideUpload({
             <button
               onClick={handleUpload}
               disabled={uploading}
-              className="w-full py-2 bg-brand-600 text-white rounded-lg text-xs font-medium hover:bg-brand-700 disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full py-2 bg-action text-sur-action rounded-lg text-xs font-medium hover:bg-action-survol disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors"
             >
               {uploading ? (
                 <>

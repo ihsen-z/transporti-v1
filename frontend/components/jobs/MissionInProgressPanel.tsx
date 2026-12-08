@@ -113,7 +113,7 @@ export function MissionInProgressPanel({
             <button
               onClick={() => onEnregistrerJalon("ARRIVED_PICKUP")}
               disabled={jalonEnCours}
-              className="w-full py-2.5 bg-brand-600 text-white rounded-lg font-medium hover:bg-brand-700 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-2.5 bg-action text-sur-action rounded-lg font-medium hover:bg-action-survol flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <MapPin className="w-4 h-4" />
               {t.jobDetail.milestoneArrived}
@@ -125,7 +125,7 @@ export function MissionInProgressPanel({
             <button
               onClick={() => onEnregistrerJalon("LOADED")}
               disabled={jalonEnCours}
-              className="w-full py-2.5 bg-brand-600 text-white rounded-lg font-medium hover:bg-brand-700 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-2.5 bg-action text-sur-action rounded-lg font-medium hover:bg-action-survol flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Truck className="w-4 h-4" />
               {t.jobDetail.milestoneLoaded}

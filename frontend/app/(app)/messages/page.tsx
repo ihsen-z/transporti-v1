@@ -432,7 +432,7 @@ export default function MessagesInboxPage() {
           {!searchQuery && (
             <Link
               href={lienVide.href}
-              className="inline-flex items-center gap-2 mt-6 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 px-5 py-2.5 rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 mt-6 text-sm font-semibold text-sur-action bg-action hover:bg-action-survol px-5 py-2.5 rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
             >
               {lienVide.label}
               <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />

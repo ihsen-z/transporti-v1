@@ -319,7 +319,7 @@ function CreateDisputeModal({
               disabled={
                 submitting || !selectedJobId || !reason || !isDescriptionValid
               }
-              className="flex-1 py-3 px-4 bg-brand-600 text-white rounded-xl text-sm font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="flex-1 py-3 px-4 bg-action text-sur-action rounded-xl text-sm font-semibold hover:bg-action-survol transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

@@ -475,7 +475,7 @@ function TransporterMissionsView() {
         <div className="flex gap-2">
           <Link
             href="/retours/nouveau"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-700 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-action hover:bg-action-survol text-sur-action text-sm font-semibold rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
           >
             <RotateCcw className="w-4 h-4" />
             {t.jobsList.proposeReturnTrip}
@@ -612,7 +612,7 @@ function TransporterMissionsView() {
               {/* Canal classique fermé : demandes reçues au lieu du fil. */}
               <Link
                 href={canalClassique ? "/demandes" : "/demandes-recues"}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 px-5 py-2.5 rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-sur-action bg-action hover:bg-action-survol px-5 py-2.5 rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
               >
                 {canalClassique
                   ? t.jobsList.findMission
@@ -738,7 +738,7 @@ function ClientJobsView() {
             recherche d'un trajet retour. */}
         <Link
           href={canalClassique ? "/demandes/nouvelle" : "/recherche"}
-          className="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-6 py-3 rounded-lg shadow-sm transition-colors flex items-center gap-2"
+          className="bg-action hover:bg-action-survol text-sur-action font-semibold px-6 py-3 rounded-lg shadow-sm transition-colors flex items-center gap-2"
         >
           <Plus className="w-5 h-5" />
           {canalClassique ? t.jobsList.newTransport : t.jobsList.findTrip}
@@ -852,7 +852,7 @@ function ClientJobsView() {
           </p>
           <Link
             href={canalClassique ? "/demandes/nouvelle" : "/recherche"}
-            className="bg-brand-700 hover:bg-brand-800 text-white font-medium px-6 py-2 rounded-lg transition-colors inline-block"
+            className="bg-action hover:bg-action-survol text-sur-action font-medium px-6 py-2 rounded-lg transition-colors inline-block"
           >
             {canalClassique ? t.jobsList.clientEmptyCta : t.jobsList.findTrip}
           </Link>

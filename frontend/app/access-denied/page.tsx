@@ -25,7 +25,7 @@ export default function AccessDeniedPage() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/login"
-            className="btn-base min-h-[48px] rounded-cta bg-blue-700 px-5 text-[15px] text-white shadow-blue transition-colors duration-120 hover:bg-blue-800 active:translate-y-px"
+            className="btn-base min-h-[48px] rounded-cta bg-action px-5 text-[15px] text-sur-action transition-colors duration-120 hover:bg-action-survol active:translate-y-px"
           >
             Se connecter
           </Link>

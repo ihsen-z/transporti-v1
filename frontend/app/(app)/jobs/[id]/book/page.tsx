@@ -301,7 +301,7 @@ export default function BookingPage() {
               <button
                 data-testid="reservation-continuer-paiement"
                 onClick={() => setStep("payment")}
-                className="w-full bg-brand-600 text-white py-3.5 rounded-xl font-semibold hover:bg-brand-700 transition-colors shadow-lg shadow-primary-600/20"
+                className="w-full bg-action text-sur-action py-3.5 rounded-xl font-semibold hover:bg-action-survol transition-colors shadow-lg"
               >
                 {t.bookingPage.continueToPayment}
               </button>
@@ -354,7 +354,7 @@ export default function BookingPage() {
                       paymentMethod === "COD" &&
                       offer.total_price > paymentConfig.cod_max_amount
                     }
-                    className="flex-[2] bg-brand-600 text-white py-3.5 rounded-xl font-semibold hover:bg-brand-700 transition-colors shadow-lg shadow-primary-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-[2] bg-action text-sur-action py-3.5 rounded-xl font-semibold hover:bg-action-survol transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {paymentMethod === "DIGITAL"
                       ? t.bookingPage.proceedToPayment

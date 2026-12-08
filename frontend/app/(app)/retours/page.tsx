@@ -153,7 +153,7 @@ export default function MesRetoursPage() {
           </p>
           <Link
             href="/retours/nouveau"
-            className="btn-base min-h-[44px] rounded-cta bg-blue-700 px-4 text-[14.5px] text-white shadow-blue transition-colors duration-120 hover:bg-blue-800 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+            className="btn-base min-h-[44px] rounded-cta bg-action px-4 text-[14.5px] text-sur-action transition-colors duration-120 hover:bg-action-survol active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
             <PlusCircle className="w-4 h-4" aria-hidden="true" />
             Publier mon premier retour

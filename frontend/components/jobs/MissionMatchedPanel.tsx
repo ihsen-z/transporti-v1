@@ -54,7 +54,7 @@ export function MissionMatchedPanel({
           <button
             onClick={onPayer}
             disabled={paiementEnCours}
-            className="w-full py-2.5 bg-brand-600 text-white rounded-lg font-semibold hover:bg-brand-700 flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+            className="w-full py-2.5 bg-action text-sur-action rounded-lg font-semibold hover:bg-action-survol flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
           >
             {paiementEnCours ? (
               <Clock className="w-4 h-4 animate-spin" />

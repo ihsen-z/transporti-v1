@@ -294,7 +294,7 @@ export default function MyOffersPage() {
         </p>
         <Link
           href="/demandes"
-          className="inline-flex items-center gap-2 bg-brand-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-brand-700 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-action text-sur-action px-6 py-3 rounded-xl font-medium hover:bg-action-survol transition-colors shadow-sm"
         >
           <Search className="w-5 h-5" />
           {t.offers.emptyStateFind}
@@ -466,7 +466,7 @@ export default function MyOffersPage() {
             </p>
             <Link
               href="/demandes"
-              className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 px-5 py-2.5 rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-sur-action bg-action hover:bg-action-survol px-5 py-2.5 rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
             >
               {t.offers.emptyStateFind}
               <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />

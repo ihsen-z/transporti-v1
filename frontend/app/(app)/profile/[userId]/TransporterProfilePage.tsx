@@ -608,7 +608,7 @@ export default function TransporterProfilePage({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 bg-blue-700 text-white rounded-xl text-sm font-semibold hover:bg-blue-800 transition-colors shadow-md disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2 bg-action text-sur-action rounded-xl text-sm font-semibold hover:bg-action-survol transition-colors shadow-md disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

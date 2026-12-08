@@ -380,7 +380,7 @@ export default function ReturnTripPage() {
           <div className="flex gap-3 justify-center">
             <Link
               href="/jobs"
-              className="px-5 py-2.5 bg-blue-700 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all"
+              className="px-5 py-2.5 bg-action text-sur-action rounded-xl font-semibold hover:bg-action-survol transition-all"
             >
               {t.viewMissions}
             </Link>
@@ -744,7 +744,7 @@ export default function ReturnTripPage() {
           data-testid="retours-nouveau-submit"
           onClick={handleSubmit}
           disabled={!canSubmit || submitting}
-          className="relative inline-flex items-center gap-2 px-8 py-3.5 bg-blue-700 text-white rounded-xl font-semibold text-sm shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0"
+          className="relative inline-flex items-center gap-2 px-8 py-3.5 bg-action text-sur-action rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0"
         >
           {submitting ? (
             <>

@@ -228,7 +228,7 @@ export default function PerformancePage() {
                 <Link
                   data-testid="performance-opportunite-publier"
                   href={`/retours/nouveau?pickup_governorate=${encodeURIComponent(corridor.pickup_governorate)}&dropoff_governorate=${encodeURIComponent(corridor.dropoff_governorate)}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-action text-sur-action rounded-lg text-sm font-semibold hover:bg-action-survol transition-colors"
                 >
                   <PlusCircle className="w-4 h-4" aria-hidden="true" />
                   {t.performance.publishCta}

@@ -497,7 +497,7 @@ export default function MessagingPage() {
             <button
               onClick={handleSend}
               disabled={!newMessage.trim() || sending}
-              className="p-3 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+              className="p-3 bg-action text-sur-action rounded-xl hover:bg-action-survol transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
             >
               {sending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

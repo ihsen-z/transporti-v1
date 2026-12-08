@@ -143,7 +143,7 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 transition-colors flex items-center justify-center gap-2"
+          className="w-full py-3 bg-action text-sur-action rounded-xl font-bold hover:bg-action-survol transition-colors flex items-center justify-center gap-2"
         >
           {loading ? (
             "Envoi..."

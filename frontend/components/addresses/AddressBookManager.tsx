@@ -271,7 +271,7 @@ export function AddressBookManager() {
                 !brouillon.address.trim() ||
                 !brouillon.governorate
               }
-              className="bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-medium px-4 py-2 rounded-lg"
+              className="bg-action hover:bg-action-survol disabled:opacity-40 text-sur-action font-medium px-4 py-2 rounded-lg"
             >
               {a.save}
             </button>

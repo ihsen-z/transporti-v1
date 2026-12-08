@@ -150,7 +150,7 @@ export function ReturnTripClientPanel({
                     data-testid="contre-offre-accepter"
                     onClick={onAccepterContreProposition}
                     disabled={actionEnCours}
-                    className="flex-1 py-2 bg-blue-700 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                    className="flex-1 py-2 bg-action text-sur-action rounded-lg text-sm font-semibold hover:bg-action-survol disabled:opacity-50"
                   >
                     {t.jobDetail.acceptCounter}
                   </button>
@@ -180,7 +180,7 @@ export function ReturnTripClientPanel({
         <button
           data-testid="trajet-envoyer-demande"
           onClick={onOuvrirLaDemande}
-          className="w-full flex items-center justify-center gap-2 py-3 bg-blue-700 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-700/20 mb-2"
+          className="w-full flex items-center justify-center gap-2 py-3 bg-action text-sur-action rounded-xl font-semibold hover:bg-action-survol transition-colors shadow-lg mb-2"
         >
           <Truck className="w-5 h-5" />
           {job.instant_booking
