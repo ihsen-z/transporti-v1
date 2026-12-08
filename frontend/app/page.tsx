@@ -3,7 +3,16 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
-import { Check, Lock } from "lucide-react";
+import {
+  Banknote,
+  Check,
+  Lock,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
+import { LigneVive } from "@/components/ui/LigneVive";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
@@ -57,7 +66,7 @@ export default function Home() {
            HERO SECTION
            ================================================================ */}
         <section className="immersive relative overflow-hidden">
-          {/* Deux halos de lumiere : la signature du fond immersif */}
+          {/* Anciens halos : neutralisés par la charte Ligne Vive (voir globals.css). */}
           <div className="halo halo--green !top-[60px]" aria-hidden />
           <div className="halo halo--orange !top-[240px]" aria-hidden />
 
@@ -88,14 +97,24 @@ export default function Home() {
                         className="cta btn-base"
                         id="hero-cta-publish-trip"
                       >
-                        🚚 {l.pivotCtaTransporter}
+                        <Truck
+                          className="h-5 w-5"
+                          strokeWidth={1.75}
+                          aria-hidden
+                        />
+                        {l.pivotCtaTransporter}
                       </Link>
                       <Link
                         href="/login?redirect=/recherche"
                         className="btn-base btn-ghost-on-blue"
                         id="hero-cta-find-trip"
                       >
-                        🔍 {l.pivotCtaClient}
+                        <Search
+                          className="h-5 w-5"
+                          strokeWidth={1.75}
+                          aria-hidden
+                        />
+                        {l.pivotCtaClient}
                       </Link>
                       <Link
                         href="/login"
@@ -179,6 +198,15 @@ export default function Home() {
                 <div className="relative">
                   <div className="glass">
                     <div className="flex flex-col gap-3">
+                      {/* La signature de Ligne Vive : le trajet se trace
+                          du départ vers l'arrivée à l'ouverture de la page. */}
+                      <LigneVive
+                        surface="nuit"
+                        depart={{ nom: "Sfax", nomArabe: "صفاقس" }}
+                        arrivee={{ nom: "Tunis", nomArabe: "تونس" }}
+                        distance="270 km"
+                        className="px-1 pb-2 pt-1"
+                      />
                       <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
                         <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-green-500">
                           <svg
@@ -246,14 +274,22 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               {[
-                { value: l.fact1Value, label: l.fact1Label, icon: "📍" },
-                { value: l.fact2Value, label: l.fact2Label, icon: "💵" },
-                { value: l.fact3Value, label: l.fact3Label, icon: "🛡️" },
+                { value: l.fact1Value, label: l.fact1Label, Icone: MapPin },
+                { value: l.fact2Value, label: l.fact2Label, Icone: Banknote },
+                {
+                  value: l.fact3Value,
+                  label: l.fact3Label,
+                  Icone: ShieldCheck,
+                },
               ].map((fact, i) => (
                 <AnimatedSection key={i} delay={i * 0.1}>
                   <div className="cursor-default">
-                    <div className="text-3xl mb-1">{fact.icon}</div>
-                    <div className="mb-1 text-[22px] font-extrabold tracking-title text-blue-800 sm:text-[26px]">
+                    <fact.Icone
+                      className="mx-auto mb-2 h-7 w-7 text-blue-700"
+                      strokeWidth={1.75}
+                      aria-hidden
+                    />
+                    <div className="mb-1 text-[22px] font-bold tracking-title text-ink-900 sm:text-[26px]">
                       {fact.value}
                     </div>
                     <div className="text-[12.5px] font-semibold text-ink-500">
@@ -286,21 +322,21 @@ export default function Home() {
                   step: "1",
                   title: canalClassique ? l.step1Title : l.retStep1Title,
                   desc: canalClassique ? l.step1Desc : l.retStep1Desc,
-                  color: "bg-blue-700",
+                  color: "bg-ink-900",
                   bgColor: "bg-primary-50",
                 },
                 {
                   step: "2",
                   title: canalClassique ? l.step2Title : l.retStep2Title,
                   desc: canalClassique ? l.step2Desc : l.retStep2Desc,
-                  color: "bg-green-500",
+                  color: "bg-ink-900",
                   bgColor: "bg-accent-50",
                 },
                 {
                   step: "3",
                   title: l.step3Title,
                   desc: l.step3Desc,
-                  color: "bg-orange-500",
+                  color: "bg-ink-900",
                   bgColor: "bg-cta-50",
                 },
               ].map((item, i) => (
