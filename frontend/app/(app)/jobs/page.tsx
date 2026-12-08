@@ -342,7 +342,7 @@ const MissionCard = React.memo(function MissionCardInner({
         {mission.status === "IN_PROGRESS" && (
           <Link
             href="/messages"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-600 hover:text-white hover:bg-green-500 px-3 py-1.5 rounded-lg transition-all duration-200 border border-green-200 hover:border-green-500"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-sur-action hover:bg-green-500 px-3 py-1.5 rounded-lg transition-all duration-200 border border-green-200 hover:border-green-500"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             {t.jobsList.messages}

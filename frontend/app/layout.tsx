@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Cairo } from "next/font/google";
+import { Readex_Pro } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
@@ -7,12 +7,14 @@ import { ToastProvider } from "@/components/ui/Toast";
 
 import { AppI18nProvider } from "@/lib/i18n/useAppI18n";
 
-const inter = Inter({ subsets: ["latin"] });
-const cairo = Cairo({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+// Ligne Vive : une seule famille, Readex Pro, couvre le latin ET l'arabe.
+// C'est une police variable : aucune graisse à lister, le navigateur prend
+// celle qu'on lui demande entre 160 et 700. Elle est exposée par la variable
+// CSS `--font-readex`, que lisent Tailwind (`font-sans`) et globals.css.
+const readex = Readex_Pro({
+  subsets: ["latin", "latin-ext", "arabic"],
   display: "swap",
-  variable: "--font-cairo",
+  variable: "--font-readex",
 });
 
 export const metadata: Metadata = {
@@ -56,17 +58,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    // La variable de police est posée sur <html>, pas sur <body> : `--font-sans`
+    // est définie à la racine et s'appuie sur `--font-readex`. Posée sur
+    // <body>, elle manquait à la racine et l'arabe retombait sur Times.
+    <html lang="fr" className={readex.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
-      <body className={`${inter.className} ${cairo.variable}`}>
+      <body className="font-sans">
         <AppI18nProvider>
           <AuthProvider>
             <NotificationProvider>
-              <ToastProvider>
-                {children}
-              </ToastProvider>
+              <ToastProvider>{children}</ToastProvider>
             </NotificationProvider>
           </AuthProvider>
         </AppI18nProvider>

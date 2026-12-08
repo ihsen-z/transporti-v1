@@ -204,7 +204,7 @@ const NotificationItem = React.memo(function NotificationItemInner({
                   {notification.title}
                 </h3>
                 {!notification.is_read && (
-                  <span className="flex-shrink-0 w-2.5 h-2.5 bg-cta-500 rounded-full" />
+                  <span className="flex-shrink-0 w-2.5 h-2.5 bg-blue-700 rounded-full" />
                 )}
               </div>
               <span className="flex-shrink-0 text-xs text-neutral-500 pt-0.5">

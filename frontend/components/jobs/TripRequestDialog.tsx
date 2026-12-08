@@ -88,7 +88,7 @@ export function TripRequestDialog({
           <div className="bg-neutral-50 rounded-xl p-4">
             <div className="flex items-center gap-3 text-sm">
               <div className="flex flex-col items-center">
-                <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+                <div className="w-2.5 h-2.5 rounded-full bg-blue-700" />
                 <div className="w-0.5 h-5 bg-neutral-300 my-0.5" />
                 <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
               </div>

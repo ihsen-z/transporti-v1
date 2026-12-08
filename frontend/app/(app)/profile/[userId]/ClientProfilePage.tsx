@@ -387,9 +387,9 @@ export default function ClientProfilePage({ userId }: { userId: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* ===== LEFT COLUMN — Hero Card ===== */}
         <div className="lg:col-span-2 flex flex-col gap-6">
-          {/* Hero Card — warm amber gradient */}
+          {/* Hero Card — bleu de marque (l orange est réservé aux alertes) */}
           <div className="relative rounded-2xl overflow-hidden shadow-xl">
-            <div className="bg-orange-500 p-8 text-white relative">
+            <div className="bg-blue-800 p-8 text-white relative">
               {/* Decorative circles */}
               <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
               <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -650,7 +650,7 @@ export default function ClientProfilePage({ userId }: { userId: string }) {
                     >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-blue-700 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
                             {initials}
                           </div>
                           <div>

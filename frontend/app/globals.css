@@ -3,167 +3,34 @@
 @tailwind utilities;
 
 /* ============================================================================
-   TRANSPORTI — DESIGN SYSTEM « VERRE & LUMIÈRE »
+   TRANSPORTI — DESIGN SYSTEM « LIGNE VIVE »
    ----------------------------------------------------------------------------
-   Une carte translucide (« verre ») posée sur un fond bleu Transporti traversé
-   de halos colorés flous (« lumière »).
+   Le produit vend un trajet qui existe déjà. L'interface le montre comme un
+   trait continu, d'un anneau (départ) à un point plein (arrivée).
 
-   Le bleu porte l'identité et la hiérarchie, l'orange porte UNE SEULE action
-   par écran, le vert porte la valeur (remise, vérification, gain).
+   Le vert plein porte l'action principale, toujours avec un texte foncé ;
+   le bleu porte la marque, les liens, la sélection et le focus ; le prix
+   s'écrit en encre et seule l'économie est verte.
 
    Deux familles d'écrans :
-     IMMERSIF   — dégradé bleu plein écran + cartes verre
-                  (login, onboarding, OTP, mot de passe oublié)
-     APPLICATIF — fond #F6F8FC + bandeau bleu haut + cartes blanches opaques
-                  (home, listes, détail, réglages)
+     IMMERSIF   — fond de nuit en aplat + surfaces opaques
+                  (connexion, inscription, code reçu, mot de passe oublié)
+     APPLICATIF — fond clair + bandeau d'encre en haut + cartes blanches
+                  (accueil, listes, détail, réglages)
 
-   Le verre ne vit QUE sur le bleu. Jamais de verre sur blanc.
+   Plus de verre, plus de halo, plus de dégradé : des aplats, un filet, et
+   une élévation douce.
    ========================================================================== */
 
 /* ============================================================================
    1. JETONS — VARIABLES CSS
+   ----------------------------------------------------------------------------
+   Les variables (`--blue-700`, `--radius-card`, `--lv-action`…) ne sont plus
+   écrites ici. Elles sont calculées à partir des jetons TypeScript de
+   `design/ligne-vive/` et injectées dans `:root` par le greffon déclaré dans
+   `tailwind.config.ts`. Pour changer une couleur, un rayon ou une durée :
+   modifier `design/ligne-vive/`, jamais cette feuille.
    ========================================================================== */
-
-@layer base {
-  :root {
-    /* --- Marque ----------------------------------------------------- */
-    --blue-900: #0e2058; /* fin de dégradé, textes très foncés sur clair */
-    --blue-800: #16307a;
-    --blue-700: #1e3a8a; /* Royal Blue — couleur primaire */
-    --blue-600: #2563b3; /* liens, accents secondaires */
-
-    /* --- Action (CTA unique) ---------------------------------------- */
-    --orange-500: #f97316;
-    --orange-600: #ea6a0c;
-
-    /* --- Valeur / succès -------------------------------------------- */
-    --green-500: #2fac55; /* remise, vérifié, jauge positive */
-    --green-300: #8ff0b6; /* texte vert sur fond bleu */
-
-    /* --- Neutres clairs --------------------------------------------- */
-    --bg-app: #f6f8fc;
-    --surface: #ffffff;
-    --border: #e6ebf3;
-    --border-strong: #d5dbe6;
-    --ink-900: #111827; /* titres */
-    --ink-500: #6b7280; /* texte secondaire */
-    --ink-300: #9aa3b2; /* texte tertiaire, prix barré */
-
-    /* --- Neutres sur bleu ------------------------------------------- */
-    --on-blue-100: #ffffff;
-    --on-blue-200: #dbe6fb;
-    --on-blue-300: #cbd9f5; /* texte secondaire sur bleu */
-
-    /* --- Info ------------------------------------------------------- */
-    --info-bg: #eef2ff;
-    --info-ink: #3b5fa4;
-
-    /* --- Alias historiques (ne plus étendre) ------------------------ */
-    --color-brand: var(--blue-700);
-    --color-brand-deep: var(--blue-900);
-    --color-brand-light: var(--blue-600);
-    --color-primary: var(--blue-700);
-    --color-primary-light: var(--blue-600);
-    --color-primary-dark: var(--blue-800);
-    --color-accent: var(--green-500);
-    --color-accent-light: var(--green-300);
-    --color-accent-dark: #279247;
-    --color-cta: var(--orange-500);
-    --color-cta-light: #fb923c;
-    --color-cta-dark: var(--orange-600);
-    --color-neutral-50: var(--bg-app);
-    --color-neutral-100: #eef2f8;
-    --color-neutral-200: var(--border);
-    --color-neutral-300: var(--border-strong);
-    --color-neutral-400: var(--ink-300);
-    --color-neutral-500: var(--ink-500);
-    --color-neutral-600: #4b5563;
-    --color-neutral-700: #374151;
-    --color-neutral-800: #1f2937;
-    --color-neutral-900: var(--ink-900);
-    --color-success: var(--green-500);
-    --color-warning: #f59e0b;
-    --color-error: #ef4444;
-    --color-info: var(--blue-600);
-
-    /* --- Fonds d'écran ---------------------------------------------- */
-    --gradient-immersive: linear-gradient(
-      155deg,
-      #1e3a8a 0%,
-      #2563b3 50%,
-      #0f2461 100%
-    );
-    --gradient-onboarding: linear-gradient(
-      160deg,
-      #16307a 0%,
-      #1e3a8a 45%,
-      #0e2058 100%
-    );
-    --gradient-band: linear-gradient(
-      160deg,
-      #1e3a8a 0%,
-      #2563b3 55%,
-      #16307a 100%
-    );
-
-    /* --- Typographie ------------------------------------------------ */
-    --font-sans:
-      "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
-      sans-serif;
-    --font-weight-normal: 400;
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --font-weight-extrabold: 800;
-
-    /* --- Rayons ----------------------------------------------------- */
-    --radius-tag: 8px;
-    --radius-chip: 13px;
-    --radius-field: 14px;
-    --radius-cta: 16px;
-    --radius-tile: 18px;
-    --radius-card: 22px;
-    --radius-glass: 26px;
-    --radius-sheet: 30px;
-    --radius-band: 34px;
-    --radius-device: 42px;
-    --radius-full: 9999px;
-
-    /* --- Ombres ----------------------------------------------------- */
-    --shadow-glass: 0 18px 40px rgba(6, 17, 54, 0.28);
-    --shadow-card: 0 10px 26px rgba(15, 29, 78, 0.08);
-    --shadow-card-hover: 0 14px 34px rgba(15, 29, 78, 0.12);
-    --shadow-cta: 0 12px 26px rgba(249, 115, 22, 0.4);
-    --shadow-blue: 0 12px 26px rgba(30, 58, 138, 0.24);
-    --shadow-device: 0 30px 70px rgba(15, 29, 78, 0.3);
-    --shadow-sm: 0 1px 2px 0 rgba(15, 29, 78, 0.06);
-    --shadow-md: 0 6px 16px -2px rgba(15, 29, 78, 0.07);
-    --shadow-lg: var(--shadow-card);
-    --shadow-xl: 0 18px 40px rgba(15, 29, 78, 0.1);
-
-    /* --- Gouttières / gaps ------------------------------------------ */
-    --gutter: 20px; /* colonne d'écran */
-    --gap-app: 16px; /* entre blocs, famille applicative */
-    --gap-immersive: 24px; /* entre blocs, famille immersive */
-
-    /* --- Mouvement (charte §5) -------------------------------------- */
-    --dur-press: 120ms;
-    --dur-focus: 150ms;
-    --dur-enter: 180ms;
-    --dur-sheet: 260ms;
-    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-
-    /* --- Z-index ---------------------------------------------------- */
-    --z-dropdown: 1000;
-    --z-sticky: 1020;
-    --z-fixed: 1030;
-    --z-modal-backdrop: 1040;
-    --z-modal: 1050;
-    --z-popover: 1060;
-    --z-tooltip: 1070;
-  }
-}
 
 /* ============================================================================
    2. STYLES DE BASE
@@ -185,7 +52,7 @@
     line-height: 1.55;
   }
 
-  /* Titres — 700/800 avec interlettrage resserré (charte §2).
+  /* Titres — graisse 600, interlettrage à peine resserré.
      La COULEUR est héritée, jamais imposée : un titre posé dans une section
      immersive ou dans le bandeau bleu doit prendre le blanc de son parent.
      Fixer l'encre ici rendait les titres des fonds bleus illisibles. */
@@ -195,14 +62,14 @@
   h4,
   h5,
   h6 {
-    @apply font-extrabold;
+    @apply font-bold;
     color: inherit;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     line-height: 1.2;
   }
 
   h1 {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
   a {
@@ -229,7 +96,7 @@
 
   /* Focus clavier visible et cohérent partout */
   :focus-visible {
-    outline: 2px solid var(--blue-700);
+    outline: 3px solid var(--lv-focus);
     outline-offset: 2px;
   }
 
@@ -242,30 +109,32 @@
   /* --- Mode sombre (console d'administration uniquement) ------------ */
   .dark body,
   .dark {
-    --color-neutral-50: #0f172a;
-    --color-neutral-100: #1e293b;
-    --color-neutral-200: #334155;
-    --color-neutral-300: #475569;
-    --color-neutral-400: #94a3b8;
-    --color-neutral-500: #94a3b8;
-    --color-neutral-600: #cbd5e1;
-    --color-neutral-700: #e2e8f0;
-    --color-neutral-800: #f1f5f9;
-    --color-neutral-900: #f8fafc;
-    --bg-app: #0f172a;
-    --surface: #1e293b;
-    --border: #334155;
-    --border-strong: #475569;
-    --ink-900: #f8fafc;
-    --ink-500: #94a3b8;
-    --ink-300: #64748b;
-    --blue-700: #5a87d9;
-    --blue-600: #9fbaee;
-    --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.4);
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5);
+    /* Palette de nuit Ligne Vive (voir design/ligne-vive/palette.ts). */
+    --color-neutral-50: #0f1b2b;
+    --color-neutral-100: #17273b;
+    --color-neutral-200: #2a3d54;
+    --color-neutral-300: #7388a0;
+    --color-neutral-400: #a7b6c6;
+    --color-neutral-500: #a7b6c6;
+    --color-neutral-600: #c9d2dc;
+    --color-neutral-700: #e1e7ed;
+    --color-neutral-800: #edf1f5;
+    --color-neutral-900: #edf2f7;
+    --bg-app: #0f1b2b;
+    --surface: #17273b;
+    --border: #2a3d54;
+    --border-strong: #7388a0;
+    --ink-900: #edf2f7;
+    --ink-500: #a7b6c6;
+    --ink-300: #7388a0;
+    --blue-700: #7db0f2;
+    --blue-600: #a9cbfa;
+    --lv-focus: #a9cbfa;
+    --shadow-card: 0 0 0 rgba(0, 0, 0, 0);
+    --shadow-sm: 0 0 0 rgba(0, 0, 0, 0);
+    --shadow-md: 0 8px 20px rgba(3, 9, 18, 0.45);
+    --shadow-lg: 0 8px 20px rgba(3, 9, 18, 0.45);
+    --shadow-xl: 0 24px 56px rgba(3, 9, 18, 0.6);
   }
 
   .dark * {
@@ -277,7 +146,7 @@
 }
 
 /* ============================================================================
-   3. COMPOSANTS — FAMILLE IMMERSIVE (sur dégradé bleu)
+   3. COMPOSANTS — FAMILLE IMMERSIVE (sur fond de nuit)
    ========================================================================== */
 
 @layer components {
@@ -293,10 +162,11 @@
     background: var(--gradient-onboarding);
   }
 
-  /* --- Halos de lumière -------------------------------------------
-     Deux halos maximum par écran, jamais centrés, toujours
-     partiellement hors cadre. Statiques : ne pas animer (coût GPU). */
+  /* --- Halos : supprimés ------------------------------------------
+     Ligne Vive n'a ni halo ni lueur. La classe est neutralisée plutôt que
+     retirée, parce que onze fichiers posent encore l'élément. */
   .halo {
+    display: none;
     position: absolute;
     border-radius: 9999px;
     filter: blur(60px);
@@ -328,15 +198,14 @@
     top: -60px;
   }
 
-  /* --- Verre ------------------------------------------------------
-     Pas de backdrop-filter : l'effet vient uniquement de l'alpha sur
-     le dégradé. C'est volontaire (perf mobile, rendu identique
-     partout). */
+  /* --- Surface de nuit --------------------------------------------
+     L'ancienne carte « verre » devient une surface opaque posée sur le
+     fond de nuit, cernée d'un filet. Les noms de classe sont conservés. */
   .glass {
     position: relative;
     z-index: 1;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: var(--lv-nuit-surface);
+    border: 1px solid var(--lv-nuit-filet);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-glass);
     padding: 22px 20px;
@@ -346,15 +215,15 @@
     /* verre sans padding imposé — pour les conteneurs qui gèrent le leur */
     position: relative;
     z-index: 1;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: var(--lv-nuit-surface);
+    border: 1px solid var(--lv-nuit-filet);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-glass);
   }
 
   .glass-field {
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: var(--lv-nuit-fond);
+    border: 1.5px solid var(--lv-nuit-bordure-champ);
     border-radius: var(--radius-field);
     min-height: 52px;
     color: var(--on-blue-100);
@@ -375,8 +244,9 @@
 
   .glass-field:focus,
   .glass-field--focus {
-    background: rgba(255, 255, 255, 0.22);
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: var(--lv-nuit-fond);
+    border: 1.5px solid var(--lv-nuit-focus);
+    box-shadow: 0 0 0 3px rgba(169, 203, 250, 0.3);
     outline: none;
   }
 
@@ -391,14 +261,15 @@
 
   /* Tuile statistique sur verre */
   .stat-tile {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--lv-nuit-filet);
     border-radius: var(--radius-tile);
     padding: 13px;
   }
 
   .stat-tile__value {
     font-size: 21px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--on-blue-100);
     font-variant-numeric: tabular-nums;
@@ -462,7 +333,7 @@
     border-radius: 15px;
     text-align: center;
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 600;
     color: var(--on-blue-100);
     background: rgba(255, 255, 255, 0.1);
     border: 1px dashed rgba(255, 255, 255, 0.35);
@@ -485,11 +356,11 @@
 }
 
 /* ============================================================================
-   4. COMPOSANTS — FAMILLE APPLICATIVE (sur #F6F8FC)
+   4. COMPOSANTS — FAMILLE APPLICATIVE (sur fond clair)
    ========================================================================== */
 
 @layer components {
-  /* --- Bandeau bleu haut ------------------------------------------ */
+  /* --- Bandeau d'encre en haut ------------------------------------ */
   .app-band {
     position: relative;
     color: var(--on-blue-100);
@@ -524,7 +395,7 @@
 
   .app-band__title {
     font-size: 21px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--on-blue-100);
   }
@@ -538,6 +409,7 @@
   /* --- Carte blanche opaque --------------------------------------- */
   .card {
     background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius-card);
     padding: 16px;
     box-shadow: var(--shadow-card);
@@ -551,26 +423,49 @@
     border: 1.5px solid var(--blue-700);
   }
 
+  /* Survol d'une carte cliquable : elle monte de 2 px et son ombre de
+     survol apparaît en fondu. L'ombre vit dans un pseudo-élément dont seule
+     l'opacité change : on n'anime jamais `box-shadow`, trop coûteux sur un
+     téléphone modeste. Le survol renforce, il ne révèle aucune information. */
   .card-interactive {
+    position: relative;
     cursor: pointer;
-    transition:
-      box-shadow var(--dur-press) ease-out,
-      transform var(--dur-press) ease-out;
+    transition: transform var(--lv-d-vif) var(--lv-c-standard);
   }
 
-  .card-interactive:hover {
+  .card-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     box-shadow: var(--shadow-card-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--lv-d-vif) var(--lv-c-standard);
+  }
+
+  .card-interactive:focus-within::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .card-interactive:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-interactive:hover::after {
+      opacity: 1;
+    }
   }
 
   .card-interactive:active {
-    transform: translateY(1px);
-    box-shadow: var(--shadow-sm);
+    transform: scale(0.99);
   }
 
   /* --- Champ sur fond clair --------------------------------------- */
   .field {
-    background: var(--bg-app);
-    border: 1px solid #e4e9f2;
+    background: var(--surface);
+    border: 1.5px solid var(--lv-bordure-champ);
     border-radius: var(--radius-field);
     min-height: 52px;
     padding: 0 15px;
@@ -589,14 +484,13 @@
 
   .field:focus,
   .field--focus {
-    background: var(--surface);
-    border: 1.5px solid var(--blue-700);
-    box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.08);
+    border-color: var(--lv-marque);
+    box-shadow: 0 0 0 3px rgba(37, 99, 179, 0.25);
     outline: none;
   }
 
   .field--error {
-    border-color: #ef4444;
+    border-color: var(--lv-erreur);
   }
 
   textarea.field {
@@ -612,7 +506,7 @@
     background-repeat: no-repeat;
     background-size: 16px;
     background-position: right 14px center;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B5C72' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 
   html[dir="rtl"] select.field {
@@ -621,8 +515,8 @@
 
   /* --- Libellé de champ sur clair --------------------------------- */
   .label {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--ink-500);
     display: block;
   }
@@ -631,7 +525,7 @@
   .field-error {
     font-size: 12.5px;
     font-weight: 500;
-    color: #dc2626;
+    color: var(--lv-erreur);
   }
 }
 
@@ -647,7 +541,7 @@
     gap: 8px;
     border: 0;
     border-radius: var(--radius-cta);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
     cursor: pointer;
     white-space: nowrap;
@@ -659,23 +553,24 @@
     box-shadow: none;
   }
 
-  /* --- CTA primaire (ORANGE) — un seul par écran ------------------ */
+  /* --- Action principale (VERT plein, texte foncé) — une par zone ---
+     Le texte est en encre presque noire : du blanc sur ce vert ne passerait
+     pas le seuil de contraste (3,45:1 contre 5,38:1 ici). */
   .cta {
     min-height: 56px;
     padding: 0 20px;
-    background: var(--orange-500);
-    color: #fff;
+    background: var(--lv-action);
+    color: var(--lv-sur-action);
     font-size: 16.5px;
-    box-shadow: var(--shadow-cta);
   }
 
   .cta:hover:not(:disabled) {
-    background: var(--orange-600);
+    background: var(--lv-action-survol);
   }
 
   .cta:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.36);
+    background: var(--lv-action-presse);
+    transform: scale(0.97);
   }
 
   /* --- Secondaire (BLEU plein) ------------------------------------ */
@@ -693,8 +588,7 @@
   }
 
   .btn-secondary:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: 0 6px 16px rgba(30, 58, 138, 0.2);
+    transform: scale(0.97);
   }
 
   /* --- Fantôme sur bleu ------------------------------------------- */
@@ -720,7 +614,7 @@
     min-height: 56px;
     padding: 0 20px;
     background: var(--surface);
-    border: 1px solid var(--border-strong);
+    border: 1.5px solid var(--border-strong);
     color: var(--ink-900);
     font-size: 16.5px;
   }
@@ -743,7 +637,7 @@
     justify-content: center;
     gap: 10px;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
 
@@ -787,35 +681,36 @@
     min-height: 28px;
     padding: 6px 10px;
     border-radius: var(--radius-tag);
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
   }
 
+  /* Chaque paire texte/teinte passe 4,5:1 (voir palette.ts). */
   .tag--blue {
-    background: #eef2ff;
-    color: #2563b3;
+    background: var(--info-bg);
+    color: var(--info-ink);
   }
 
   .tag--gray {
-    background: #eef2f8;
-    color: #6b7280;
+    background: #edf1f5;
+    color: #3c4c61;
   }
 
   .tag--green {
-    background: #ecfdf5;
-    color: #0f9b6c;
+    background: var(--lv-surface-teintee);
+    color: var(--lv-gain);
   }
 
   .tag--orange {
-    background: #fff7ed;
-    color: #c2410c;
+    background: #fff3dd;
+    color: var(--lv-alerte);
   }
 
   .tag--red {
-    background: #fef2f2;
-    color: #b91c1c;
+    background: #fdecea;
+    color: var(--lv-erreur);
   }
 
   /* Sur fond bleu, les tags passent en verre */
@@ -832,10 +727,10 @@
     height: 24px;
     padding: 0 10px;
     border-radius: 9999px;
-    background: var(--green-500);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 700;
+    background: var(--lv-surface-teintee);
+    color: var(--lv-gain);
+    font-size: 12px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
@@ -872,8 +767,8 @@
   }
 
   /* --- Ligne d'itinéraire (signature de la marque) ----------------
-     Point départ bleu -> tiret -> point arrivée vert, distance au
-     milieu de la ligne. */
+     Anneau au départ, trait plein, point à l'arrivée, distance posée au
+     milieu. Le trait s'étire du départ vers l'arrivée à l'apparition. */
   .route-line {
     display: flex;
     align-items: center;
@@ -882,17 +777,18 @@
 
   .route-dot {
     flex: 0 0 auto;
-    width: 9px;
-    height: 9px;
+    width: 12px;
+    height: 12px;
     border-radius: 9999px;
   }
 
   .route-dot--start {
-    background: var(--blue-700);
+    background: transparent;
+    border: 3px solid var(--lv-ligne);
   }
 
   .route-dot--end {
-    background: var(--green-500);
+    background: var(--lv-ligne);
   }
 
   .route-dash {
@@ -907,7 +803,17 @@
   .route-dash::after {
     content: "";
     flex: 1;
-    border-top: 1.5px dashed var(--border-strong);
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--lv-ligne);
+    transform-origin: left center;
+    animation: lv-etire var(--lv-d-lent) var(--lv-c-trace) backwards;
+  }
+
+  /* En arabe, le départ est à droite : le trait s'étire depuis la droite. */
+  html[dir="rtl"] .route-dash::before,
+  html[dir="rtl"] .route-dash::after {
+    transform-origin: right center;
   }
 
   .route-distance {
@@ -921,21 +827,22 @@
   /* Version verticale (écran détail) : colonne entre les deux points */
   .route-vertical {
     display: grid;
-    grid-template-columns: 9px 1fr;
+    grid-template-columns: 12px 1fr;
     column-gap: 12px;
   }
 
   .route-vertical__rail {
-    width: 1.5px;
+    width: 3px;
     margin: 4px auto;
-    background: #dfe4ee;
+    border-radius: 9999px;
+    background: var(--lv-ligne);
     min-height: 26px;
   }
 
   /* Sur fond bleu */
   .route-line--on-blue .route-dash::before,
   .route-line--on-blue .route-dash::after {
-    border-top-color: rgba(255, 255, 255, 0.35);
+    background: var(--lv-nuit-action-survol);
   }
 
   .route-line--on-blue .route-distance {
@@ -943,13 +850,17 @@
   }
 
   .route-line--on-blue .route-dot--start {
-    background: #fff;
+    border-color: var(--lv-nuit-action-survol);
+  }
+
+  .route-line--on-blue .route-dot--end {
+    background: var(--lv-nuit-action-survol);
   }
 
   /* --- Prix ------------------------------------------------------- */
   .price {
     font-size: 23px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--ink-900);
     font-variant-numeric: tabular-nums;
@@ -966,7 +877,7 @@
   /* --- Chiffre héro ----------------------------------------------- */
   .figure-hero {
     font-size: 34px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.03em;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
@@ -983,7 +894,7 @@
     flex: 1;
     height: 3px;
     border-radius: 9999px;
-    background: #e4e9f2;
+    background: var(--lv-filet);
     transition: background-color var(--dur-focus) ease-out;
   }
 
@@ -1011,7 +922,7 @@
     flex: 1;
     height: 3px;
     border-radius: 9999px;
-    background: #e4e7ee;
+    background: var(--lv-filet);
   }
 
   .stepper-seg--done {
@@ -1019,7 +930,7 @@
   }
 
   .stepper-seg--current {
-    background: var(--orange-500);
+    background: var(--lv-action);
   }
 }
 
@@ -1031,7 +942,7 @@
   /* --- Navigation basse ------------------------------------------- */
   .bottom-nav {
     min-height: 86px;
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--surface);
     border-top: 1px solid var(--border);
   }
 
@@ -1044,10 +955,10 @@
   .nav-fab {
     width: 58px;
     height: 58px;
-    border-radius: 19px;
-    background: var(--orange-500);
-    color: #fff;
-    box-shadow: 0 10px 24px rgba(249, 115, 22, 0.42);
+    border-radius: 9999px;
+    background: var(--lv-action);
+    color: var(--lv-sur-action);
+    box-shadow: var(--shadow-md);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1056,17 +967,17 @@
   }
 
   .nav-fab:hover {
-    background: var(--orange-600);
+    background: var(--lv-action-survol);
   }
 
   .nav-fab:active {
-    transform: translateY(1px);
-    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.36);
+    background: var(--lv-action-presse);
+    transform: scale(0.97);
   }
 
   /* --- Barre d'action fixe (écran détail) ------------------------- */
   .action-bar {
-    background: rgba(255, 255, 255, 0.96);
+    background: var(--surface);
     border-top: 1px solid var(--border);
     padding: 14px 20px 22px;
     display: flex;
@@ -1082,7 +993,7 @@
 
   .action-bar__total {
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--ink-900);
     font-variant-numeric: tabular-nums;
@@ -1092,7 +1003,7 @@
   .sheet {
     background: var(--surface);
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-    box-shadow: 0 -18px 40px rgba(15, 29, 78, 0.14);
+    box-shadow: 0 -18px 40px rgba(20, 38, 63, 0.16);
     animation: sheetUp var(--dur-sheet) var(--ease-sheet) both;
   }
 }
@@ -1142,22 +1053,23 @@
     scroll-behavior: smooth;
   }
 
-  /* Le dégradé de texte est réservé aux titres marketing */
+  /* Ligne Vive n'a pas de dégradé de texte : ces deux classes posent
+     désormais une couleur franche. */
   .text-gradient-primary {
-    @apply bg-gradient-to-r from-blue-700 to-blue-900 bg-clip-text text-transparent;
+    @apply text-blue-700;
   }
 
   .text-gradient-accent {
-    @apply bg-gradient-to-r from-green-500 to-green-600 bg-clip-text text-transparent;
+    @apply text-green-700;
   }
 
   /* Interlettrage de la charte */
   .tracking-title {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
   .tracking-heading {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -1188,7 +1100,8 @@
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    /* --lv-sens vaut -1 en arabe : l'élément entre alors par la gauche. */
+    transform: translateX(calc(12px * var(--lv-sens, 1)));
   }
   to {
     opacity: 1;
@@ -1266,10 +1179,10 @@
 @keyframes pulseGlow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(47, 172, 85, 0.4);
+    opacity: 1;
   }
   50% {
-    box-shadow: 0 0 20px 4px rgba(47, 172, 85, 0.2);
+    opacity: 1;
   }
 }
 
@@ -1283,7 +1196,7 @@
 }
 
 @layer utilities {
-  /* --- Entrées — 180 ms, décalage 40 ms par carte (charte §5) ----- */
+  /* --- Entrées — 320 ms, décalage 40 ms par carte, six au plus ---- */
   .animate-fade-in-up {
     animation: fadeInUp var(--dur-enter) var(--ease-enter) both;
   }
@@ -1293,8 +1206,9 @@
   .animate-slide-in-r {
     animation: slideInRight var(--dur-sheet) var(--ease-sheet) both;
   }
+  /* Boucle décorative supprimée : la charte n'en garde aucune. */
   .animate-float {
-    animation: float 3s ease-in-out infinite;
+    animation: none;
   }
   .animate-count-up {
     animation: countUp var(--dur-enter) var(--ease-enter) both;
@@ -1309,12 +1223,12 @@
     animation: sheetUp var(--dur-sheet) var(--ease-sheet) both;
   }
 
-  /* --- Squelette de chargement (gris #EEF2F8, charte §9) ---------- */
+  /* --- Squelette de chargement : la seule boucle du système -------- */
   .skeleton {
     @apply rounded-lg;
-    background: linear-gradient(90deg, #eef2f8 25%, #f6f8fc 50%, #eef2f8 75%);
+    background: linear-gradient(90deg, #e1e7ed 25%, #f5f8fa 50%, #e1e7ed 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.5s ease-in-out infinite;
+    animation: shimmer 1.2s linear infinite;
   }
 
   /* --- Décalages d'apparition — 40 ms par carte ------------------- */
@@ -1387,10 +1301,10 @@
   }
 
   .animate-pulse-glow {
-    animation: pulseGlow 2s ease-in-out infinite;
+    animation: none;
   }
   .animate-float-slow {
-    animation: float 5s ease-in-out infinite;
+    animation: none;
   }
   .hover-spin:hover svg {
     animation: spinOnce 0.5s ease-in-out;
@@ -1473,9 +1387,23 @@
    11. SUPPORT RTL (Arabe — دارجة تونسية)
    ========================================================================== */
 
+/* Readex Pro couvre le latin et l'arabe : la police ne change pas avec la
+   langue. L'arabe demande en revanche plus d'interligne et aucun
+   resserrement des lettres. */
 html[dir="rtl"] body {
-  font-family: var(--font-cairo), var(--font-sans);
+  font-family: var(--font-sans);
+  line-height: 1.75;
   text-align: right;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] h5,
+html[dir="rtl"] h6 {
+  letter-spacing: 0;
+  line-height: 1.4;
 }
 
 /* Les marges/paddings directionnels sont gérés par les propriétés logiques
@@ -1560,7 +1488,49 @@ html[dir="rtl"] .table-numbers {
 }
 
 /* ============================================================================
-   13. MOUVEMENT RÉDUIT
+   13. LIGNE VIVE — TRACÉS
+   ----------------------------------------------------------------------------
+   Seuls `transform`, `opacity` et `stroke-dashoffset` s'animent.
+   ========================================================================== */
+
+/* Sens de lecture, pour les animations horizontales : 1 en français,
+   -1 en arabe. On multiplie un déplacement par cette valeur pour que ce
+   qui « entre par la droite » en français entre par la gauche en arabe. */
+:root {
+  --lv-sens: 1;
+}
+html[dir="rtl"] {
+  --lv-sens: -1;
+}
+
+/* Le trait droit d'une carte s'étire depuis le départ. */
+@keyframes lv-etire {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* La grande ligne courbe se trace. Le tracé SVG doit porter
+   pathLength="1" pour que 1 représente toute sa longueur. */
+@keyframes lv-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.lv-trace {
+  stroke-dasharray: 1;
+  animation: lv-trace var(--lv-d-trace) var(--lv-c-trace) backwards;
+}
+
+/* ============================================================================
+   14. MOUVEMENT RÉDUIT
+   ----------------------------------------------------------------------------
+   Si la personne a demandé moins d'animations, tout s'affiche directement
+   dans son état final : la ligne est déjà tracée, les cartes déjà en place.
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {

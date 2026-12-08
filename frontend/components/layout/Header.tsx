@@ -88,13 +88,15 @@ export default function Header() {
             </Link>
             <Link
               href="/login"
-              className="whitespace-nowrap rounded-chip px-4 py-2 text-[14.5px] font-semibold text-ink-500 transition-colors hover:bg-app hover:text-blue-700"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-chip px-4 text-[14.5px] font-semibold text-ink-500 transition-colors hover:bg-app hover:text-blue-700"
             >
               {h.login}
             </Link>
+            {/* En contour : le seul bouton plein d'une page est l'action
+                principale (verte). Un second bouton plein lui ferait concurrence. */}
             <Link
               href="/register"
-              className="whitespace-nowrap rounded-chip bg-blue-700 px-5 py-2.5 text-[14.5px] font-bold text-white shadow-blue transition-colors duration-120 hover:bg-blue-800 active:translate-y-px"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-chip border-[1.5px] border-blue-700 bg-surface px-5 text-[14.5px] font-bold text-blue-700 transition-colors duration-120 hover:bg-blue-50 active:translate-y-px"
             >
               {h.register}
             </Link>
@@ -152,7 +154,7 @@ export default function Header() {
             <Link
               href="/register"
               onClick={() => setMobileOpen(false)}
-              className="block w-full rounded-cta bg-blue-700 px-4 py-3.5 text-center text-[15px] font-bold text-white shadow-blue transition-colors hover:bg-blue-800"
+              className="block w-full rounded-cta bg-action px-4 py-3.5 text-center text-[15px] font-bold text-sur-action transition-colors hover:bg-action-survol"
             >
               {h.register}
             </Link>
