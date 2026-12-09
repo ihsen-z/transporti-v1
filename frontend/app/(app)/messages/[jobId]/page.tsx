@@ -30,6 +30,7 @@ import {
   Phone,
   Send,
   Truck,
+  X,
 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -463,9 +464,10 @@ export default function MessagingPage() {
           <p className="text-xs text-warning-700">{bypassWarning}</p>
           <button
             onClick={() => setBypassWarning(null)}
-            className="text-warning-600 hover:text-warning-800 text-xs font-medium ms-auto flex-shrink-0"
+            aria-label={t.common.close}
+            className="text-warning-600 hover:text-warning-800 ms-auto flex-shrink-0 grid h-11 w-11 place-items-center"
           >
-            ✕
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
       )}

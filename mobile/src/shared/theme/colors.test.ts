@@ -71,42 +71,20 @@ describe('contraste des couleurs de texte', () => {
   });
 
   /**
-   * Écart CONNU et NON corrigé, en attente d'un arbitrage produit.
-   *
-   * Le libellé des boutons `cta` (orange) et `accent` (vert) est blanc sur un
-   * fond saturé, en 14 px gras. WCAG ne compte « texte large » qu'à partir de
-   * 18,66 px gras : ces libellés relèvent donc du seuil de 4,5:1, et ils en
-   * sont loin.
-   *
-   *   blanc sur cta[500]   #f97316   2,80:1
-   *   blanc sur green[600] #2FAC55   2,94:1
-   *
-   * Pourquoi ce n'est pas corrigé ici. Le lot 4 tenait à ne pas changer
-   * l'identité de la charte : les variantes ci-dessus ne touchent que du
-   * texte sur fond clair. Rendre ces deux boutons conformes exige un choix
-   * qui, lui, se voit sur tous les écrans :
-   *
-   *   a) garder l'orange exact et passer le libellé à l'encre
-   *      (#111827 sur #f97316 = 6,33:1 — l'orange de marque est préservé) ;
-   *   b) foncer le fond jusqu'à text.cta
-   *      (blanc sur #c2410c = 5,18:1 — orange plus brique, identité modifiée) ;
-   *   c) assumer l'écart pour une cible tactile de 44 dp très détachée de son
-   *      environnement, et le documenter dans la déclaration d'accessibilité.
-   *
-   * Le vert `accent` pose la même question (encre sur #2FAC55 = 5,99:1).
-   *
-   * Ce test PIN les valeurs mesurées : il ne valide pas l'écart, il empêche
-   * qu'il s'aggrave sans qu'on le voie, et il tombera dès qu'un arbitrage
-   * changera l'une des deux couleurs — moment où il faudra le réécrire en
-   * assertion AA.
+   * Arbitrage rendu le 09/12/2026 : le texte posé sur l'orange du CTA et sur
+   * le vert de valeur est l'encre `onBright`, jamais le blanc (2,80:1 et
+   * 2,94:1 mesurés). L'orange et le vert, eux, ne changent pas.
    */
-  it('documente l écart de contraste des boutons pleins', () => {
-    expect(contraste(colors.neutral[0], colors.cta[500])).toBeCloseTo(2.8, 1);
-    expect(contraste(colors.neutral[0], colors.green[600])).toBeCloseTo(2.94, 1);
-    // Les deux replis mesurés, pour que l'arbitrage se fasse sur des chiffres.
-    expect(contraste(colors.neutral[900], colors.cta[500])).toBeGreaterThanOrEqual(AA);
-    expect(contraste(colors.neutral[900], colors.green[600])).toBeGreaterThanOrEqual(AA);
+  it('l encre onBright est lisible sur l orange et sur le vert', () => {
+    expect(contraste(colors.onBright, colors.cta[500])).toBeGreaterThanOrEqual(AA);
+    expect(contraste(colors.onBright, colors.cta[600])).toBeGreaterThanOrEqual(AA);
+    expect(contraste(colors.onBright, colors.green[500])).toBeGreaterThanOrEqual(AA);
+    expect(contraste(colors.onBright, colors.green[600])).toBeGreaterThanOrEqual(AA);
+    // Le blanc y reste interdit : ce test tombe si l'une des deux couleurs
+    // est un jour assez foncée pour le permettre, et la règle sera à revoir.
+    expect(contraste(colors.neutral[0], colors.cta[500])).toBeLessThan(AA);
   });
+
 
   it("les variantes texte gardent la teinte de leur couleur d'origine", () => {
     // Ce qui autorise à dire que l'identité de la charte ne change pas : même

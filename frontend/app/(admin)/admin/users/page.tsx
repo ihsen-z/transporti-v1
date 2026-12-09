@@ -763,7 +763,7 @@ export default function AdminUsersPage() {
       setBulkLoading(false);
       setSelectedIds(new Set());
       setResultBanner({
-        message: `✅ ${successCount} utilisateur(s) ${action === "suspend" ? "suspendu(s)" : "activé(s)"}${failCount > 0 ? ` — ${failCount} échec(s)` : ""}`,
+        message: `${successCount} utilisateur(s) ${action === "suspend" ? "suspendu(s)" : "activé(s)"}${failCount > 0 ? ` — ${failCount} échec(s)` : ""}`,
       });
       refetch();
     },
@@ -1092,7 +1092,7 @@ export default function AdminUsersPage() {
       {/* Error State */}
       {error && (
         <div className="bg-error-50 border border-error-200 rounded-xl p-4 text-error-700 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 

@@ -24,7 +24,7 @@ export type BadgeVariant =
 const VARIANTS: Record<BadgeVariant, { bg: string; fg: string }> = {
   brand: { bg: colors.info.bg, fg: colors.brand[500] },
   verified: { bg: colors.green[50], fg: colors.text.green },
-  save: { bg: colors.green[500], fg: colors.neutral[0] },
+  save: { bg: colors.green[500], fg: colors.onBright },
   cod: { bg: colors.tagBg, fg: colors.slate },
   // Teintes ambre (état warning) — cohérentes avec colors.warning #f59e0b.
   warning: { bg: '#fef3c7', fg: colors.text.warning },

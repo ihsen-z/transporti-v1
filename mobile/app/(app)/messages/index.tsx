@@ -1,3 +1,4 @@
+import { Entree } from '@/shared/ui/Entree';
 import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useTabBarClearance } from '@/shared/ui/FloatingTabBar';
 import { useRouter } from 'expo-router';
@@ -50,16 +51,18 @@ export default function MessagesScreen() {
               <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
             ) : null
           }
-          renderItem={({ item }) => (
-            <ConversationRow
-              conv={item}
-              onPress={() =>
-                router.push({
-                  pathname: '/messages/[jobId]',
-                  params: { jobId: String(item.job), title: item.job_title },
-                })
-              }
-            />
+          renderItem={({ item, index }) => (
+            <Entree index={index}>
+              <ConversationRow
+                conv={item}
+                onPress={() =>
+                  router.push({
+                    pathname: '/messages/[jobId]',
+                    params: { jobId: String(item.job), title: item.job_title },
+                  })
+                }
+              />
+            </Entree>
           )}
         />
       )}

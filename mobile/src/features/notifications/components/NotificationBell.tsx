@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
-  badgeText: { color: colors.neutral[0], fontSize: fontSize.meta, fontWeight: '800' },
+  badgeText: { color: colors.onBright, fontSize: fontSize.meta, fontWeight: '800' },
   modal: { flex: 1, backgroundColor: colors.neutral[50] },
   header: {
     flexDirection: 'row',

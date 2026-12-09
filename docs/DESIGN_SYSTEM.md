@@ -1,0 +1,209 @@
+# Design system Transporti — « Verre & Lumière »
+
+Référence unique pour le site (`frontend/`) et l'application mobile (`mobile/`).
+En vigueur depuis le 09/12/2026. Toute interface nouvelle s'y conforme ; tout
+écart se corrige ici d'abord, dans le code ensuite.
+
+## 1. L'idée en trois phrases
+
+Une carte de verre posée sur un fond bleu traversé de lumière : c'est l'écran
+d'accueil, la connexion, l'inscription. Dès qu'on travaille (missions, recherche,
+compte), le verre laisse la place à des cartes blanches sur un fond gris très
+clair, sous un bandeau bleu. Trois couleurs, trois rôles, jamais mélangés.
+
+| Couleur | Rôle | Ce qu'elle ne fait jamais |
+| --- | --- | --- |
+| **Bleu** | L'identité, la structure, la sélection, l'information | — |
+| **Orange** | L'action principale d'un écran, **une seule** | Un état, une alerte, un décor |
+| **Vert** | La valeur : gain, remise, vérifié, réussi | Une action principale |
+
+## 2. Où vivent les jetons
+
+| | Web | Mobile |
+| --- | --- | --- |
+| Couleurs, rayons, typographie | `frontend/tailwind.config.ts` | `mobile/src/shared/theme/colors.ts`, `index.ts`, `typography.ts` |
+| Variables et composants CSS | `frontend/app/globals.css` | `mobile/src/shared/theme/glass.ts`, `shadows.ts` |
+| Composants de base | `frontend/components/ui/` | `mobile/src/shared/ui/` |
+
+Les deux jeux de jetons sont tenus à l'identique par un test :
+`mobile/src/shared/theme/pariteWeb.test.ts`. Il lit les fichiers du web et tombe
+si une couleur, une durée ou un rayon commun diverge. **Changer un jeton, c'est
+le changer des deux côtés dans le même commit.**
+
+## 3. Couleurs
+
+### Marque
+
+| Jeton web | Jeton mobile | Valeur | Usage |
+| --- | --- | --- | --- |
+| `blue-700` | `brand[600]` | `#1E3A8A` | Bleu de marque : bouton courant, bandeau, lien fort |
+| `blue-600` | `brand[500]` | `#2563B3` | Liens, accents, milieu du dégradé |
+| `blue-800` | `brand[800]` | `#16307A` | Survol du bleu, départ du dégradé |
+| `blue-900` | `brand[900]` | `#0E2058` | Fin du dégradé |
+| `orange-500` | `cta[500]` | `#F97316` | **L'action unique de l'écran** |
+| `orange-600` | `cta[600]` | `#EA6A0C` | Son survol, son état pressé |
+| `on-bright` | `onBright` | `#1B1205` | L'encre posée sur l'orange et sur le vert |
+| `green-500` | `green[500]` | `#2FAC55` | Valeur : gain, remise, vérifié |
+| `green-300` | `green[300]` | `#8FF0B6` | Texte vert posé sur le bleu |
+
+La mobile numérote `brand` un cran plus bas que le web (`brand[600]` = `blue-700`).
+C'est historique ; le test de parité fait la correspondance.
+
+### Neutres
+
+| Web | Mobile | Valeur | Usage |
+| --- | --- | --- | --- |
+| `app` / `neutral-50` | `neutral[50]` | `#F6F8FC` | Fond des écrans de travail |
+| `surface` | `neutral[0]` | `#FFFFFF` | Carte |
+| `line` / `neutral-200` | `neutral[200]` | `#E6EBF3` | Filet, séparateur |
+| `line-strong` | `borderStrong` | `#D5DBE6` | Contour d'un champ ou d'un bouton secondaire |
+| `ink-300` / `neutral-400` | `neutral[400]` | `#9AA3B2` | Texte tertiaire, **en grand seulement** |
+| `ink-500` / `neutral-500` | `neutral[500]` | `#6B7280` | Texte secondaire |
+| `ink-900` / `neutral-900` | `neutral[900]` | `#111827` | Titres, prix |
+
+### États
+
+Rouge pour l'erreur et l'action destructrice, ambre pour l'attention (document à
+renouveler, en attente), vert pour le succès, bleu pâle pour l'information. Un
+état s'écrit toujours fond clair + encre foncée de la même teinte, jamais en
+aplat vif. Sur mobile, les encres sûres sont dans `colors.text.*`.
+
+### Règles de contraste (non négociables)
+
+1. **Jamais de texte blanc sur l'orange ni sur le vert 500.** Le blanc y
+   plafonne à 2,8:1. On écrit `text-on-bright` (web) ou `colors.onBright`
+   (mobile) : 6:1 et plus. L'orange lui-même ne se fonce pas.
+2. Tout texte courant atteint 4,5:1 ; tout texte de 18 px et plus, 3:1.
+3. Sur le dégradé bleu, le texte secondaire est `on-blue-200` / `text.onBlue`,
+   pas un gris.
+4. La couleur ne porte jamais seule une information : un statut a un libellé.
+
+`mobile/src/shared/theme/colors.test.ts` vérifie ces ratios par calcul.
+
+## 4. Typographie
+
+**Inter** pour le latin, **Cairo** pour l'arabe. Rien d'autre.
+
+| Rôle | Taille | Graisse |
+| --- | --- | --- |
+| Chiffre héro (revenus, total) | 34 | 800 |
+| Titre d'écran immersif | 28 | 800 |
+| Prix d'une carte | 23 | 800 |
+| Titre de bandeau | 20 | 700 |
+| Titre de carte, nom | 17 | 700 |
+| Libellé du bouton d'action | 16,5 | 700 |
+| Corps de texte, champ | 15 | 400 / 500 |
+| Libellé de bouton secondaire | 14 | 600 |
+| Libellé de champ | 12,5 | 600 |
+| Métadonnée, tag | 11,5 | 600 |
+
+Plancher : 11 px, réservé à la navigation basse. Les montants, codes et dates
+sont en chiffres tabulaires. En arabe : pas de resserrement des lettres, et un
+interligne plus généreux.
+
+## 5. Formes et espace
+
+| Élément | Rayon | | Élément | Rayon |
+| --- | --- | --- | --- | --- |
+| Tag, badge carré | 8 | | Carte blanche | 22 |
+| Pastille d'icône | 13 | | Carte de verre | 26 |
+| Champ | 14 | | Feuille remontante | 30 |
+| Bouton d'action, tuile | 16 | | Bas du bandeau bleu | 34 |
+
+Hauteurs : bouton d'action **56**, champ **52**, toute cible tactile **44 au
+minimum** (un petit bouton garde 44 px de zone tactile). Marge d'écran : 20.
+Écart entre blocs : 16 en écran de travail, 24 en écran immersif.
+
+Le verre ne vit que sur le bleu. Sur fond clair : carte blanche opaque à ombre
+douce. Pas de dégradé sur une carte.
+
+## 6. Composants
+
+| Besoin | Web | Mobile |
+| --- | --- | --- |
+| Action unique | `<Button variant="cta">` ou `.cta` | `<Button variant="cta">` |
+| Action courante | `variant="primary"` (bleu) | `variant="primary"` |
+| Action secondaire | `variant="outline"` / `ghost` | `variant="ghost"` |
+| Sur le dégradé | `variant="on-blue"`, `.glass` | `<GlassCard>`, bouton `ghost` |
+| Carte | `.card` | `<Card>` |
+| Statut | `<StatusBadge>` | `<Badge>` |
+| Chargement | `.skeleton` | `<Skeleton>` |
+| Écran vide | — | `<EmptyState>` |
+
+**Un seul bouton orange par écran.** S'il y en a déjà un, le reste passe en
+bleu, en contour ou en texte.
+
+**Icônes : au trait, jamais d'emoji.** `lucide-react` sur le web, `<Icon>` sur
+mobile. Une icône seule dans un bouton porte un `aria-label` /
+`accessibilityLabel`. Une icône décorative porte `aria-hidden`.
+
+## 7. Mouvement
+
+Le mouvement explique : d'où vient un élément, ce qui vient de changer. Il ne
+décore pas.
+
+| Jeton web | Jeton mobile | Valeur | Pour |
+| --- | --- | --- | --- |
+| `--dur-press` | `motion.press` | 120 ms | Appui, survol |
+| `--dur-exit` | `motion.exit` | 140 ms | Toute sortie |
+| `--dur-focus` | `motion.focus` | 150 ms | Focus, voile, menu |
+| `--dur-enter` | `motion.listItem` | 180 ms | Entrée d'une carte, d'une page |
+| `--dur-sheet` | `motion.sheet` | 260 ms | Fenêtre, tiroir, feuille |
+| `--stagger` | `motion.listStagger` | 40 ms | Décalage entre deux cartes |
+
+Courbes : `cubic-bezier(0.16, 1, 0.3, 1)` pour une entrée,
+`cubic-bezier(0.32, 0.72, 0, 1)` pour une feuille.
+
+| Situation | Web | Mobile |
+| --- | --- | --- |
+| Changement de page | `.page-enter` (posé par `app/(app)/template.tsx`) | transition native du routeur |
+| Liste de cartes | `.stagger` sur le conteneur | `<Entree index={i}>` autour de la carte |
+| Fenêtre modale | `animate-overlay-in` + `animate-dialog-in` | `<PanelScreen>` |
+| Tiroir latéral | `animate-slide-in-r` | — |
+| Menu déroulant | `animate-menu-in` | — |
+| Confirmation | `animate-pop` | — |
+| Jauge | `animate-progress-fill` | — |
+
+Règles :
+
+1. On anime `transform` et `opacity`, jamais `width`, `height` ou une ombre.
+2. Une cascade s'arrête à la sixième carte : une liste longue ne fait pas attendre.
+3. Aucune boucle infinie hors indicateur de chargement. Pas de flottement, pas
+   de halo pulsé, pas de rebond.
+4. Un déplacement horizontal se multiplie par `var(--sens)` : il s'inverse seul
+   en arabe.
+5. « Moins d'animations » coupe tout : `prefers-reduced-motion` sur le web,
+   `useReducedMotion()` sur mobile.
+6. Sur le web, `tailwindcss-animate` n'est **pas** installé : `animate-in`,
+   `slide-in-from-*`, `zoom-in-*` ne font rien.
+
+## 8. Arabe (droite à gauche)
+
+- Marges et alignements en propriétés logiques : `ms-`, `me-`, `ps-`, `pe-`,
+  `start-`, `end-`, `text-start`.
+- Une flèche ou un chevron de direction se retourne (`rtl:-scale-x-100`).
+- Chiffres, montants, numéros de téléphone et codes restent de gauche à droite.
+- Un contenu qui n'existe qu'en français (pages légales) garde `dir="ltr"`.
+
+## 9. Ce qu'on ne fait pas
+
+- Un emoji à la place d'une icône.
+- Du texte blanc sur l'orange ou sur le vert.
+- Deux boutons orange sur le même écran.
+- Du verre sur un fond clair ; un dégradé sur une carte.
+- Une animation qui tourne sans fin pour faire joli.
+- Une couleur écrite en dur dans un composant quand un jeton existe.
+- Une cible tactile de moins de 44 px.
+
+## 10. Avant de livrer un écran
+
+- [ ] Une seule action orange, et son texte est en `on-bright`.
+- [ ] Contraste du texte : 4,5:1 (3:1 à partir de 18 px).
+- [ ] Toutes les cibles tactiles font 44 px.
+- [ ] Icônes au trait ; les boutons-icônes ont un libellé accessible.
+- [ ] Vu à 375 px de large, sans défilement horizontal.
+- [ ] Vu en arabe.
+- [ ] Chargement, vide et erreur ont chacun leur état.
+- [ ] Le focus clavier est visible (web).
+- [ ] Les animations respectent « moins d'animations ».
+- [ ] `tsc`, lint et tests passent ; le test de parité aussi.

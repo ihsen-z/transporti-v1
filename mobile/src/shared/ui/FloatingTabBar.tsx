@@ -184,7 +184,7 @@ export function FloatingTabBar({ state, descriptors, navigation, role }: Props) 
                 ?.options.title
             }
           >
-            <Icon name={nav.fabIcon} size={26} color={colors.neutral[0]} weight="bold" />
+            <Icon name={nav.fabIcon} size={26} color={colors.onBright} weight="bold" />
           </Pressable>
         </Animated.View>
         <View style={styles.group}>{right.map(renderTab)}</View>

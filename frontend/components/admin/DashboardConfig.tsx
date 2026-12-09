@@ -337,7 +337,6 @@ export function DashboardConfigPanel() {
                         : "text-neutral-400 dark:text-neutral-500 line-through"
                     }`}
                   >
-                    {widget.id.startsWith("kpi-") ? "📊 " : "📋 "}
                     {widgetLabelMap[widget.id] || widget.label}
                   </span>
 

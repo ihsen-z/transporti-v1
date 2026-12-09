@@ -207,7 +207,7 @@ export default function AdminJobsPage() {
     setActionLoading(true);
     try {
       await cancelJob(targetJob.id, actionReason);
-      showFeedback("success", `✅ Job #${targetJob.id} annulé avec succès.`);
+      showFeedback("success", `Job #${targetJob.id} annulé avec succès.`);
       setShowCancelModal(false);
       refetch();
     } catch (err: unknown) {
@@ -225,7 +225,7 @@ export default function AdminJobsPage() {
       await forceJobStatus(targetJob.id, newStatus, actionReason);
       showFeedback(
         "success",
-        `✅ Job #${targetJob.id} — statut changé en ${newStatus}.`,
+        `Job #${targetJob.id} — statut changé en ${newStatus}.`,
       );
       setShowForceModal(false);
       refetch();
@@ -467,7 +467,7 @@ export default function AdminJobsPage() {
       {/* Error State */}
       {error && (
         <div className="bg-error-50 border border-error-200 rounded-xl p-4 text-error-700 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 

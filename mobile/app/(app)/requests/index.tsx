@@ -1,3 +1,4 @@
+import { Entree } from '@/shared/ui/Entree';
 import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useTabBarClearance } from '@/shared/ui/FloatingTabBar';
@@ -97,8 +98,10 @@ export default function RequestsScreen() {
               <EmptyState icon="package" title={t('requests.tab_empty')} />
             )
           }
-          renderItem={({ item }) => (
-            <RequestCard request={item} jobId={item.job} montrerCorridor />
+          renderItem={({ item, index }) => (
+            <Entree index={index}>
+              <RequestCard request={item} jobId={item.job} montrerCorridor />
+            </Entree>
           )}
         />
       )}

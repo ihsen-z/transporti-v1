@@ -1,3 +1,4 @@
+import { Entree } from '@/shared/ui/Entree';
 import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing } from '@/shared/theme';
@@ -45,7 +46,11 @@ export function DisputesPanel({ visible, onClose }: Props) {
               <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
             ) : null
           }
-          renderItem={({ item }) => <DisputeRow dispute={item} />}
+          renderItem={({ item, index }) => (
+            <Entree index={index}>
+              <DisputeRow dispute={item} />
+            </Entree>
+          )}
         />
       )}
     </PanelScreen>

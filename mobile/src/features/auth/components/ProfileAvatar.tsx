@@ -54,9 +54,9 @@ export function ProfileAvatar() {
         <Avatar name={displayName} imageUrl={user?.avatarUrl} size={72} />
         <View style={styles.badge}>
           {upload.isPending ? (
-            <ActivityIndicator color={colors.neutral[0]} size="small" />
+            <ActivityIndicator color={colors.onBright} size="small" />
           ) : (
-            <Icon name="camera" size={15} color={colors.neutral[0]} />
+            <Icon name="camera" size={15} color={colors.onBright} />
           )}
         </View>
       </Pressable>

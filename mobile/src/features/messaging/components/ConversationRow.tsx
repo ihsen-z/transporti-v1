@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  badgeText: { color: colors.neutral[0], fontSize: fontSize.sm, fontWeight: '800' },
+  badgeText: { color: colors.onBright, fontSize: fontSize.sm, fontWeight: '800' },
 });

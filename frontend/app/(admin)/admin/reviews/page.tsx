@@ -288,7 +288,7 @@ export default function AdminReviewsPage() {
       {/* Error State */}
       {error && (
         <div className="bg-error-50 border border-error-200 rounded-xl p-4 text-error-700 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 

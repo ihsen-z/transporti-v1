@@ -128,7 +128,7 @@ export default function AdminDisputesPage() {
     setActionLoading(true);
     try {
       await investigateDispute(id);
-      showFeedback("success", `🔍 Investigation ouverte sur le litige #${id}`);
+      showFeedback("success", `Investigation ouverte sur le litige #${id}`);
       refetch();
       setSelectedDispute(null);
     } catch (err: unknown) {
@@ -166,7 +166,7 @@ export default function AdminDisputesPage() {
         resolveOutcome,
         resolveOutcome === "SPLIT" ? parsedRefund : undefined,
       );
-      showFeedback("success", `✅ Litige #${pendingActionId} résolu`);
+      showFeedback("success", `Litige #${pendingActionId} résolu`);
       setShowResolveModal(false);
       setSelectedDispute(null);
       refetch();
@@ -189,7 +189,7 @@ export default function AdminDisputesPage() {
     setActionLoading(true);
     try {
       await rejectDispute(pendingActionId, resolveNotes);
-      showFeedback("success", `❌ Litige #${pendingActionId} rejeté`);
+      showFeedback("success", `Litige #${pendingActionId} rejeté`);
       setShowRejectModal(false);
       setSelectedDispute(null);
       refetch();

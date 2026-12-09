@@ -14,11 +14,19 @@ on:
     branches: [ "master", "develop" ]
     paths:
       - 'mobile/**'
+      # Jetons du web : le test de parité (pariteWeb.test.ts) les compare à ceux
+      # de la mobile. Une retouche côté web doit donc relancer cette CI.
+      - 'frontend/tailwind.config.ts'
+      - 'frontend/app/globals.css'
       - '.github/workflows/mobile-ci.yml'
   pull_request:
     branches: [ "master" ]
     paths:
       - 'mobile/**'
+      # Jetons du web : le test de parité (pariteWeb.test.ts) les compare à ceux
+      # de la mobile. Une retouche côté web doit donc relancer cette CI.
+      - 'frontend/tailwind.config.ts'
+      - 'frontend/app/globals.css'
       - '.github/workflows/mobile-ci.yml'
 
 concurrency:

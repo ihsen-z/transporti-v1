@@ -320,7 +320,7 @@ const config: Config = {
         chip: "13px",
         field: "14px",
         cta: "16px",
-        tile: "18px",
+        tile: "16px", // aligné sur la mobile (radii.tile)
         card: "22px",
         glass: "26px",
         sheet: "30px",

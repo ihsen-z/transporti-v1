@@ -151,5 +151,5 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.neutral[0],
   },
-  badgeText: { color: colors.neutral[0], fontSize: fontSize.sm - 2, fontWeight: '800' },
+  badgeText: { color: colors.onBright, fontSize: fontSize.sm - 2, fontWeight: '800' },
 });

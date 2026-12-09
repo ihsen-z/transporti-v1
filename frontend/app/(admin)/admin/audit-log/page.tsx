@@ -297,7 +297,7 @@ export default function AdminAuditLogPage() {
       {/* Error */}
       {error && (
         <div className="bg-error-50 border border-error-200 rounded-xl p-4 text-error-700 text-sm">
-          ⚠️ {error}
+          {error}
         </div>
       )}
 

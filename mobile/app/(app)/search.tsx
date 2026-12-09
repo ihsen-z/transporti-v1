@@ -1,3 +1,4 @@
+import { Entree } from '@/shared/ui/Entree';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -280,8 +281,10 @@ export default function SearchScreen() {
             </View>
           ) : null
         }
-        renderItem={({ item }) => (
-          <TripResultCard trip={item} onRequest={() => setSelected(item)} />
+        renderItem={({ item, index }) => (
+          <Entree index={index}>
+            <TripResultCard trip={item} onRequest={() => setSelected(item)} />
+          </Entree>
         )}
         ListFooterComponent={
           // 6.4 — le plafond serveur (10 par page) n'est plus une impasse.

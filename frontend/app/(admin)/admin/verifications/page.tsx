@@ -543,7 +543,7 @@ export default function AdminVerificationsPage() {
       {/* Error */}
       {error && (
         <div className="bg-error-50 dark:bg-red-900/20 border border-error-200 dark:border-red-800 rounded-xl p-4 text-error-700 dark:text-red-300 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 

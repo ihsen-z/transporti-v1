@@ -71,7 +71,9 @@ export function Button({
       ? colors.text.error
       : variant === 'ghost' && !onBlue
         ? colors.neutral[900]
-        : colors.neutral[0];
+        : variant === 'cta' || variant === 'accent'
+          ? colors.onBright // jamais de blanc sur l'orange ni sur le vert
+          : colors.neutral[0];
 
   const border =
     variant === 'danger'
