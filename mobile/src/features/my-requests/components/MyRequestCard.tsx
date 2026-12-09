@@ -87,7 +87,8 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
             testID={`my-request-${request.id}-accept-counter`}
             label={t('my_requests.accept_counter')}
             onPress={() => accept.mutate(request.id)}
-            variant="cta"
+            // Bleu : la carte se répète, l'orange reste à UNE action par écran.
+            variant="primary"
             loading={accept.isPending}
           />
           {errMsg ? <Txt style={styles.error}>{errMsg}</Txt> : null}
@@ -127,9 +128,12 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
               la course. */}
           <Button
             testID={`my-request-${request.id}-track`}
-            label={t('my_requests.track')}
+            // Une course livrée ne se « suit » plus : on la consulte (et on y
+            // laisse son avis). Bleu pour une course active, contour pour une
+            // course finie ; jamais orange, la carte se répète dans la liste.
+            label={livree ? t('my_requests.see_mission') : t('my_requests.track')}
             onPress={() => router.push(`/mission/${request.job}`)}
-            variant="cta"
+            variant={livree ? 'ghost' : 'primary'}
           />
         </View>
       ) : null}

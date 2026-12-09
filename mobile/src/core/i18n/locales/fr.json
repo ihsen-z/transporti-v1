@@ -563,6 +563,7 @@
       "network": "Connexion au serveur impossible. Réessayez."
     },
     "track": "Suivre la mission",
+    "see_mission": "Voir la course",
     "withdraw": "Retirer ma demande",
     "withdraw_confirm_title": "Retirer la demande",
     "withdraw_confirm_msg": "Le transporteur ne pourra plus y répondre. Vous pourrez en envoyer une nouvelle.",

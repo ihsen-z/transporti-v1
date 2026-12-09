@@ -98,10 +98,15 @@ export function FloatingTabItem({
         <View>
           {icon}
           {badge > 0 ? (
-            <View testID={`${testID}-badge`} style={styles.badge}>
+            <View
+              testID={`${testID}-badge`}
+              // « 9+ » fait deux caractères : sans largeur réservée, le « + »
+              // passait à la ligne et la pastille devenait une colonne.
+              style={[styles.badge, badge > 9 ? styles.badgeLarge : null]}
+            >
               {/* Au-dela de 1,3, le chiffre depasse la pastille sans rien
                   apporter : deux caracteres restent lisibles a cette echelle. */}
-              <Txt style={styles.badgeText} maxFontSizeMultiplier={1.3}>
+              <Txt style={styles.badgeText} maxFontSizeMultiplier={1.3} numberOfLines={1}>
                 {badge > 9 ? '9+' : badge}
               </Txt>
             </View>
@@ -151,5 +156,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.neutral[0],
   },
+  // Décalée vers l'extérieur pour ne pas recouvrir l'icône de l'onglet.
+  badgeLarge: { minWidth: 26, right: -20 },
   badgeText: { color: colors.onBright, fontSize: fontSize.sm - 2, fontWeight: '800' },
 });
