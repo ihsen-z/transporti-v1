@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
@@ -58,7 +59,7 @@ export function ReturnTripRow({
   return (
     <View style={[s.carte, enCours && s.enCours]} testID="retours-ligne">
       <Txt style={s.corridor}>
-        {trajet.pickup_governorate} → {trajet.dropoff_governorate}
+        {libelleTrajet(trajet.pickup_governorate, trajet.dropoff_governorate)}
       </Txt>
 
       <View style={s.metaRow}>

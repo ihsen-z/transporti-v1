@@ -9,7 +9,8 @@ interface Props {
 }
 
 export function MessageBubble({ message, mine }: Props) {
-  // Message système : centré, discret.
+  // Message système : une pastille grise centrée, pour qu'on le distingue
+  // d'un message écrit par une personne sans avoir à lire de l'italique.
   if (message.is_system) {
     return (
       <View style={styles.systemWrap}>
@@ -38,6 +39,15 @@ const styles = StyleSheet.create({
   sender: { fontSize: fontSize.sm, fontWeight: '700', color: colors.brand[600], marginBottom: 2 },
   textMine: { fontSize: fontSize.md, color: colors.neutral[0] },
   textOther: { fontSize: fontSize.md, color: colors.neutral[900] },
-  systemWrap: { alignSelf: 'center', marginVertical: spacing.sm, paddingHorizontal: spacing.lg },
-  system: { fontSize: fontSize.sm, color: colors.neutral[500], textAlign: 'center', fontStyle: 'italic' },
+  systemWrap: {
+    alignSelf: 'center',
+    maxWidth: '92%',
+    marginVertical: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.tagBg,
+  },
+  // `slate` et non neutral[500] : 6,75:1 sur ce fond, contre 4,30:1.
+  system: { fontSize: fontSize.sm, lineHeight: 19, color: colors.slate, textAlign: 'center' },
 });

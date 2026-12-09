@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import { I18nManager, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { resolveFontFamily } from '@/shared/theme/typography';
 
@@ -6,9 +6,22 @@ import { resolveFontFamily } from '@/shared/theme/typography';
 // RN ne relie pas fontWeight -> fichier de police custom : on résout la famille
 // nous-mêmes depuis le fontWeight présent dans le style + la langue courante.
 // Drop-in de <Text> (mêmes props) ; s'abonne à i18n pour suivre la langue.
+//
+// Alignement en arabe : Android aligne un texte selon SES lettres, pas selon
+// l'écran. Un titre en lettres latines (« Tunis → Sfax », un nom, un montant)
+// restait donc collé à gauche au milieu d'un écran aligné à droite. Quand
+// l'interface est en droite-à-gauche et que le style ne dit rien, on aligne
+// sur le côté de début.
+//
+// PIÈGE vérifié sur émulateur : en droite-à-gauche, React Native ÉCHANGE déjà
+// `left` et `right`. Le côté de début s'écrit donc `left` (affiché à droite) ;
+// écrire `right` colle tout à gauche. Un `textAlign` explicite (centré, par
+// exemple) reste prioritaire.
 export function Txt({ style, ...rest }: TextProps) {
   const { i18n } = useTranslation();
   const flat = StyleSheet.flatten(style) as TextStyle | undefined;
   const fontFamily = resolveFontFamily(flat?.fontWeight, i18n.language);
-  return <Text {...rest} style={[style, { fontFamily }]} />;
+  const alignement: TextStyle | null =
+    I18nManager.isRTL && flat?.textAlign === undefined ? { textAlign: 'left' } : null;
+  return <Text {...rest} style={[alignement, style, { fontFamily }]} />;
 }

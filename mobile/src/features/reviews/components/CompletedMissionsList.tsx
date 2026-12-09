@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +36,7 @@ export function CompletedMissionsList() {
         data.map((m: MissionDto) => (
           <View key={m.id} style={styles.card}>
             <Txt style={styles.route} numberOfLines={1}>
-              {m.pickup_governorate} → {m.dropoff_governorate}
+              {libelleTrajet(m.pickup_governorate, m.dropoff_governorate)}
             </Txt>
             <Txt style={styles.when}>{formatWhen(m.scheduled_time)}</Txt>
             <Button

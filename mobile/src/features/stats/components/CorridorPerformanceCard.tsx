@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
@@ -50,7 +51,7 @@ export function CorridorPerformanceCard({ corridors, opportunites }: Props) {
             >
               <View style={styles.colonneGauche}>
                 <Txt style={styles.corridor}>
-                  {corridor.pickup_governorate} → {corridor.dropoff_governorate}
+                  {libelleTrajet(corridor.pickup_governorate, corridor.dropoff_governorate)}
                 </Txt>
                 <Txt style={styles.detail}>
                   {t('performance.missions_count', {
@@ -83,7 +84,7 @@ export function CorridorPerformanceCard({ corridors, opportunites }: Props) {
               style={styles.ligne}
             >
               <Txt style={styles.corridor}>
-                {corridor.pickup_governorate} → {corridor.dropoff_governorate}
+                {libelleTrajet(corridor.pickup_governorate, corridor.dropoff_governorate)}
               </Txt>
               <Txt style={styles.detail}>
                 {t('performance.underserved_count', {

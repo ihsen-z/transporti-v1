@@ -11,6 +11,9 @@ export const QUERIES_AFTER_DELIVERY: readonly (readonly string[])[] = [
   ['completedMissions'],
   ['transporterStats'], // gains affichés sur l'accueil
   ['wallet'], // dette de commission, plafond, blocage
+  // Le détail de la mission : sans lui, l'écran « Ma mission » restait sur
+  // « En cours » après la livraison (vu en recette le 09/12/2026).
+  ['jobDetail'],
 ];
 
 // Ce qu'une mission qui démarre ou s'annule change : la liste seulement, plus
@@ -18,6 +21,7 @@ export const QUERIES_AFTER_DELIVERY: readonly (readonly string[])[] = [
 export const QUERIES_AFTER_MISSION_CHANGE: readonly (readonly string[])[] = [
   ['myMissions'],
   ['transporterStats'],
+  ['jobDetail'], // le statut affiché sur l'écran « Ma mission »
 ];
 
 export function invalidateAll(

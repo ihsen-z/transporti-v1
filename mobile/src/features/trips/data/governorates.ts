@@ -1,3 +1,5 @@
+import i18next from 'i18next';
+
 // Gouvernorats de Tunisie avec coordonnées représentatives (chef-lieu).
 // Sert à alimenter pickup_governorate/dropoff_governorate ET les coordonnées
 // GPS requises par l'estimation de prix serveur — sans dépendre des cartes
@@ -37,6 +39,37 @@ export const GOVERNORATES: readonly Governorate[] = [
   { code: 'Tozeur', nameFr: 'Tozeur', nameAr: 'توزر', lat: 33.9197, lng: 8.1335 },
   { code: 'Kébili', nameFr: 'Kébili', nameAr: 'قبلي', lat: 33.705, lng: 8.969 },
 ];
+
+// ── Affichage ────────────────────────────────────────────────────────────
+// Le serveur ne connaît que les `code` (« Sfax »). En arabe, les afficher tels
+// quels donnait des phrases à moitié latines : « هل تعود إلى Tunis فارغا؟ ».
+
+const PAR_CODE = new Map(GOVERNORATES.map((g) => [g.code.toLowerCase(), g]));
+
+/**
+ * Nom d'un gouvernorat dans la langue de l'interface. Une valeur inconnue
+ * (une adresse libre, un ancien libellé) est rendue telle quelle.
+ */
+export function nomVille(code: string | null | undefined, langue: string = i18next.language): string {
+  if (!code) return '';
+  const g = PAR_CODE.get(code.trim().toLowerCase());
+  if (!g) return code;
+  return langue.startsWith('ar') ? g.nameAr : g.nameFr;
+}
+
+/**
+ * « Départ → Arrivée » dans la langue de l'interface. En arabe la flèche
+ * pointe vers la gauche : on lit de droite à gauche, donc on VA vers la gauche.
+ */
+export function libelleTrajet(
+  depart: string | null | undefined,
+  arrivee: string | null | undefined,
+  langue: string = i18next.language,
+): string {
+  const fleche = langue.startsWith('ar') ? '←' : '→';
+  return `${nomVille(depart, langue)} ${fleche} ${nomVille(arrivee, langue)}`;
+}
+
 
 // Recherche par code canonique (retourne les coordonnées pour l'estimation).
 export function findGovernorate(code: string): Governorate | undefined {

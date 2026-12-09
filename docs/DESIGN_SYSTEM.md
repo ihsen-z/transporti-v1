@@ -129,6 +129,7 @@ douce. Pas de dégradé sur une carte.
 | Statut | `<StatusBadge>` | `<Badge>` |
 | Chargement | `.skeleton` | `<Skeleton>` |
 | Écran vide | — | `<EmptyState>` |
+| Fil de messages | — | `<ChatView>` : feuille blanche sur le bandeau, liste `inverted`, message système en pastille grise |
 
 **Un seul bouton orange par écran.** S'il y en a déjà un, le reste passe en
 bleu, en contour ou en texte.
@@ -184,6 +185,14 @@ Règles :
 - Une flèche ou un chevron de direction se retourne (`rtl:-scale-x-100`).
 - Chiffres, montants, numéros de téléphone et codes restent de gauche à droite.
 - Un contenu qui n'existe qu'en français (pages légales) garde `dir="ltr"`.
+
+Sur mobile, trois règles vérifiées sur émulateur :
+
+- **Noms de villes** : toujours passer par `nomVille(code)` ou `libelleTrajet(depart, arrivee)` (`mobile/src/features/trips/data/governorates.ts`). Le serveur ne renvoie que des codes latins ; affichés tels quels, ils donnent des phrases à moitié latines. `<RouteRow>` le fait déjà.
+- **Flèche de trajet** : `→` en français, `←` en arabe. `libelleTrajet` s'en charge.
+- **Alignement du texte** : `<Txt>` aligne sur le côté de début même un texte en lettres latines. Piège : en droite-à-gauche, React Native échange déjà `left` et `right`. Le côté de début s'écrit donc `textAlign: 'left'` ; écrire `right` colle tout à gauche.
+
+Limite connue : les messages automatiques de la messagerie et les titres de notifications sont rédigés par le serveur, en français seulement.
 
 ## 9. Ce qu'on ne fait pas
 

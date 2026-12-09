@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
@@ -49,7 +50,7 @@ export function ClientWalletPanel({ visible, onClose }: Props) {
       <View style={styles.mouvement} testID="portefeuille-client-mouvement">
         <View style={styles.gauche}>
           <Txt style={styles.corridor}>
-            {item.pickup_governorate} → {item.dropoff_governorate}
+            {libelleTrajet(item.pickup_governorate, item.dropoff_governorate)}
           </Txt>
           {/* Statut rendu TEL QUEL : le traduire en « payé » inventerait une
               lecture que la machine à états de l'escrow ne garantit pas. */}

@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
@@ -67,7 +68,7 @@ export function TransporterMissionView({ jobId }: Props) {
       <Card>
         <View style={s.enTete}>
           <Txt style={s.corridor} numberOfLines={2}>
-            {d.pickup_governorate} → {d.dropoff_governorate}
+            {libelleTrajet(d.pickup_governorate, d.dropoff_governorate)}
           </Txt>
           <Badge label={t(`missions.status.${d.status}`)} variant={statusVariant(d.status)} />
         </View>

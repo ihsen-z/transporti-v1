@@ -377,6 +377,7 @@
     "pin_ph": "1234",
     "pin_format": "Le code fait 4 chiffres",
     "complete": "Marquer livré",
+    "completed_toast": "Livraison enregistrée. Merci !",
     "errors": {
       "pin_required": "Code requis. Demandez les 4 chiffres au client.",
       "pin_invalid": "Code de livraison incorrect.",

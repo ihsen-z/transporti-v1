@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Txt } from '@/shared/ui/Txt';
 import { colors, fontSize, spacing } from '@/shared/theme';
+import { nomVille } from '@/features/trips/data/governorates';
 
 // Ligne d'itinéraire — la signature de la marque (charte) : point de départ
 // bleu, tiret, point d'arrivée VERT, distance insérée au milieu de la ligne.
@@ -19,13 +20,13 @@ export function RouteRow({ from, to, middle, testID }: Props) {
     <View testID={testID} style={styles.row}>
       <View style={styles.dotBlue} />
       <Txt style={styles.city} numberOfLines={1}>
-        {from}
+        {nomVille(from)}
       </Txt>
       <View style={styles.line} />
       {middle ? <Txt style={styles.km}>{middle}</Txt> : null}
       {middle ? <View style={styles.line} /> : null}
       <Txt style={styles.city} numberOfLines={1}>
-        {to}
+        {nomVille(to)}
       </Txt>
       <View style={styles.dotGreen} />
     </View>
