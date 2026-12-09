@@ -113,6 +113,8 @@ describe('MyRequestsList filtree par onglet', () => {
     rendreAvecQueryClient(<MyRequestsList onglet="a-payer" />);
 
     const vide = screen.getByTestId('mes-demandes-vide');
-    expect(within(vide).getByText(/à payer/i)).toBeTruthy();
+    // L'onglet s'appelle « Acceptées » depuis le 09/12 : en espèces, rien
+    // n'est « à payer » avant la livraison.
+    expect(within(vide).getByText(/acceptée en cours/i)).toBeTruthy();
   });
 });

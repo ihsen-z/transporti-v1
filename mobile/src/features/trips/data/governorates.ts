@@ -57,6 +57,8 @@ export function nomVille(code: string | null | undefined, langue: string = i18ne
   return langue.startsWith('ar') ? g.nameAr : g.nameFr;
 }
 
+const LETTRE_ARABE = /[؀-ۿ]/;
+
 /**
  * « Départ → Arrivée » dans la langue de l'interface. En arabe la flèche
  * pointe vers la gauche : on lit de droite à gauche, donc on VA vers la gauche.
@@ -66,8 +68,13 @@ export function libelleTrajet(
   arrivee: string | null | undefined,
   langue: string = i18next.language,
 ): string {
-  const fleche = langue.startsWith('ar') ? '←' : '→';
-  return `${nomVille(depart, langue)} ${fleche} ${nomVille(arrivee, langue)}`;
+  const de = nomVille(depart, langue);
+  const vers = nomVille(arrivee, langue);
+  // Le sens de la flèche suit l'ÉCRITURE des noms, pas la langue de l'écran :
+  // une adresse saisie en lettres latines (« Centre Ville, Sfax ») se lit de
+  // gauche à droite même dans un écran arabe, et « ← » y inverserait le trajet.
+  const fleche = LETTRE_ARABE.test(de) || LETTRE_ARABE.test(vers) ? '←' : '→';
+  return `${de} ${fleche} ${vers}`;
 }
 
 

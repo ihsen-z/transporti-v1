@@ -11,6 +11,7 @@ import { AppHeader } from '@/shared/ui/AppHeader';
 import { Txt } from '@/shared/ui/Txt';
 import { Pill } from '@/shared/ui/Pill';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { Card } from '@/shared/ui/Card';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { RequestCard } from '@/features/requests/components/RequestCard';
@@ -56,23 +57,26 @@ export default function RequestsScreen() {
     <AppScreen
       testID="requests-screen"
       scroll={false}
+      // Les onglets vivent DANS l'en-tête, comme sur « Mes demandes » : le
+      // bandeau bleu grandit avec eux. Posés dans le contenu, ils chevauchaient
+      // le bord arrondi du bandeau (recette du 09/12).
       header={
         <AppHeader title={t('requests.title')}>
           <Txt style={styles.subtitle}>{t('requests.inbox_subtitle')}</Txt>
+          <View style={styles.onglets}>
+            {ORDRE.map((cle) => (
+              <Pill
+                key={cle}
+                testID={`demandes-recues-onglet-${cle}`}
+                label={t(`requests.tabs.${cle}`)}
+                selected={onglet === cle}
+                onPress={() => setOnglet(cle)}
+              />
+            ))}
+          </View>
         </AppHeader>
       }
     >
-      <View style={styles.onglets}>
-        {ORDRE.map((cle) => (
-          <Pill
-            key={cle}
-            testID={`demandes-recues-onglet-${cle}`}
-            label={t(`requests.tabs.${cle}`)}
-            selected={onglet === cle}
-            onPress={() => setOnglet(cle)}
-          />
-        ))}
-      </View>
 
       {demandes.isLoading ? (
         <SkeletonList />
@@ -86,17 +90,21 @@ export default function RequestsScreen() {
             // État vide sans cul-de-sac (IA-3) : sans demande, la sortie utile
             // est de publier un retour de plus. Les autres onglets n'ont pas
             // d'action évidente, donc pas de bouton qui ne mènerait nulle part.
-            onglet === 'a-decider' ? (
-              <EmptyState
-                icon="package"
-                title={t('requests.inbox_empty')}
-                subtitle={t('requests.inbox_empty_hint')}
-                ctaLabel={t('requests.trips_empty_cta')}
-                onCta={() => router.push('/publish')}
-              />
-            ) : (
-              <EmptyState icon="package" title={t('requests.tab_empty')} />
-            )
+            // Dans une carte : la liste commence à cheval sur le bandeau bleu,
+            // et l'état vide nu s'y faisait couper sa pastille.
+            <Card>
+              {onglet === 'a-decider' ? (
+                <EmptyState
+                  icon="package"
+                  title={t('requests.inbox_empty')}
+                  subtitle={t('requests.inbox_empty_hint')}
+                  ctaLabel={t('requests.trips_empty_cta')}
+                  onCta={() => router.push('/publish')}
+                />
+              ) : (
+                <EmptyState icon="package" title={t('requests.tab_empty')} />
+              )}
+            </Card>
           }
           renderItem={({ item, index }) => (
             <Entree index={index}>
@@ -116,8 +124,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
-    paddingHorizontal: SCREEN_PADDING,
-    paddingTop: spacing.lg,
   },
   list: {
     paddingHorizontal: SCREEN_PADDING,

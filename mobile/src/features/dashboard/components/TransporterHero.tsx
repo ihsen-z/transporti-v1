@@ -47,7 +47,7 @@ export function TransporterHero({ stats, loading }: Props) {
           {stats
             ? formatAmount(stats.earnings_total ?? stats.earnings_confirmed)
             : '—'}
-          <Txt style={styles.unit}> TND</Txt>
+          <Txt style={styles.unit}> {t('common.currency')}</Txt>
         </Txt>
       )}
 
@@ -61,7 +61,7 @@ export function TransporterHero({ stats, loading }: Props) {
           intent={fillRate !== null && fillRate < 50 ? 'improve' : 'good'}
         />
         <Stat
-          value={km == null ? null : `${formatAmount(km)} km`}
+          value={km == null ? null : t('common.km', { km: formatAmount(km) })}
           label={t('home.km_transformed')}
         />
       </View>

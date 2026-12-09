@@ -16,7 +16,9 @@ import { colors, spacing, fontSize, TOUCH_TARGET } from '@/shared/theme';
 // Elle vit désormais DANS le bandeau bleu : son encre suit le ton de l'écran,
 // sinon la salutation s'écrirait en `neutral[900]` sur du bleu foncé.
 export function HomeTopBar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // En arabe la virgule s'écrit « ، » : la virgule latine y est une faute.
+  const virgule = i18n.language.startsWith('ar') ? '،' : ',';
   const router = useRouter();
   const onBlue = useOnBlue();
   const user = useAuthStore((s) => s.user);
@@ -52,7 +54,7 @@ export function HomeTopBar() {
           numberOfLines={1}
         >
           {t('home.welcome')}
-          {firstName ? `, ${firstName}` : ''}
+          {firstName ? `${virgule} ${firstName}` : ''}
         </Txt>
         {isVerifiedIdentity ? (
           <Badge label={t('home.verified')} variant="verified" icon="check" />

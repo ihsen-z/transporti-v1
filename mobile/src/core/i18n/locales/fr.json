@@ -26,6 +26,9 @@
     "tagline": "La marketplace des trajets retour"
   },
   "common": {
+    "currency": "TND",
+    "km": "{{km}} km",
+    "km_approx": "≈ {{km}} km",
     "loading": "Chargement…",
     "retry": "Réessayer",
     "cancel": "Annuler",
@@ -324,6 +327,11 @@
       "CANCELLED": "Annulée",
       "EXPIRED": "Expirée"
     },
+    "toast": {
+      "accept": "Demande acceptée. La mission est sur votre accueil.",
+      "reject": "Demande refusée.",
+      "counter": "Contre-proposition envoyée."
+    },
     "action": {
       "accept": "Accepter",
       "reject": "Refuser",
@@ -372,7 +380,7 @@
       "DISPUTED": "En litige"
     },
     "confirm_start": "Confirmer le démarrage",
-    "confirm_start_hint": "Paiement en espèces à la livraison (COD).",
+    "confirm_start_hint": "Paiement en espèces à la livraison.",
     "pin_label": "Code de livraison (4 chiffres)",
     "pin_ph": "1234",
     "pin_format": "Le code fait 4 chiffres",
@@ -443,7 +451,7 @@
       "price_ph": "0",
       "method": "Paiement",
       "method_digital": "Digital",
-      "method_cod": "À la livraison (≤ {{max}} TND)",
+      "method_cod": "À la livraison (jusqu'à {{max}} TND)",
       "description": "Ce que vous expédiez",
       "description_ph": "Ex. deux palettes de carrelage, 800 kg",
       "submit": "Envoyer",
@@ -525,7 +533,7 @@
     },
     "filters": {
       "title": "Affiner par marchandise",
-      "title_active": "Marchandise · {{nb}} filtre(s)",
+      "title_active": "Marchandise · filtres : {{nb}}",
       "type": "Type de marchandise",
       "any_type": "Peu importe",
       "undeclared_note": "Les trajets qui n'annoncent pas leur capacité restent affichés.",
@@ -570,13 +578,13 @@
     "tabs": {
       "attente": "En attente",
       "negociation": "En négociation",
-      "a-payer": "À payer",
+      "a-payer": "Acceptées",
       "terminees": "Terminées"
     },
     "empty_tabs": {
       "attente": "Aucune demande en attente de réponse.",
       "negociation": "Aucune contre-proposition à décider.",
-      "a-payer": "Aucune demande acceptée à payer.",
+      "a-payer": "Aucune demande acceptée en cours.",
       "terminees": "Aucune demande terminée."
     },
     "delivered": "Course livrée. Vous pouvez laisser un avis.",
@@ -836,6 +844,7 @@
       "COMPLETED": "Terminée",
       "CANCELLED": "Annulée",
       "PUBLISHED": "Publiée",
+      "BOOKED": "Réservée",
       "DISPUTED": "En litige"
     },
     "payment": {
@@ -895,15 +904,18 @@
   "performance": {
     "revenue_title": "Revenu par corridor",
     "revenue_empty": "Aucune mission payée pour l'instant. Vos corridors apparaîtront ici dès votre première livraison confirmée.",
-    "missions_count": "{{count}} mission(s), dont {{returns}} en retour",
+    "missions_count": "{{count}} mission, dont {{returns}} en retour",
+    "missions_count_plural": "{{count}} missions, dont {{returns}} en retour",
     "underserved_title": "Où la demande vous attend",
-    "underserved_count": "{{count}} demande(s) en attente"
+    "underserved_count": "{{count}} demande en attente",
+    "underserved_count_plural": "{{count}} demandes en attente"
   },
   "favorites": {
     "title": "Mes transporteurs favoris",
     "empty_title": "Aucun favori",
     "empty_body": "Ajoutez un transporteur depuis son profil pour le retrouver ici.",
-    "jobs_done": "{{count}} mission(s) terminée(s)",
+    "jobs_done": "{{count}} mission terminée",
+    "jobs_done_plural": "{{count}} missions terminées",
     "add": "Ajouter aux favoris",
     "remove": "Retirer des favoris",
     "error": "L'action n'a pas abouti. Réessayez.",
@@ -925,7 +937,8 @@
     "title": "Vos clients fidèles",
     "favorited": "{{count}} vous ont mis en favori",
     "repeat": "{{count}} revenus au moins deux fois",
-    "missions": "{{count}} mission(s) ensemble",
+    "missions": "{{count}} mission ensemble",
+    "missions_plural": "{{count}} missions ensemble",
     "never_booked": "Vous a mis en favori, sans avoir encore réservé",
     "favorite_badge": "Favori",
     "empty": "Aucun client fidèle pour l'instant."

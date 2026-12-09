@@ -19,7 +19,7 @@ interface Props {
 export function TripResultCard({ trip, onRequest }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
-  const km = trip.distance_km ? `≈ ${Math.round(Number(trip.distance_km))} km` : undefined;
+  const km = trip.distance_km ? t('common.km_approx', { km: Math.round(Number(trip.distance_km)) }) : undefined;
 
   return (
     <Card>

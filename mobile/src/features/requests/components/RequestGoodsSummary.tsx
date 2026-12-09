@@ -4,6 +4,8 @@ import { Txt } from '@/shared/ui/Txt';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import { formatAmount } from '@/shared/format/money';
 import type { TripRequestDto } from '../api/dto';
+import { nomVille } from '@/features/trips/data/governorates';
+import { joindreListe } from '@/shared/format/liste';
 
 interface Props {
   request: TripRequestDto;
@@ -38,9 +40,12 @@ export function RequestGoodsSummary({ request }: Props) {
     puces.push(t('requests.goods.volume', { volume: formatAmount(Number(request.volume_m3)) }));
   }
 
-  const lieu = [request.pickup_address, request.pickup_governorate]
-    .filter(Boolean)
-    .join(', ');
+  // Gouvernorat dans la langue de l'écran, virgule de la langue aussi.
+  const lieu = joindreListe(
+    [request.pickup_address, nomVille(request.pickup_governorate)].filter(
+      (partie): partie is string => Boolean(partie),
+    ),
+  );
 
   // Le créneau n'a de sens que complet : une heure de début sans fin
   // n'indiquerait pas au transporteur combien de temps il a.

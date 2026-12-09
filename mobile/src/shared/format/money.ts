@@ -42,3 +42,19 @@ export function formatApiAmount(raw: string | number | null | undefined): string
   if (raw === null || raw === undefined || raw === '') return '—';
   return formatAmount(typeof raw === 'number' ? raw : Number(raw));
 }
+
+// Isolat gauche-à-droite (U+2066 … U+2069), invisible. Dans un écran arabe, un
+// signe placé devant un nombre est rejeté APRÈS lui : « +157,41 » s'affichait
+// « 157,41+ » (recette du 09/12). L'isolat garde le signe devant le nombre
+// SANS changer le sens du reste de la ligne — une simple marque U+200E en tête
+// retournait toute la ligne et faisait passer la devise du mauvais côté.
+const DEBUT_ISOLAT = '⁦';
+const FIN_ISOLAT = '⁩';
+
+/**
+ * Montant précédé de son signe, lisible dans les deux sens d'écriture :
+ * « +157,41 » ou « −23,7 ».
+ */
+export function formatSignedAmount(value: number, signe: '+' | '−'): string {
+  return `${DEBUT_ISOLAT}${signe}${formatAmount(Math.abs(value))}${FIN_ISOLAT}`;
+}

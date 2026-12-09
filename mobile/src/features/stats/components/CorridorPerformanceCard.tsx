@@ -61,7 +61,7 @@ export function CorridorPerformanceCard({ corridors, opportunites }: Props) {
                 </Txt>
               </View>
               <Txt style={styles.montant}>
-                {formatAmount(corridor.revenue_net)}
+                {formatAmount(corridor.revenue_net)} {t('common.currency')}
               </Txt>
             </View>
           ))}

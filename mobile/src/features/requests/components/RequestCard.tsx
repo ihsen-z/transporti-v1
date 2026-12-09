@@ -17,6 +17,8 @@ import { KycRequiredLink } from '@/features/trust/components/KycRequiredLink';
 import { RequestGoodsSummary } from './RequestGoodsSummary';
 import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
 import { formatApiAmount } from '@/shared/format/money';
+import { showToast } from '@/shared/ui/toastStore';
+import { libelleTrajet } from '@/features/trips/data/governorates';
 
 interface Props {
   request: TripRequestDto;
@@ -39,8 +41,14 @@ export function RequestCard({ request, jobId, montrerCorridor = false }: Props) 
 
   const isPending = request.status === 'PENDING';
 
+  // Chaque réponse est confirmée : la carte quitte la liste aussitôt, et sans
+  // message le transporteur ne savait pas si son choix était enregistré
+  // (recette du 09/12).
   const act = (action: RespondAction, counterValue?: number) =>
-    respond.mutate({ requestId: request.id, jobId, body: { action, counter_price: counterValue } });
+    respond.mutate(
+      { requestId: request.id, jobId, body: { action, counter_price: counterValue } },
+      { onSuccess: () => showToast(t(`requests.toast.${action}`)) },
+    );
 
   const submitCounter = () => {
     const n = Number(counterPrice);
@@ -92,7 +100,7 @@ export function RequestCard({ request, jobId, montrerCorridor = false }: Props) 
           }
         >
           <Txt style={styles.corridor} numberOfLines={1}>
-            {request.job_pickup} → {request.job_dropoff}
+            {libelleTrajet(request.job_pickup, request.job_dropoff)}
           </Txt>
         </Pressable>
       ) : null}

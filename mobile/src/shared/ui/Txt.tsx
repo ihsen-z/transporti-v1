@@ -23,5 +23,10 @@ export function Txt({ style, ...rest }: TextProps) {
   const fontFamily = resolveFontFamily(flat?.fontWeight, i18n.language);
   const alignement: TextStyle | null =
     I18nManager.isRTL && flat?.textAlign === undefined ? { textAlign: 'left' } : null;
-  return <Text {...rest} style={[alignement, style, { fontFamily }]} />;
+  // L'arabe est une écriture liée : on ne l'interlettre jamais. Vu sur
+  // émulateur, un interlettrage négatif fausse en plus la mesure d'Android,
+  // et tout bouton de deux mots (« تسجيل الخروج ») passait sur deux lignes.
+  const interlettrage: TextStyle | null =
+    i18n.language.startsWith('ar') && flat?.letterSpacing ? { letterSpacing: 0 } : null;
+  return <Text {...rest} style={[alignement, style, interlettrage, { fontFamily }]} />;
 }

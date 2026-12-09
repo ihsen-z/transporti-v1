@@ -1,4 +1,4 @@
-import { formatAmount, formatApiAmount } from './money';
+import { formatAmount, formatApiAmount, formatSignedAmount } from './money';
 
 // Espace fine insécable utilisée comme séparateur de milliers.
 const NBSP = ' ';
@@ -50,5 +50,16 @@ describe('formatApiAmount', () => {
     expect(formatApiAmount(null)).toBe('—');
     expect(formatApiAmount('')).toBe('—');
     expect(formatApiAmount('abc')).toBe('—');
+  });
+});
+
+describe('formatSignedAmount', () => {
+  it('garde le signe devant le nombre, dans un isolat gauche-à-droite', () => {
+    expect(formatSignedAmount(157.41, '+')).toBe('⁦+157,41⁩');
+    expect(formatSignedAmount(23.7, '−')).toBe('⁦−23,7⁩');
+  });
+
+  it('ne double pas le signe d une valeur déjà négative', () => {
+    expect(formatSignedAmount(-12, '−')).toBe('⁦−12⁩');
   });
 });

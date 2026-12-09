@@ -19,4 +19,11 @@ describe("affichage des gouvernorats selon la langue", () => {
     expect(libelleTrajet('Tunis', 'Sfax', 'fr')).toBe('Tunis → Sfax');
     expect(libelleTrajet('Tunis', 'Sfax', 'ar')).toBe('تونس ← صفاقس');
   });
+
+  it('garde la flèche vers la droite entre deux adresses en lettres latines', () => {
+    // Même dans un écran arabe, ce texte se lit de gauche à droite.
+    expect(libelleTrajet('Centre Ville, Sfax', 'Centre Ville, Tunis', 'ar')).toBe(
+      'Centre Ville, Sfax → Centre Ville, Tunis',
+    );
+  });
 });

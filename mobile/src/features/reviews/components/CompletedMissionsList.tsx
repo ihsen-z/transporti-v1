@@ -43,7 +43,9 @@ export function CompletedMissionsList() {
               testID={`completed-mission-${m.id}-review`}
               label={t('reviews.open')}
               onPress={() => setReviewJob(m.id)}
-              variant="primary"
+              // Contour : l'avis est facultatif et la carte se répète. Un bleu
+              // plein par mission terminée pesait plus que la mission en cours.
+              variant="ghost"
             />
           </View>
         ))
@@ -66,5 +68,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   route: { fontSize: fontSize.md, fontWeight: '700', color: colors.neutral[900] },
-  when: { fontSize: fontSize.sm, color: colors.neutral[500] },
+  // La date collait au bouton : on lui laisse de l'air avant l'action.
+  when: { fontSize: fontSize.sm, color: colors.neutral[500], marginBottom: spacing.sm },
 });

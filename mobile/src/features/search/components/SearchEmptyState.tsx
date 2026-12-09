@@ -5,6 +5,8 @@ import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import type { MatchParams } from '../api/dto';
+import { nomVille } from '@/features/trips/data/governorates';
+import { joindreListe } from '@/shared/format/liste';
 
 interface Props {
   /** Paramètres de la recherche qui n'a rien donné. */
@@ -88,7 +90,8 @@ export function SearchEmptyState({
             ? t('search.empty.dated_title')
             : t('search.no_results_title')}
       </Txt>
-      {/* Le sous-titre doit nommer l'action que porte le CTA orange. Il
+      {/* Le sous-titre doit nommer l'action que porte le bouton principal (bleu :
+          l'orange de l'écran est déjà pris par « Rechercher », juste au-dessus). Il
           disait « Créez une alerte » alors que le bouton proposait d'élargir
           aux voisins : la cliente lisait une consigne et en voyait une autre.
           Chaque cause a maintenant son indice, y compris celle des voisins. */}
@@ -97,11 +100,11 @@ export function SearchEmptyState({
           ? t('search.empty.filtered_hint')
           : elargirDates
             ? t('search.empty.dated_hint', {
-                depart: params.pickup_governorate,
-                arrivee: params.dropoff_governorate,
+                depart: nomVille(params.pickup_governorate),
+                arrivee: nomVille(params.dropoff_governorate),
               })
             : elargirVoisins
-              ? t('search.empty.neighbours_hint', { liste: voisins.join(', ') })
+              ? t('search.empty.neighbours_hint', { liste: joindreListe(voisins) })
               : t('search.no_results_hint')}
       </Txt>
 
@@ -113,7 +116,7 @@ export function SearchEmptyState({
           testID="search-retirer-filtres"
           label={t('search.empty.drop_filters')}
           onPress={onRetirerFiltres}
-          variant="cta"
+          variant="primary"
         />
       ) : null}
       {elargirDates ? (
@@ -121,7 +124,7 @@ export function SearchEmptyState({
           testID="search-voir-corridor"
           label={t('search.empty.see_corridor')}
           onPress={onVoirCorridor}
-          variant="cta"
+          variant="primary"
         />
       ) : null}
       {elargirVoisins ? (
@@ -129,7 +132,7 @@ export function SearchEmptyState({
           testID="search-elargir-voisins"
           label={t('search.empty.widen_neighbours')}
           onPress={onElargirVoisins}
-          variant="cta"
+          variant="primary"
         />
       ) : null}
 

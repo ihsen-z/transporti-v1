@@ -130,6 +130,11 @@ douce. Pas de dégradé sur une carte.
 | Chargement | `.skeleton` | `<Skeleton>` |
 | Écran vide | — | `<EmptyState>` |
 | Fil de messages | — | `<ChatView>` : feuille blanche sur le bandeau, liste `inverted`, message système en pastille grise |
+| Onglets de filtre | — | `<Pill>` posés DANS `<AppHeader>` : le bandeau bleu grandit avec eux |
+| Barre d'état | — | `<AppScreen>` garde une bande du bandeau derrière l'heure : elle reste lisible quand le contenu défile |
+
+Une action faite sur une carte qui quitte aussitôt la liste (accepter, refuser,
+livrer) se confirme par un message bref (`showToast`).
 
 **Un seul bouton orange par écran.** S'il y en a déjà un, le reste passe en
 bleu, en contour ou en texte.
@@ -189,7 +194,11 @@ Règles :
 Sur mobile, trois règles vérifiées sur émulateur :
 
 - **Noms de villes** : toujours passer par `nomVille(code)` ou `libelleTrajet(depart, arrivee)` (`mobile/src/features/trips/data/governorates.ts`). Le serveur ne renvoie que des codes latins ; affichés tels quels, ils donnent des phrases à moitié latines. `<RouteRow>` le fait déjà.
-- **Flèche de trajet** : `→` en français, `←` en arabe. `libelleTrajet` s'en charge.
+- **Flèche de trajet** : `←` dès qu'un des deux noms est en lettres arabes, `→` sinon (deux adresses latines se lisent de gauche à droite, même dans un écran arabe). `libelleTrajet` s'en charge.
+- **Interlettrage** : jamais sur de l'arabe. `<Txt>` le remet à zéro ; un interlettrage négatif faussait la mesure d'Android et coupait en deux lignes tout bouton de deux mots.
+- **Montant signé** : `formatSignedAmount(valeur, '+' | '−')`. Écrit à la main, le signe passait après le nombre (« 157,41+ »).
+- **Devise et unités** : `t('common.currency')`, `t('common.km')`. Pas de « TND » ni de « km » en dur.
+- **Énumération** : `joindreListe([...])` (`mobile/src/shared/format/liste.ts`) pose la virgule arabe « ، ». Pas d'espace avant « : », « ؟ » ou « ! » en arabe.
 - **Alignement du texte** : `<Txt>` aligne sur le côté de début même un texte en lettres latines. Piège : en droite-à-gauche, React Native échange déjà `left` et `right`. Le côté de début s'écrit donc `textAlign: 'left'` ; écrire `right` colle tout à gauche.
 
 Limite connue : les messages automatiques de la messagerie et les titres de notifications sont rédigés par le serveur, en français seulement.
@@ -203,6 +212,7 @@ Limite connue : les messages automatiques de la messagerie et les titres de noti
 - Une animation qui tourne sans fin pour faire joli.
 - Une couleur écrite en dur dans un composant quand un jeton existe.
 - Une cible tactile de moins de 44 px.
+- Du jargon interne à l'écran : « COD », « ≤ », « mission(s) ».
 
 ## 10. Avant de livrer un écran
 

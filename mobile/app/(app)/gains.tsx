@@ -11,7 +11,7 @@ import { LoyalClientsCard } from '@/features/stats/components/LoyalClientsCard';
 import { WithdrawalSheet } from '@/features/wallet/components/WithdrawalSheet';
 import { WalletHistoryRow } from '@/features/wallet/components/WalletHistoryRow';
 import type { WalletHistoryEntry } from '@/features/wallet/api/dto';
-import { formatAmount } from '@/shared/format/money';
+import { formatAmount, formatSignedAmount } from '@/shared/format/money';
 import { AppScreen } from '@/shared/ui/AppScreen';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { Txt } from '@/shared/ui/Txt';
@@ -77,7 +77,7 @@ export default function GainsScreen() {
               <Txt style={styles.heroLabel}>{t('gains.available')}</Txt>
               <Txt style={styles.heroValue}>
                 {formatAmount(d.available)}
-                <Txt style={styles.heroUnit}> TND</Txt>
+                <Txt style={styles.heroUnit}> {t('common.currency')}</Txt>
               </Txt>
               <Button
                 testID="gains-withdraw"
@@ -95,11 +95,11 @@ export default function GainsScreen() {
           <View style={styles.grid}>
             <Card style={styles.tile}>
               <Txt style={styles.tileLabel}>{t('gains.pending')}</Txt>
-              <Txt style={styles.tileValue}>{formatAmount(d.pending_net)} TND</Txt>
+              <Txt style={styles.tileValue}>{formatAmount(d.pending_net)} {t('common.currency')}</Txt>
             </Card>
             <Card style={styles.tile}>
               <Txt style={styles.tileLabel}>{t('gains.confirmed')}</Txt>
-              <Txt style={styles.tileValue}>{formatAmount(d.released_net)} TND</Txt>
+              <Txt style={styles.tileValue}>{formatAmount(d.released_net)} {t('common.currency')}</Txt>
             </Card>
           </View>
 
@@ -111,11 +111,11 @@ export default function GainsScreen() {
               <Txt style={styles.sectionTitle}>{t('wallet.cod_title')}</Txt>
               <View style={styles.codRow}>
                 <Txt style={styles.codLabel}>{t('wallet.cod_collected')}</Txt>
-                <Txt style={styles.codValue}>{formatAmount(d.cod_collected_net)} TND</Txt>
+                <Txt style={styles.codValue}>{formatAmount(d.cod_collected_net)} {t('common.currency')}</Txt>
               </View>
               <View style={styles.codRow}>
                 <Txt style={styles.codLabel}>{t('wallet.cod_debt')}</Txt>
-                <Txt style={styles.codDebt}>−{formatAmount(d.cod_debt)} TND</Txt>
+                <Txt style={styles.codDebt}>{formatSignedAmount(d.cod_debt, '−')} {t('common.currency')}</Txt>
               </View>
               <Txt style={styles.hint}>{t('wallet.cod_hint')}</Txt>
             </Card>
