@@ -467,15 +467,16 @@ function TransporterMissionsView() {
 
   return (
     <div className="p-6 lg:p-8 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      {/* Header — empilé sur mobile : côte à côte, le bouton était écrasé
+          sur trois lignes par le texte d'introduction. */}
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[14px] text-ink-500">{t.jobsList.subtitle}</p>
         </div>
         <div className="flex gap-2">
           <Link
             href="/retours/nouveau"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-action hover:bg-action-survol text-sur-action text-sm font-semibold rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 px-4 py-2.5 sm:flex-none bg-action hover:bg-action-survol text-sur-action text-sm font-semibold rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
           >
             <RotateCcw className="w-4 h-4" />
             {t.jobsList.proposeReturnTrip}
