@@ -172,8 +172,8 @@ function CreateDisputeModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-surface rounded-card shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in">
+    <div className="fixed inset-0 animate-overlay-in bg-black/50 z-50 flex items-center justify-center p-4">
+      <div className="animate-dialog-in bg-surface rounded-card shadow-2xl w-full max-w-lg overflow-hidden">
         {/* Header */}
         <div className="bg-band px-6 py-5 flex items-center justify-between">
           <div className="flex items-center gap-3 text-white">
@@ -477,7 +477,7 @@ export default function DisputesPage() {
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="stagger flex flex-col gap-3">
           {filteredDisputes.map((dispute) => {
             const config = statusConfig[dispute.status] || statusConfig.OPEN;
             const StatusIcon = config.icon;
@@ -552,8 +552,8 @@ export default function DisputesPage() {
                             }`}
                           >
                             {dispute.status === "RESOLVED"
-                              ? "✅ " + t.resolution
-                              : "❌ " + t.rejectionReason}
+                              ? t.resolution
+                              : t.rejectionReason}
                           </p>
                           <p
                             className={`text-xs ${

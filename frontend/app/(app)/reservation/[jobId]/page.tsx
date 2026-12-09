@@ -33,6 +33,7 @@ import {
   Star,
   Wallet,
   FileText,
+  Phone,
 } from "lucide-react";
 import { urlJob } from "@/lib/routes/jobs";
 import { ActionBar } from "@/components/ui/ActionBar";
@@ -306,7 +307,8 @@ export default function BookingPage() {
                     </p>
                     {job.accepted_transporter.phone && (
                       <p className="text-xs text-neutral-500">
-                        📞 {job.accepted_transporter.phone}
+                        <Phone className="me-1 inline h-3 w-3" aria-hidden />
+                        {job.accepted_transporter.phone}
                       </p>
                     )}
                   </div>

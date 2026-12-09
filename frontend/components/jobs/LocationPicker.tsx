@@ -228,7 +228,7 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
           <div className="text-xs text-green-700 bg-green-50 px-3 py-1.5 rounded-lg mb-3 flex items-center gap-2">
             <Crosshair className="w-3.5 h-3.5" />
             <span>
-              📍 {Number(data[latField]).toFixed(5)},{" "}
+              {Number(data[latField]).toFixed(5)},{" "}
               {Number(data[lngField]).toFixed(5)}
             </span>
             <a

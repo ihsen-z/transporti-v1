@@ -11,6 +11,7 @@ import {
   Lock,
   Inbox,
   ChevronRight,
+  Bot,
 } from "lucide-react";
 import {
   getConversations,
@@ -196,7 +197,10 @@ const ConversationCard = React.memo(function ConversationCardInner({
           }`}
         >
           {conv.last_message?.is_system && (
-            <span className="inline-block me-1 text-brand-600">🤖</span>
+            <Bot
+              className="me-1 inline-block h-3.5 w-3.5 text-brand-600"
+              aria-hidden
+            />
           )}
           {conv.last_message?.content || t.messages.noMessageYet}
         </p>
@@ -443,7 +447,7 @@ export default function MessagesInboxPage() {
 
       {/* Conversations List — Premium cards */}
       {!loading && filteredConversations.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <div className="stagger flex flex-col gap-2">
           {filteredConversations.map((conv, index) => (
             <div
               key={conv.id}

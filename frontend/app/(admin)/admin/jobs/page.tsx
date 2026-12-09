@@ -397,7 +397,7 @@ export default function AdminJobsPage() {
       {/* Feedback Toast */}
       {feedback && (
         <div
-          className={`fixed top-6 end-6 z-50 px-5 py-3 rounded-xl shadow-lg text-sm font-medium transition-all animate-in slide-in-from-right ${
+          className={`fixed top-6 end-6 z-50 px-5 py-3 rounded-xl shadow-lg text-sm font-medium transition-all animate-slide-in-r ${
             feedback.type === "success"
               ? "bg-green-50 text-green-700 border border-green-200"
               : "bg-error-50 text-error-700 border border-error-200"
@@ -577,8 +577,8 @@ export default function AdminJobsPage() {
 
       {/* ---------- Cancel Modal ---------- */}
       {showCancelModal && targetJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-error-100 flex items-center justify-center">
@@ -641,8 +641,8 @@ export default function AdminJobsPage() {
 
       {/* ---------- Force Status Modal ---------- */}
       {showForceModal && targetJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-warning-100 flex items-center justify-center">

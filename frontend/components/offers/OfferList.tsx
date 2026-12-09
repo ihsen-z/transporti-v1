@@ -164,11 +164,11 @@ export function OfferList({
       {/* Payment Method Selection Modal */}
       {showPaymentModal && selectedOffer && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 animate-overlay-in bg-black/50 z-50 flex items-center justify-center p-4"
           onClick={() => setShowPaymentModal(false)}
         >
           <div
-            className="bg-surface rounded-card shadow-2xl max-w-md w-full p-6 relative animate-fade-in-up"
+            className="animate-dialog-in bg-surface rounded-card shadow-2xl max-w-md w-full p-6 relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button

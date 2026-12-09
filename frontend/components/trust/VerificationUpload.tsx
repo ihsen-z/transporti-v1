@@ -272,7 +272,7 @@ export function VerificationUpload({
 
       <div className="flex gap-3">
         <SideUpload
-          sideLabel="📄 Recto (Face avant)"
+          sideLabel="Recto (face avant)"
           backendType={mapping.front}
           onUploadSuccess={onUploadSuccess}
           expiresAt={requiresExpiry ? expiresAt : undefined}
@@ -280,7 +280,7 @@ export function VerificationUpload({
         />
         <div className="w-px bg-neutral-200 flex-shrink-0" />
         <SideUpload
-          sideLabel="📄 Verso (Face arrière)"
+          sideLabel="Verso (face arrière)"
           backendType={mapping.back}
           onUploadSuccess={onUploadSuccess}
           expiresAt={requiresExpiry ? expiresAt : undefined}

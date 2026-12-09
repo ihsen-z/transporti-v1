@@ -239,7 +239,18 @@ const NotificationItem = React.memo(function NotificationItemInner({
                   )}
                   {notification.metadata.rating && (
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                      {"⭐".repeat(notification.metadata.rating)}
+                      {Array.from({ length: notification.metadata.rating }).map(
+                        (_, i) => (
+                          <Star
+                            key={i}
+                            className="h-3 w-3 fill-current"
+                            aria-hidden
+                          />
+                        ),
+                      )}
+                      <span className="sr-only">
+                        {notification.metadata.rating} / 5
+                      </span>
                     </span>
                   )}
                 </div>
@@ -562,7 +573,7 @@ export default function NotificationsPage() {
               </div>
 
               {/* Notification Cards */}
-              <div className="flex flex-col gap-3">
+              <div className="stagger flex flex-col gap-3">
                 {group.items.map((notification) => (
                   <NotificationItem
                     key={notification.id}

@@ -268,8 +268,8 @@ export function DashboardConfigPanel() {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-      <div className="bg-surface dark:bg-[#1e293b] w-full max-w-md h-full overflow-y-auto shadow-2xl animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex justify-end">
+      <div className="bg-surface dark:bg-[#1e293b] w-full max-w-md h-full overflow-y-auto shadow-2xl animate-slide-in-r">
         {/* Header */}
         <div className="sticky top-0 bg-surface dark:bg-[#1e293b] border-b border-neutral-200 dark:border-neutral-700 px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">

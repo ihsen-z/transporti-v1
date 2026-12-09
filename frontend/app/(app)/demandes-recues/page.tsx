@@ -227,7 +227,7 @@ export default function DemandesRecuesPage() {
       {demandes && demandes.length > 0 && (
         <div
           data-testid="demandes-recues-liste"
-          className="flex flex-col gap-3"
+          className="stagger flex flex-col gap-3"
         >
           {demandes.map((demande) => (
             <ReceivedRequestCard

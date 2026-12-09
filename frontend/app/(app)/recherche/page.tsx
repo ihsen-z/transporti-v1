@@ -361,7 +361,7 @@ export default function ReturnTripsPage() {
               <>
                 <div
                   data-testid="recherche-resultats"
-                  className="flex flex-col gap-4"
+                  className="stagger flex flex-col gap-4"
                 >
                   {jobs.map((job, index) => (
                     <div

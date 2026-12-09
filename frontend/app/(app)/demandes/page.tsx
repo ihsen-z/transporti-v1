@@ -155,7 +155,7 @@ export default function JobBrowsePage() {
               </div>
             ) : jobs.length > 0 ? (
               <>
-                <div className="flex flex-col gap-4">
+                <div className="stagger flex flex-col gap-4">
                   {jobs.map((job) => (
                     <JobFeedCard key={job.id} job={job} />
                   ))}

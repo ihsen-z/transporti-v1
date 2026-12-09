@@ -595,7 +595,7 @@ export default function DashboardPage() {
   // d'écran est déjà rendu par l'en-tête, on ne le double pas.
   const prenom =
     user?.first_name || user?.name?.split(" ")[0] || t.dashboard.defaultUser;
-  const salutation = `${t.dashboard.hello} ${prenom} 👋`;
+  const salutation = `${t.dashboard.hello} ${prenom}`;
 
   return (
     <div className="stack-app mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-6 lg:px-8">

@@ -126,11 +126,11 @@ export default function ReturnTripPage() {
   const t = allT.returnTrip;
 
   const VEHICLE_TYPES = [
-    { value: "camion", label: "🚛 Camion", desc: t.vehicleHeavy },
-    { value: "camionnette", label: "🚐 Camionnette", desc: t.vehicleMedium },
-    { value: "fourgon", label: "📦 Fourgon", desc: t.vehicleCovered },
-    { value: "pickup", label: "🛻 Pickup", desc: t.vehicleLight },
-    { value: "remorque", label: "🚜 Remorque", desc: t.vehicleSpecial },
+    { value: "camion", label: "Camion", desc: t.vehicleHeavy },
+    { value: "camionnette", label: "Camionnette", desc: t.vehicleMedium },
+    { value: "fourgon", label: "Fourgon", desc: t.vehicleCovered },
+    { value: "pickup", label: "Pickup", desc: t.vehicleLight },
+    { value: "remorque", label: "Remorque", desc: t.vehicleSpecial },
   ];
 
   const router = useRouter();
@@ -338,8 +338,7 @@ export default function ReturnTripPage() {
       >
         <div className="text-center max-w-md animate-fade-in">
           <div className="relative mx-auto w-20 h-20 mb-6">
-            <div className="absolute inset-0 bg-blue-100 rounded-full animate-ping opacity-20" />
-            <div className="relative w-20 h-20 bg-blue-700 rounded-full flex items-center justify-center shadow-lg shadow-blue-200">
+            <div className="animate-pop relative w-20 h-20 bg-blue-700 rounded-full flex items-center justify-center shadow-lg shadow-blue-200">
               <CheckCircle className="w-10 h-10 text-white" />
             </div>
           </div>
@@ -352,7 +351,7 @@ export default function ReturnTripPage() {
           {matchingRequests.length > 0 && (
             <div className="mb-6 text-start bg-blue-50 rounded-tile p-4">
               <p className="text-sm font-bold text-blue-800 mb-3">
-                🎯 {matchingCount} {t.reverseMatchTitle}
+                {matchingCount} {t.reverseMatchTitle}
               </p>
               <ul className="flex flex-col gap-2">
                 {matchingRequests.map((r) => (

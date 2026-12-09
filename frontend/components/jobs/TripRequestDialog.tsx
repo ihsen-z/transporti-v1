@@ -59,8 +59,8 @@ export function TripRequestDialog({
   if (!ouvert) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-fade-in">
-      <div className="bg-surface rounded-card shadow-2xl w-full max-w-md mx-4 overflow-hidden animate-fade-in-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-overlay-in">
+      <div className="animate-dialog-in bg-surface rounded-card shadow-2xl w-full max-w-md mx-4 overflow-hidden">
         {/* Modal Header */}
         <div className="bg-blue-700 px-6 py-5">
           <div className="flex items-center gap-3">

@@ -92,11 +92,10 @@ export default function Header() {
             >
               {h.login}
             </Link>
-            {/* En contour : le seul bouton plein d'une page est l'action
-                principale (verte). Un second bouton plein lui ferait concurrence. */}
+            {/* Bleu plein : l'orange est réservé à l'action unique de la page. */}
             <Link
               href="/register"
-              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-chip border-[1.5px] border-blue-700 bg-surface px-5 text-[14.5px] font-bold text-blue-700 transition-colors duration-120 hover:bg-blue-50 active:translate-y-px"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-chip bg-blue-700 px-5 text-[14.5px] font-bold text-white shadow-blue transition-colors duration-120 hover:bg-blue-800 active:translate-y-px"
             >
               {h.register}
             </Link>
@@ -119,7 +118,7 @@ export default function Header() {
 
       {/* Mobile Menu Overlay */}
       {mobileOpen && (
-        <div className="border-t border-line bg-surface shadow-card xl:hidden">
+        <div className="animate-menu-in border-t border-line bg-surface shadow-card xl:hidden">
           <nav className="flex flex-col gap-1 px-4 py-4">
             {navLinks.map((link) => (
               <Link
@@ -154,7 +153,7 @@ export default function Header() {
             <Link
               href="/register"
               onClick={() => setMobileOpen(false)}
-              className="block w-full rounded-cta bg-action px-4 py-3.5 text-center text-[15px] font-bold text-sur-action transition-colors hover:bg-action-survol"
+              className="block w-full rounded-cta bg-orange-500 px-4 py-3.5 text-center text-[15px] font-bold text-on-bright transition-colors hover:bg-orange-600"
             >
               {h.register}
             </Link>

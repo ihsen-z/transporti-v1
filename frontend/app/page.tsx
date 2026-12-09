@@ -4,15 +4,14 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import {
-  Banknote,
   Check,
   Lock,
-  MapPin,
-  Search,
-  ShieldCheck,
   Truck,
+  Search,
+  MapPin,
+  Banknote,
+  ShieldCheck,
 } from "lucide-react";
-import { LigneVive } from "@/components/ui/LigneVive";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
@@ -66,13 +65,12 @@ export default function Home() {
            HERO SECTION
            ================================================================ */}
         <section className="immersive relative overflow-hidden">
-          {/* Anciens halos : neutralisés par la charte Ligne Vive (voir globals.css). */}
+          {/* Deux halos de lumiere : la signature du fond immersif */}
           <div className="halo halo--green !top-[60px]" aria-hidden />
           <div className="halo halo--orange !top-[240px]" aria-hidden />
 
-          <div className="relative z-[1] mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-            {/* Sur mobile, marges réduites pour que la ligne reste au-dessus du pli. */}
-            <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+          <div className="relative z-[1] mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8 lg:py-24">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
               <div className="animate-fade-in-up">
                 <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.16] px-3.5 py-1.5 text-[12.5px] font-semibold">
                   <span className="h-2 w-2 rounded-full bg-green-300" />
@@ -98,11 +96,7 @@ export default function Home() {
                         className="cta btn-base"
                         id="hero-cta-publish-trip"
                       >
-                        <Truck
-                          className="h-5 w-5"
-                          strokeWidth={1.75}
-                          aria-hidden
-                        />
+                        <Truck className="h-5 w-5" aria-hidden />
                         {l.pivotCtaTransporter}
                       </Link>
                       <Link
@@ -110,11 +104,7 @@ export default function Home() {
                         className="btn-base btn-ghost-on-blue"
                         id="hero-cta-find-trip"
                       >
-                        <Search
-                          className="h-5 w-5"
-                          strokeWidth={1.75}
-                          aria-hidden
-                        />
+                        <Search className="h-5 w-5" aria-hidden />
                         {l.pivotCtaClient}
                       </Link>
                       <Link
@@ -195,22 +185,11 @@ export default function Home() {
                 )}
               </div>
 
-              {/* Visible aussi sur mobile : la ligne est la signature de la charte.
-                  Sur petit écran, seuls les deux encadrés sont masqués. */}
-              <div className="animate-fade-in-up delay-200">
+              <div className="hidden md:block animate-fade-in-up delay-200">
                 <div className="relative">
                   <div className="glass">
                     <div className="flex flex-col gap-3">
-                      {/* La signature de Ligne Vive : le trajet se trace
-                          du départ vers l'arrivée à l'ouverture de la page. */}
-                      <LigneVive
-                        surface="nuit"
-                        depart={{ nom: "Sfax", nomArabe: "صفاقس" }}
-                        arrivee={{ nom: "Tunis", nomArabe: "تونس" }}
-                        distance="270 km"
-                        className="px-1 pb-2 pt-1"
-                      />
-                      <div className="hidden items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4 md:flex">
+                      <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
                         <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-green-500">
                           <svg
                             className="w-6 h-6 text-white"
@@ -235,7 +214,7 @@ export default function Home() {
                           </div>
                         </div>
                       </div>
-                      <div className="hidden items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4 md:flex">
+                      <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
                         <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-blue-600">
                           <svg
                             className="w-6 h-6 text-white"
@@ -289,10 +268,10 @@ export default function Home() {
                   <div className="cursor-default">
                     <fact.Icone
                       className="mx-auto mb-2 h-7 w-7 text-blue-700"
-                      strokeWidth={1.75}
+                      strokeWidth={1.8}
                       aria-hidden
                     />
-                    <div className="mb-1 text-[22px] font-bold tracking-title text-ink-900 sm:text-[26px]">
+                    <div className="mb-1 text-[22px] font-extrabold tracking-title text-blue-800 sm:text-[26px]">
                       {fact.value}
                     </div>
                     <div className="text-[12.5px] font-semibold text-ink-500">
@@ -325,22 +304,22 @@ export default function Home() {
                   step: "1",
                   title: canalClassique ? l.step1Title : l.retStep1Title,
                   desc: canalClassique ? l.step1Desc : l.retStep1Desc,
-                  color: "bg-ink-900",
+                  color: "bg-blue-700",
                   bgColor: "bg-primary-50",
                 },
                 {
                   step: "2",
                   title: canalClassique ? l.step2Title : l.retStep2Title,
                   desc: canalClassique ? l.step2Desc : l.retStep2Desc,
-                  color: "bg-ink-900",
+                  color: "bg-green-500",
                   bgColor: "bg-accent-50",
                 },
                 {
                   step: "3",
                   title: l.step3Title,
                   desc: l.step3Desc,
-                  color: "bg-ink-900",
-                  bgColor: "bg-neutral-100",
+                  color: "bg-orange-500",
+                  bgColor: "bg-cta-50",
                 },
               ].map((item, i) => (
                 <AnimatedSection key={item.step} delay={i * 0.15}>
@@ -397,7 +376,7 @@ export default function Home() {
                 {
                   title: l.feat3Title,
                   desc: l.feat3Desc,
-                  iconBg: "bg-ink-900",
+                  iconBg: "bg-cta-600",
                   iconPath: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
                 },
               ].map((feature, i) => (

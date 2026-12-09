@@ -309,7 +309,7 @@ export default function AdminPaymentsPage() {
 
       {/* Success toast */}
       {escrowSuccess && (
-        <div className="bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800 rounded-xl p-4 flex items-center gap-3 animate-in fade-in">
+        <div className="bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800 rounded-xl p-4 flex items-center gap-3 animate-fade-in-up">
           <ShieldCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
           <p className="text-green-800 dark:text-green-300 font-medium">
             {escrowSuccess}
@@ -514,8 +514,8 @@ export default function AdminPaymentsPage() {
 
       {/* Escrow Action Modal */}
       {escrowModal.open && escrowModal.payment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-neutral-200 dark:border-neutral-700">
+        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/50">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-neutral-200 dark:border-neutral-700">
             {/* Modal Header */}
             <div
               className={`px-6 py-4 ${escrowModal.type === "release" ? "bg-green-50 dark:bg-green-900/20" : "bg-error-50 dark:bg-red-900/20"}`}
