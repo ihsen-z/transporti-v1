@@ -211,18 +211,20 @@ class BookReturnTripView(APIView):
             # Participants synchronisés depuis la demande ACCEPTED ci-dessus.
             get_or_create_conversation(job)
             client_name = f"{request.user.first_name} {request.user.last_name}".strip()
-            if payment_method == 'DIGITAL':
-                next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
-            else:
-                next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
+            from messaging.system_messages import (
+                etape_suivante, libelle_paiement, montant_lisible,
+            )
             send_system_message(
                 job,
                 f"Réservation directe — Trajet retour réservé !\n"
                 f"Client : {client_name}\n"
-                f"Montant proposé : {proposed_price} TND ({payment_method})\n"
-                f"{next_step}\n"
+                f"Montant proposé : {montant_lisible(proposed_price)} TND, "
+                f"{libelle_paiement(payment_method)}\n"
+                f"{etape_suivante(payment_method)}\n"
                 f"Vous pouvez désormais échanger librement.",
-                actor=request.user
+                actor=request.user,
+                code=f'RETURN_TRIP_BOOKED_{payment_method}',
+                params={'name': client_name, 'amount': str(proposed_price)},
             )
         except Exception:
             pass  # Conversation failure must never block booking
@@ -312,7 +314,7 @@ class ReturnTripManageView(APIView):
                     notification_type='TRIP_REQUEST_REJECTED',
                     title='Trajet retiré',
                     message='Le transporteur a retiré le trajet retour sur lequel vous aviez une demande.',
-                    metadata={'job_id': job.id, 'request_id': p.id},
+                    metadata={'job_id': job.id, 'request_id': p.id, 'i18n': 'TRIP_WITHDRAWN'},
                 )
         except Exception:
             pass

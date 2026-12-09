@@ -1,5 +1,8 @@
 import { type ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
+import { Card } from '@/shared/ui/Card';
+import { spacing } from '@/shared/theme';
 
 interface Props {
   visible: boolean;
@@ -23,7 +26,16 @@ interface Props {
 export function FormModalPanel({ visible, title, onClose, children, testID }: Props) {
   return (
     <PanelScreen visible={visible} title={title} onClose={onClose} testID={testID}>
-      {children}
+      {/* Le formulaire vit dans une carte, comme tout contenu qui commence à
+          cheval sur le bandeau bleu. Posé nu, son premier texte tombait SUR le
+          bleu : un titre en bleu de marque y devenait invisible, un sous-titre
+          gris illisible (recette du 09/12, sept panneaux concernés). */}
+      <Card style={styles.feuille}>{children}</Card>
     </PanelScreen>
   );
 }
+
+// Même respiration qu'entre deux blocs d'un écran applicatif.
+const styles = StyleSheet.create({
+  feuille: { gap: spacing.lg },
+});

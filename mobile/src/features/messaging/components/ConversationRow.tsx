@@ -5,6 +5,8 @@ import { Avatar } from '@/shared/ui/Avatar';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import type { ConversationListDto } from '../api/dto';
 import { Txt } from '@/shared/ui/Txt';
+import { useTranslation } from 'react-i18next';
+import { texteDuMessage, titreConversation } from '../model/systemMessage';
 
 interface Props {
   conv: ConversationListDto;
@@ -12,6 +14,7 @@ interface Props {
 }
 
 export function ConversationRow({ conv, onPress }: Props) {
+  const { t } = useTranslation();
   const hasUnread = conv.unread_count > 0;
 
   return (
@@ -19,11 +22,11 @@ export function ConversationRow({ conv, onPress }: Props) {
       <Card style={styles.card}>
         <Avatar name={conv.other_party_name} size={44} />
         <View style={styles.flex}>
-          <Txt style={styles.title} numberOfLines={1}>{conv.job_title}</Txt>
+          <Txt style={styles.title} numberOfLines={1}>{titreConversation(conv)}</Txt>
           <Txt style={styles.party} numberOfLines={1}>{conv.other_party_name}</Txt>
           {conv.last_message ? (
             <Txt style={[styles.last, hasUnread && styles.lastUnread]} numberOfLines={1}>
-              {conv.last_message.content}
+              {texteDuMessage(conv.last_message, t)}
             </Txt>
           ) : null}
         </View>

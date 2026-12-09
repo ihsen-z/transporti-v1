@@ -1,13 +1,21 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from '@/shared/ui/icons';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, fontSize, radii, TOUCH_TARGET } from '@/shared/theme';
+import {
+  colors,
+  spacing,
+  fontSize,
+  radii,
+  TOUCH_TARGET,
+  SCREEN_PADDING,
+} from '@/shared/theme';
 import { Txt } from '@/shared/ui/Txt';
 import { useOnBlue } from '@/shared/ui/SurfaceTone';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { Card } from '@/shared/ui/Card';
+import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useFlatInfiniteList } from '@/core/api/useFlatInfiniteList';
@@ -59,7 +67,11 @@ export function NotificationBell() {
         accessibilityLabel={t('notifications.title')}
         accessibilityValue={count > 0 ? { text: t('a11y.unread', { count }) } : undefined}
       >
-        <Icon name="bell" size={26} color={onBlue ? colors.onBlue[100] : colors.brand[600]} />
+        <Icon
+          name="bell"
+          size={26}
+          color={onBlue ? colors.onBlue[100] : colors.brand[600]}
+        />
         {count > 0 ? (
           <View style={styles.badge}>
             <Txt style={styles.badgeText} maxFontSizeMultiplier={1.3}>
@@ -69,22 +81,17 @@ export function NotificationBell() {
         ) : null}
       </Pressable>
 
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
-        <SafeAreaView style={styles.modal} edges={['top', 'bottom']}>
-          <View style={styles.header}>
-            <Txt style={styles.title}>{t('notifications.title')}</Txt>
-            <Pressable
-              testID="notification-bell-close"
-              onPress={() => setOpen(false)}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.close')}
-              hitSlop={12}
-            >
-              <Icon name="x" size={26} color={colors.neutral[700]} />
-            </Pressable>
-          </View>
-
-          {count > 0 ? (
+      {/* Panneau de la charte (bandeau bleu, feuille, croix) : c'était le
+          dernier écrit à la main, sur fond gris, où l'heure et la batterie
+          restaient blanches sur clair, donc invisibles. */}
+      <PanelScreen
+        testID="notification-panel"
+        visible={open}
+        title={t('notifications.title')}
+        onClose={() => setOpen(false)}
+        scroll={false}
+        headerChildren={
+          count > 0 ? (
             <Pressable
               testID="notification-mark-all"
               onPress={() => markAll.mutate()}
@@ -93,33 +100,35 @@ export function NotificationBell() {
             >
               <Txt style={styles.markAllText}>{t('notifications.mark_all')}</Txt>
             </Pressable>
-          ) : null}
-
-          {list.isLoading ? (
-            <SkeletonList />
-          ) : (
-            <FlatList
-              data={items}
-              keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={styles.list}
-              refreshControl={queryRefreshControl(list)}
-              onEndReached={onEndReached}
-              onEndReachedThreshold={0.5}
-              ListEmptyComponent={
+          ) : null
+        }
+      >
+        {list.isLoading ? (
+          <SkeletonList />
+        ) : (
+          <FlatList
+            data={items}
+            keyExtractor={(item) => String(item.id)}
+            contentContainerStyle={styles.list}
+            refreshControl={queryRefreshControl(list)}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={0.5}
+            ListEmptyComponent={
+              <Card>
                 <EmptyState icon="bell" title={t('notifications.empty')} />
-              }
-              ListFooterComponent={
-                list.isFetchingNextPage ? (
-                  <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
-                ) : null
-              }
-              renderItem={({ item }) => (
-                <NotificationRow notif={item} onPress={() => onPressNotif(item)} />
-              )}
-            />
-          )}
-        </SafeAreaView>
-      </Modal>
+              </Card>
+            }
+            ListFooterComponent={
+              list.isFetchingNextPage ? (
+                <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
+              ) : null
+            }
+            renderItem={({ item }) => (
+              <NotificationRow notif={item} onPress={() => onPressNotif(item)} />
+            )}
+          />
+        )}
+      </PanelScreen>
     </>
   );
 }
@@ -147,21 +156,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   badgeText: { color: colors.onBright, fontSize: fontSize.meta, fontWeight: '800' },
-  modal: { flex: 1, backgroundColor: colors.neutral[50] },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.xl,
-  },
-  title: { fontSize: fontSize['2xl'], fontWeight: '800', color: colors.neutral[900] },
-  markAll: {
-    minHeight: TOUCH_TARGET,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.md,
-  },
-  markAllText: { color: colors.brand[500], fontWeight: '700', fontSize: fontSize.md },
+  // Dans le bandeau bleu : lien en encre claire, cible de 44 px.
+  markAll: { minHeight: TOUCH_TARGET, justifyContent: 'center', alignSelf: 'flex-start' },
+  markAllText: { color: colors.onBlue[100], fontWeight: '700', fontSize: fontSize.md },
   loader: { marginTop: spacing['2xl'] },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
+  list: {
+    paddingHorizontal: SCREEN_PADDING,
+    paddingBottom: spacing.xl,
+    gap: spacing.sm,
+  },
 });

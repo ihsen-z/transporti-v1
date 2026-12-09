@@ -1,13 +1,31 @@
+import i18next from 'i18next';
+
 // Génération d'options jour/heure sans dépendance de date-picker natif
 // (différé). Le jour porte une valeur ISO (YYYY-MM-DD), l'heure un créneau HH:mm.
 
 export interface DayOption {
   value: string; // YYYY-MM-DD
-  label: string; // JJ/MM/AAAA
+  label: string; // « Aujourd'hui · mer. 09/12 », « ven. 11/12 »
 }
 
+// Noms des jours, dimanche en tête comme `Date.getDay()`. Écrits ici plutôt
+// que demandés à `Intl` : son support dans Hermes dépend du build.
+const JOURS = {
+  fr: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
+  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+} as const;
+const PROCHES = {
+  fr: ["Aujourd'hui", 'Demain'],
+  ar: ['اليوم', 'غدوة'],
+} as const;
+
 // Les N prochains jours à partir d'aujourd'hui (inclus).
-export function nextDays(count: number): DayOption[] {
+//
+// Le libellé nomme le jour de la semaine : « 11/12/2026 » obligeait à compter
+// sur ses doigts pour savoir si c'était un vendredi (recette du 09/12). L'année
+// est omise, la liste ne couvre jamais plus de deux semaines.
+export function nextDays(count: number, langue: string = i18next.language): DayOption[] {
+  const cle = langue?.startsWith('ar') ? 'ar' : 'fr';
   const out: DayOption[] = [];
   const now = new Date();
   for (let i = 0; i < count; i += 1) {
@@ -15,7 +33,9 @@ export function nextDays(count: number): DayOption[] {
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
-    out.push({ value: `${yyyy}-${mm}-${dd}`, label: `${dd}/${mm}/${yyyy}` });
+    const jour = `${JOURS[cle][d.getDay()]} ${dd}/${mm}`;
+    const proche = PROCHES[cle][i];
+    out.push({ value: `${yyyy}-${mm}-${dd}`, label: proche ? `${proche} · ${jour}` : jour });
   }
   return out;
 }

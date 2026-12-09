@@ -223,10 +223,10 @@ class OfferAcceptView(generics.GenericAPIView):
             transporter_name = f"{offer.transporter.first_name} {offer.transporter.last_name}".strip()
             if payment_method == 'DIGITAL':
                 next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
-                payment_label = "Paiement digital (escrow)"
+                payment_label = "Paiement en ligne sécurisé"
             else:
                 next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
-                payment_label = "Paiement à la livraison (COD)"
+                payment_label = "Paiement en espèces à la livraison"
             send_system_message(
                 job,
                 f"Offre acceptée — Mission assignée.\n"
@@ -236,7 +236,9 @@ class OfferAcceptView(generics.GenericAPIView):
                 f"{next_step}\n"
                 f"Réservation : /booking/{job.id}\n"
                 f"Vous pouvez désormais échanger librement.",
-                actor=request.user
+                actor=request.user,
+                code=f'OFFER_ACCEPTED_{payment_method}',
+                params={'name': transporter_name, 'amount': str(offer.total_price)},
             )
         except Exception:
             pass  # Conversation failure must never block booking

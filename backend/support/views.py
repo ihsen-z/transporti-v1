@@ -72,7 +72,9 @@ class DisputeCreateView(generics.CreateAPIView):
                             f"Litige ouvert — {reason}\n"
                             "La conversation est temporairement verrouillée "
                             "pendant l'examen du litige par notre équipe."
-                        )
+                        ),
+                        code='DISPUTE_OPENED',
+                        params={'reason': str(reason)},
                     )
             except Exception:
                 pass
@@ -220,7 +222,9 @@ class AdminDisputeResolveView(generics.GenericAPIView):
                         content=(
                             "Litige résolu — La conversation est à nouveau ouverte.\n"
                             f"Résolution : {resolution_notes[:100]}"
-                        )
+                        ),
+                        code='DISPUTE_RESOLVED',
+                        params={'resolution': resolution_notes[:100]},
                     )
             except Exception:
                 pass

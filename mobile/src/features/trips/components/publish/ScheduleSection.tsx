@@ -35,7 +35,7 @@ export function ScheduleSection({
   return (
     <>
       {/* Date */}
-      <Txt style={s.section}>{t('trips.day')}</Txt>
+      <Txt style={s.section}>{t('trips.schedule')}</Txt>
       <View style={s.rowGap}>
         <View style={s.flex}>
           <Controller

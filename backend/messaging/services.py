@@ -209,7 +209,11 @@ def send_message(user, job: TransportJob, content: str, is_system: bool = False)
                     notification_type='MESSAGE_RECEIVED',
                     title=f'Nouveau message de {sender_name}',
                     message=content[:120],
-                    metadata={'job_id': job.id, 'message_id': message.id},
+                    metadata={
+                        'job_id': job.id, 'message_id': message.id,
+                        # Le corps est le message lui-même : seul le titre se traduit.
+                        'i18n': 'MESSAGE_RECEIVED', 'name': sender_name,
+                    },
                 )
         except Exception:
             pass  # Notification failure must never block messaging
@@ -218,7 +222,13 @@ def send_message(user, job: TransportJob, content: str, is_system: bool = False)
 
 
 @transaction.atomic
-def send_system_message(job: TransportJob, content: str, actor=None) -> Message:
+def send_system_message(
+    job: TransportJob,
+    content: str,
+    actor=None,
+    code: str = '',
+    params: dict | None = None,
+) -> Message:
     """
     Send a system-generated message (no sender, no bypass check).
     Used for status updates, dispute notifications, etc.
@@ -227,6 +237,9 @@ def send_system_message(job: TransportJob, content: str, actor=None) -> Message:
         job: The job context
         content: Message content
         actor: Optional user triggering this (for logging)
+        code: Stable identifier of the message (e.g. ``JOB_COMPLETED``). The
+            clients translate from it; ``content`` stays the French fallback.
+        params: Values the translated sentence needs (amount, name, reason).
     
     Returns:
         Created Message instance
@@ -237,7 +250,9 @@ def send_system_message(job: TransportJob, content: str, actor=None) -> Message:
         conversation=conversation,
         sender=None,
         content=content,
-        is_system=True
+        is_system=True,
+        system_code=code,
+        system_params=params or {},
     )
     
     conversation.save(update_fields=['updated_at'])
@@ -301,7 +316,12 @@ def lock_conversation(job: TransportJob, reason: str = '') -> Conversation:
     conversation.lock()
     
     # Send system message
-    send_system_message(job, f"This conversation has been locked. {reason}".strip())
+    send_system_message(
+        job,
+        f"La conversation est verrouillée. {reason}".strip(),
+        code='CONVERSATION_LOCKED',
+        params={'reason': reason},
+    )
     
     logger.info(f"CONVERSATION_LOCKED: job_id={job.id}, reason={reason}")
     

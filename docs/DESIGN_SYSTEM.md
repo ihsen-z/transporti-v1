@@ -132,6 +132,8 @@ douce. Pas de dégradé sur une carte.
 | Fil de messages | — | `<ChatView>` : feuille blanche sur le bandeau, liste `inverted`, message système en pastille grise |
 | Onglets de filtre | — | `<Pill>` posés DANS `<AppHeader>` : le bandeau bleu grandit avec eux |
 | Barre d'état | — | `<AppScreen>` garde une bande du bandeau derrière l'heure : elle reste lisible quand le contenu défile |
+| Panneau plein écran | — | `<PanelScreen>` (liste) ou `<FormModalPanel>` (formulaire, posé dans une carte). Jamais un `Modal` écrit à la main |
+| Choix d'un jour | — | `nextDays()` : « Aujourd'hui · mer. 09/12 », jamais une date nue |
 
 Une action faite sur une carte qui quitte aussitôt la liste (accepter, refuser,
 livrer) se confirme par un message bref (`showToast`).
@@ -201,7 +203,21 @@ Sur mobile, trois règles vérifiées sur émulateur :
 - **Énumération** : `joindreListe([...])` (`mobile/src/shared/format/liste.ts`) pose la virgule arabe « ، ». Pas d'espace avant « : », « ؟ » ou « ! » en arabe.
 - **Alignement du texte** : `<Txt>` aligne sur le côté de début même un texte en lettres latines. Piège : en droite-à-gauche, React Native échange déjà `left` et `right`. Le côté de début s'écrit donc `textAlign: 'left'` ; écrire `right` colle tout à gauche.
 
-Limite connue : les messages automatiques de la messagerie et les titres de notifications sont rédigés par le serveur, en français seulement.
+- **Phrase mixte** : `ancrerSensLecture(texte)` quand une phrase arabe peut commencer par un nom latin (« Leila يعرض… »), `isolerFragment(nom)` pour un nom latin au milieu de valeurs chiffrées (`mobile/src/shared/format/sensLecture.ts`). Sans eux, Android pose la ligne à l'envers.
+- **Libellé court sur une ligne** : `numberOfLines={1}` sur les pastilles, badges et liens d'action. Mesuré au pixel près, un libellé de deux mots perdait le second.
+
+### Textes écrits par le serveur
+
+Le serveur rédige en français. Pour qu'ils se traduisent, il joint à chaque texte une clé stable et ses valeurs ; l'application écrit la phrase.
+
+| Texte | Ce que le serveur envoie | Où il se traduit |
+| --- | --- | --- |
+| Message automatique du fil | `system_code` + `system_params` (`send_system_message(..., code=, params=)`) | `texteDuMessage` · clés `system_messages.*` |
+| Notification | `metadata.i18n` + valeurs (`amount`, `name`, `from`, `to`, `note`) | `texteNotification` · clés `notif_texts.*` |
+
+Règles : le texte français reste le repli (ancien message, code inconnu, site web). Un nouveau message ou une nouvelle notification reçoit sa clé ET ses deux traductions dans la même modification. Jamais de sigle interne ni de montant brut dans le repli : `messaging/system_messages.py` fournit `montant_lisible` et `libelle_paiement`.
+
+Limite connue : les notifications poussées (bandeau du téléphone) et les courriels partent encore en français. Les notifications du canal classique, fermé, n'ont pas de clé.
 
 ## 9. Ce qu'on ne fait pas
 

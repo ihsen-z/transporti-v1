@@ -2,6 +2,8 @@ import { StyleSheet, View } from 'react-native';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import type { MessageDto } from '../api/dto';
 import { Txt } from '@/shared/ui/Txt';
+import { useTranslation } from 'react-i18next';
+import { texteDuMessage } from '../model/systemMessage';
 
 interface Props {
   message: MessageDto;
@@ -9,12 +11,13 @@ interface Props {
 }
 
 export function MessageBubble({ message, mine }: Props) {
+  const { t } = useTranslation();
   // Message système : une pastille grise centrée, pour qu'on le distingue
   // d'un message écrit par une personne sans avoir à lire de l'italique.
   if (message.is_system) {
     return (
       <View style={styles.systemWrap}>
-        <Txt style={styles.system}>{message.content}</Txt>
+        <Txt style={styles.system}>{texteDuMessage(message, t)}</Txt>
       </View>
     );
   }

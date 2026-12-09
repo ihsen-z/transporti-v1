@@ -299,7 +299,7 @@ def notify_corridor_alerts(job):
                 title='Nouveau trajet sur votre corridor',
                 message=f'Un transporteur a publié un trajet {job.pickup_governorate} → '
                         f'{job.dropoff_governorate}. Réservez avant qu\'il ne parte !',
-                metadata={'job_id': job.id, 'alert_id': alert.id},
+                metadata={'job_id': job.id, 'alert_id': alert.id, 'i18n': 'CORRIDOR_TRIP_PUBLISHED', 'from': job.pickup_governorate, 'to': job.dropoff_governorate},
             )
     except Exception:
         pass

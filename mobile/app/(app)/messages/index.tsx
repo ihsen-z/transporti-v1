@@ -12,6 +12,7 @@ import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useFlatInfiniteList } from '@/core/api/useFlatInfiniteList';
 import { useConversations } from '@/features/messaging/api/useConversations';
 import { ConversationRow } from '@/features/messaging/components/ConversationRow';
+import { titreConversation } from '@/features/messaging/model/systemMessage';
 
 // Onglet Messages (les deux rôles) — liste des conversations. Le fil vit
 // désormais à sa propre route adressable (`messages/[jobId]`, 4.5) : ce que
@@ -58,7 +59,7 @@ export default function MessagesScreen() {
                 onPress={() =>
                   router.push({
                     pathname: '/messages/[jobId]',
-                    params: { jobId: String(item.job), title: item.job_title },
+                    params: { jobId: String(item.job), title: titreConversation(item) },
                   })
                 }
               />

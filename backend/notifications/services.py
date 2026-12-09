@@ -423,7 +423,7 @@ def notify_verification_result(user, approved: bool, reason: str = ""):
             notification_type=NotificationType.VERIFICATION_APPROVED,
             title="Compte vérifié",
             message="Votre compte a été vérifié. Vous pouvez maintenant accéder à toutes les fonctionnalités.",
-            metadata={}
+            metadata={'i18n': 'VERIFICATION_APPROVED'}
         )
     else:
         return _safe_notify(
@@ -431,7 +431,7 @@ def notify_verification_result(user, approved: bool, reason: str = ""):
             notification_type=NotificationType.VERIFICATION_REJECTED,
             title="Vérification rejetée",
             message=f"Votre vérification n'a pas été approuvée. {reason}",
-            metadata={'reason': reason}
+            metadata={'reason': reason, 'i18n': 'VERIFICATION_REJECTED', 'note': reason}
         )
 
 
@@ -450,7 +450,7 @@ def notify_job_completed(job):
             notification_type=NotificationType.JOB_COMPLETED,
             title="Mission terminée",
             message="Votre transport a été livré avec succès. N'oubliez pas de laisser un avis !",
-            metadata={'job_id': job.id}
+            metadata={'job_id': job.id, 'i18n': 'JOB_COMPLETED_CLIENT'}
         ))
 
     if transporter is not None:
@@ -459,7 +459,7 @@ def notify_job_completed(job):
             notification_type=NotificationType.JOB_COMPLETED,
             title="Mission terminée",
             message="Vous avez complété la mission de transport avec succès.",
-            metadata={'job_id': job.id}
+            metadata={'job_id': job.id, 'i18n': 'JOB_COMPLETED_TRANSPORTER'}
         ))
 
     return notifications
@@ -475,7 +475,7 @@ def notify_job_cancelled(job):
                 notification_type=NotificationType.JOB_CANCELLED,
                 title="Mission annulée",
                 message="La mission de transport a été annulée par le client.",
-                metadata={'job_id': job.id}
+                metadata={'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_CLIENT', 'note': ''}
             )
     except Exception:
         pass
@@ -500,7 +500,10 @@ def notify_transporter_cancelled(job, transporter, reason: str = ""):
         notification_type=NotificationType.JOB_CANCELLED,
         title="Le transporteur a annulé",
         message=message,
-        metadata={'job_id': job.id}
+        metadata={
+            'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_TRANSPORTER',
+            'name': name, 'note': reason or '',
+        }
     )
 
 
@@ -517,5 +520,5 @@ def notify_review_received(review):
         notification_type=NotificationType.REVIEW_RECEIVED,
         title="Nouvel avis reçu",
         message=f"Vous avez reçu un avis sur la mission #{review.job_id}.",
-        metadata={'job_id': review.job_id, 'review_id': review.id},
+        metadata={'job_id': review.job_id, 'review_id': review.id, 'i18n': 'REVIEW_RECEIVED'},
     )
