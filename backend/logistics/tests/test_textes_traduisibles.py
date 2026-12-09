@@ -67,3 +67,42 @@ class TextesTraduisiblesTests(TripRequestTestBase):
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(r.data['messages'][-1]['system_code'], 'JOB_COMPLETED')
         self.assertIn('pickup_governorate', r.data['job'])
+
+
+class RepriseDesAnciennesNotificationsTests(TripRequestTestBase):
+    """La migration 0007 reconnaît les anciens textes, et seulement eux."""
+
+    def setUp(self):
+        super().setUp()
+        import importlib
+        self.cle_pour = importlib.import_module(
+            'notifications.migrations.0007_cle_anciennes_notifications').cle_pour
+
+    def _notif(self, type_, message):
+        return Notification(user=self.transporter, type=type_, title='x', message=message)
+
+    def test_reconnait_une_demande_recue(self):
+        ajout = self.cle_pour(self._notif(
+            'TRIP_REQUEST_RECEIVED',
+            'Leila propose 170.00 TND pour votre trajet Sfax → Tunis.'))
+        self.assertEqual(ajout, {
+            'i18n': 'REQUEST_RECEIVED', 'name': 'Leila', 'amount': '170.00',
+            'from': 'Sfax', 'to': 'Tunis',
+        })
+
+    def test_distingue_especes_et_paiement_en_ligne(self):
+        especes = self.cle_pour(self._notif(
+            'TRIP_REQUEST_ACCEPTED',
+            'Le transporteur a accepté votre demande (170.00 TND). La mission peut '
+            'démarrer : le transporteur confirme le départ, et vous payez en espèces '
+            'à la livraison.'))
+        en_ligne = self.cle_pour(self._notif(
+            'TRIP_REQUEST_ACCEPTED',
+            'Le transporteur a accepté votre demande (90.00 TND). Finalisez le '
+            'paiement pour démarrer la mission.'))
+        self.assertEqual(especes['i18n'], 'REQUEST_ACCEPTED_COD')
+        self.assertEqual(en_ligne['i18n'], 'REQUEST_ACCEPTED_DIGITAL')
+
+    def test_laisse_un_texte_inconnu_tel_quel(self):
+        self.assertIsNone(self.cle_pour(self._notif('JOB_COMPLETED', 'Texte libre.')))
+        self.assertIsNone(self.cle_pour(self._notif('SYSTEM_ALERT', 'Maintenance ce soir.')))

@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { Halo } from '@/shared/ui/Halo';
+import { AvoidKeyboard } from '@/shared/ui/AvoidKeyboard';
 import { SurfaceToneProvider } from '@/shared/ui/SurfaceTone';
 import { gradients, halos, spacing, SCREEN_PADDING } from '@/shared/theme';
 
@@ -69,10 +64,7 @@ export function ImmersiveScreen({ children, variant = 'auth', testID }: Props) {
         <StatusBar style="light" />
 
         <SafeAreaView style={styles.safe}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={styles.safe}
-          >
+          <AvoidKeyboard style={styles.safe}>
             <ScrollView
               contentContainerStyle={styles.content}
               keyboardShouldPersistTaps="handled"
@@ -80,7 +72,7 @@ export function ImmersiveScreen({ children, variant = 'auth', testID }: Props) {
             >
               {children}
             </ScrollView>
-          </KeyboardAvoidingView>
+          </AvoidKeyboard>
         </SafeAreaView>
       </View>
     </SurfaceToneProvider>

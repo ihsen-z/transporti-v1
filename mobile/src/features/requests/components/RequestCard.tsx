@@ -15,7 +15,7 @@ import { useRespondRequest } from '../api/useRespondRequest';
 import { isKycRequired, refusalText } from '@/core/api/refusalText';
 import { KycRequiredLink } from '@/features/trust/components/KycRequiredLink';
 import { RequestGoodsSummary } from './RequestGoodsSummary';
-import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useSheetInset } from '@/shared/ui/useSheetInset';
 import { formatApiAmount } from '@/shared/format/money';
 import { showToast } from '@/shared/ui/toastStore';
 import { libelleTrajet } from '@/features/trips/data/governorates';
@@ -70,7 +70,7 @@ export function RequestCard({ request, jobId, montrerCorridor = false }: Props) 
   const kycRequired = isKycRequired(respond.error?.code);
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
-  const sheetPadding = useSheetBottomPadding(spacing.xl);
+  const sheetInset = useSheetInset(spacing.xl);
 
   return (
     <Card>
@@ -167,7 +167,7 @@ export function RequestCard({ request, jobId, montrerCorridor = false }: Props) 
       >
         <Pressable style={styles.backdrop} onPress={() => setCounterOpen(false)}>
           {/* Pressable interne : absorbe le tap pour ne pas fermer la feuille. */}
-          <Pressable style={[styles.sheet, { paddingBottom: sheetPadding }]} onPress={() => undefined}>
+          <Pressable style={[styles.sheet, sheetInset]} onPress={() => undefined}>
             <Txt style={styles.sheetTitle}>{t('requests.counter.title')}</Txt>
             <TextField
               testID={`request-${request.id}-counter-price`}

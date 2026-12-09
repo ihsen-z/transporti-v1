@@ -1,8 +1,6 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import {
   Animated,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   View,
   type LayoutChangeEvent,
@@ -12,6 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Halo } from '@/shared/ui/Halo';
+import { AvoidKeyboard } from '@/shared/ui/AvoidKeyboard';
 import { SurfaceToneProvider } from '@/shared/ui/SurfaceTone';
 import {
   colors,
@@ -173,10 +172,7 @@ export function AppScreen({
             blanc, sinon elles disparaissent dedans. */}
         <StatusBar style="light" />
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.flex}
-        >
+        <AvoidKeyboard style={styles.flex}>
           {scroll ? (
             <Animated.ScrollView
               contentContainerStyle={[styles.scroll, { paddingBottom: bas }]}
@@ -204,7 +200,7 @@ export function AppScreen({
             </>
           )}
           {footer}
-        </KeyboardAvoidingView>
+        </AvoidKeyboard>
 
         {/* Garde de la barre d'état. Le bandeau s'efface au défilement, et le
             contenu passait alors SOUS l'heure et la batterie, écrites en blanc :

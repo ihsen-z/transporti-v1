@@ -7,7 +7,7 @@ import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import type { DisputeReason } from '../api/dto';
 import { useCreateDispute } from '../api/useCreateDispute';
 import { Txt } from '@/shared/ui/Txt';
-import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useSheetInset } from '@/shared/ui/useSheetInset';
 
 const REASONS: readonly DisputeReason[] = [
   'DAMAGED_ITEMS',
@@ -62,16 +62,23 @@ export function OpenDisputeSheet({ jobId, onClose }: Props) {
   // localisé en repli.
   const serverError = create.error
     ? (create.error.serverMessage ??
-       t(`disputes.errors.${create.error.kind === 'forbidden' ? 'forbidden' : create.error.kind === 'network' ? 'network' : 'validation'}`))
+      t(
+        `disputes.errors.${create.error.kind === 'forbidden' ? 'forbidden' : create.error.kind === 'network' ? 'network' : 'validation'}`,
+      ))
     : null;
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
-  const sheetPadding = useSheetBottomPadding(spacing.xl);
+  const sheetInset = useSheetInset(spacing.xl);
 
   return (
-    <Modal visible={jobId !== null} transparent animationType="slide" onRequestClose={close}>
+    <Modal
+      visible={jobId !== null}
+      transparent
+      animationType="slide"
+      onRequestClose={close}
+    >
       <Pressable style={styles.backdrop} onPress={close}>
-        <Pressable style={[styles.sheet, { paddingBottom: sheetPadding }]} onPress={() => undefined}>
+        <Pressable style={[styles.sheet, sheetInset]} onPress={() => undefined}>
           {create.isSuccess ? (
             <View style={styles.successBox}>
               <Txt style={styles.successText}>{t('disputes.success')}</Txt>
@@ -120,7 +127,9 @@ export function OpenDisputeSheet({ jobId, onClose }: Props) {
                 testID="open-dispute-submit"
                 label={t('disputes.submit')}
                 onPress={submit}
-                variant="cta"
+                // Bleu : ouvrir un litige n'est pas l'action qu'on met en avant.
+                // L'orange reste à ce qui fait avancer une course.
+                variant="primary"
                 loading={create.isPending}
               />
             </>
@@ -141,7 +150,12 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   title: { fontSize: fontSize.xl, fontWeight: '800', color: colors.neutral[900] },
-  label: { fontSize: fontSize.sm, fontWeight: '600', color: colors.neutral[700], marginBottom: spacing.xs },
+  label: {
+    fontSize: fontSize.sm,
+    fontWeight: '600',
+    color: colors.neutral[700],
+    marginBottom: spacing.xs,
+  },
   // Champ de la charte (.field) : fond `bg-app`, liseré discret, rayon 14.
   textarea: {
     minHeight: 96,
@@ -156,5 +170,10 @@ const styles = StyleSheet.create({
   },
   error: { color: colors.text.error, fontSize: fontSize.sm, fontWeight: '600' },
   successBox: { gap: spacing.lg, paddingVertical: spacing.lg },
-  successText: { fontSize: fontSize.lg, fontWeight: '800', color: colors.text.green, textAlign: 'center' },
+  successText: {
+    fontSize: fontSize.lg,
+    fontWeight: '800',
+    color: colors.text.green,
+    textAlign: 'center',
+  },
 });

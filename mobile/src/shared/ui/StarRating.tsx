@@ -34,7 +34,9 @@ export function StarRating({ value, onChange, size = 28, testID }: Props) {
           ? colors.neutral[200]
           : filled
             ? colors.cta[500]
-            : colors.neutral[200];
+            : // Étoile vide : assez sombre pour se voir sur blanc. En gris très
+              // clair, la notation semblait absente de la feuille d'avis.
+              colors.neutral[400];
         // Une étoile acquise est pleine, les autres restent en contour : le
         // glyphe est le même, seul le remplissage change.
         const solid = filled && !masked;

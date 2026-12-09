@@ -134,6 +134,8 @@ douce. Pas de dégradé sur une carte.
 | Barre d'état | — | `<AppScreen>` garde une bande du bandeau derrière l'heure : elle reste lisible quand le contenu défile |
 | Panneau plein écran | — | `<PanelScreen>` (liste) ou `<FormModalPanel>` (formulaire, posé dans une carte). Jamais un `Modal` écrit à la main |
 | Choix d'un jour | — | `nextDays()` : « Aujourd'hui · mer. 09/12 », jamais une date nue |
+| Clavier (écran) | — | `<AvoidKeyboard>`, déjà dans `<AppScreen>` et `<ImmersiveScreen>`. Jamais `KeyboardAvoidingView` nu : sous Android 15+ il ne fait rien |
+| Clavier (feuille) | — | `useSheetInset(marge)` sur le style de la feuille : elle remonte au-dessus du clavier |
 
 Une action faite sur une carte qui quitte aussitôt la liste (accepter, refuser,
 livrer) se confirme par un message bref (`showToast`).

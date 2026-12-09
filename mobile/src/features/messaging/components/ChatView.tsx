@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/shared/ui/icons';
 import { useTranslation } from 'react-i18next';
@@ -37,10 +44,7 @@ export function ChatView({ jobId }: { jobId: number }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.feuille}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <View style={styles.feuille}>
       {messagesQ.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
       ) : messages.length === 0 ? (
@@ -57,16 +61,23 @@ export function ChatView({ jobId }: { jobId: number }) {
           // l'endroit naturel pour signaler qu'il y en a d'autres.
           inverted
           ListFooterComponent={
-            truncated ? <Txt style={styles.truncated}>{t('messaging.truncated')}</Txt> : null
+            truncated ? (
+              <Txt style={styles.truncated}>{t('messaging.truncated')}</Txt>
+            ) : null
           }
           renderItem={({ item }) => (
-            <MessageBubble message={item} mine={item.sender !== null && item.sender === userId} />
+            <MessageBubble
+              message={item}
+              mine={item.sender !== null && item.sender === userId}
+            />
           )}
         />
       )}
 
       {locked ? (
-        <Txt style={[styles.locked, { paddingBottom: margeBasse }]}>{t('messaging.locked')}</Txt>
+        <Txt style={[styles.locked, { paddingBottom: margeBasse }]}>
+          {t('messaging.locked')}
+        </Txt>
       ) : (
         <View style={[styles.inputRow, { paddingBottom: margeBasse }]}>
           <TextInput
@@ -91,7 +102,7 @@ export function ChatView({ jobId }: { jobId: number }) {
           </Pressable>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

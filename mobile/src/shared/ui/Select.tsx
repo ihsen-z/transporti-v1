@@ -7,12 +7,13 @@ import {
   StyleSheet,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/shared/ui/icons';
 import { Txt } from '@/shared/ui/Txt';
 import { colors, radii, spacing, fontSize, FIELD_HEIGHT } from '@/shared/theme';
-import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useSheetInset } from '@/shared/ui/useSheetInset';
 
 export interface SelectOption<T> {
   value: T;
@@ -57,7 +58,12 @@ export function Select<T extends string | number>({
   const [query, setQuery] = useState('');
   const visibles = useMemo(() => {
     const q = normaliser(query);
-    return q ? options.filter((o) => normaliser(o.label).includes(q)) : options;
+    if (!q) return options;
+    // On cherche dans le libellé affiché ET dans la valeur : en arabe, taper
+    // « sf » doit trouver « صفاقس », dont la valeur est « Sfax ».
+    return options.filter(
+      (o) => normaliser(o.label).includes(q) || normaliser(String(o.value)).includes(q),
+    );
   }, [options, query]);
 
   const fermer = () => {
@@ -70,7 +76,19 @@ export function Select<T extends string | number>({
   const selected = options.find((o) => o.value === value);
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
-  const sheetPadding = useSheetBottomPadding(spacing.lg);
+  const sheetInset = useSheetInset(spacing.lg);
+  // Clavier ouvert : la feuille remonte, donc sa hauteur se limite à ce qui
+  // reste au-dessus. Sans ce plafond, son titre et son champ de recherche
+  // sortaient par le haut de l'écran.
+  const { height: hauteurEcran } = useWindowDimensions();
+  const clavier =
+    typeof sheetInset.marginBottom === 'number' ? sheetInset.marginBottom : 0;
+  const hauteurDisponible = Math.min(
+    hauteurEcran * 0.7,
+    hauteurEcran - clavier - MARGE_HAUTE,
+  );
+  const plafond = clavier > 0 ? { maxHeight: hauteurDisponible } : null;
+  const hauteurFixe = clavier > 0 && searchable ? { height: hauteurDisponible } : null;
 
   return (
     <View style={styles.wrap}>
@@ -99,7 +117,9 @@ export function Select<T extends string | number>({
               // Hauteur FIXE quand on peut chercher : une liste filtrée à deux
               // lignes ne fait pas rétrécir la feuille sous le clavier.
               searchable && styles.sheetSearchable,
-              { paddingBottom: sheetPadding },
+              sheetInset,
+              plafond,
+              hauteurFixe,
             ]}
             // Un tap dans la feuille (autour du champ, entre deux lignes) ne
             // doit pas la fermer comme un tap sur le fond.
@@ -149,6 +169,10 @@ export function Select<T extends string | number>({
     </View>
   );
 }
+
+// Espace gardé au-dessus de la feuille quand le clavier est ouvert : la barre
+// d'état et un peu d'air.
+const MARGE_HAUTE = 72;
 
 const styles = StyleSheet.create({
   // Même gabarit que TextField : le sélecteur EST un champ, et deux champs
