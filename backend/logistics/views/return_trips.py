@@ -212,12 +212,12 @@ class BookReturnTripView(APIView):
             get_or_create_conversation(job)
             client_name = f"{request.user.first_name} {request.user.last_name}".strip()
             if payment_method == 'DIGITAL':
-                next_step = "💳 Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
+                next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
             else:
-                next_step = "🤝 Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
+                next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
             send_system_message(
                 job,
-                f"🚀 Réservation directe — Trajet retour réservé !\n"
+                f"Réservation directe — Trajet retour réservé !\n"
                 f"Client : {client_name}\n"
                 f"Montant proposé : {proposed_price} TND ({payment_method})\n"
                 f"{next_step}\n"

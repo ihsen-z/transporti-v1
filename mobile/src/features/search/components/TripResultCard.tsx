@@ -111,7 +111,9 @@ export function TripResultCard({ trip, onRequest }: Props) {
           testID={`trip-${trip.id}-request`}
           label={t('search.request.title')}
           onPress={onRequest}
-          variant="cta"
+          // Bleu, pas orange : la carte se répète dans la liste, et l'orange est
+          // réservé à UNE action par écran (docs/DESIGN_SYSTEM.md, §6).
+          variant="primary"
         />
       </View>
     </Card>

@@ -90,7 +90,7 @@ class JobTripRequestsView(APIView):
 
         _notify(
             job.owner, 'TRIP_REQUEST_RECEIVED',
-            '📩 Nouvelle demande sur votre trajet retour',
+            'Nouvelle demande sur votre trajet retour',
             f"{request.user.first_name} propose {trip_request.proposed_price} TND "
             f"pour votre trajet {job.pickup_governorate} → {job.dropoff_governorate}.",
             {'job_id': job.id, 'request_id': trip_request.id},
@@ -228,13 +228,13 @@ def _accept_request(request_obj, client_total):
         from messaging.services import get_or_create_conversation, send_system_message
         get_or_create_conversation(job)
         if request_obj.payment_method == 'DIGITAL':
-            next_step = "💳 Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
+            next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
         else:
-            next_step = "🤝 Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
+            next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
         send_system_message(
             job,
-            f"✅ Demande acceptée — Trajet retour réservé.\n"
-            f"💰 Montant : {total} TND ({request_obj.payment_method})\n"
+            f"Demande acceptée — Trajet retour réservé.\n"
+            f"Montant : {total} TND ({request_obj.payment_method})\n"
             f"{next_step}",
             actor=None,
         )
@@ -327,7 +327,7 @@ class TripRequestRespondView(APIView):
             trip_request.job.refresh_from_db()
             _notify(
                 trip_request.client, 'TRIP_REQUEST_ACCEPTED',
-                '✅ Demande acceptée !',
+                'Demande acceptée !',
                 f'Le transporteur a accepté votre demande ({trip_request.proposed_price} TND). '
                 + client_next_step(trip_request.payment_method),
                 {'job_id': trip_request.job_id, 'request_id': trip_request.id},
@@ -382,7 +382,7 @@ class TripRequestAcceptCounterView(APIView):
 
         _notify(
             trip_request.job.owner, 'TRIP_REQUEST_ACCEPTED',
-            '✅ Contre-proposition acceptée',
+            'Contre-proposition acceptée',
             f'Le client a accepté votre contre-proposition ({trip_request.counter_price} TND).',
             {'job_id': trip_request.job_id, 'request_id': trip_request.id},
         )

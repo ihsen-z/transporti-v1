@@ -296,7 +296,7 @@ def notify_corridor_alerts(job):
             notify(
                 user=alert.client,
                 notification_type='CORRIDOR_TRIP_PUBLISHED',
-                title='🚚 Nouveau trajet sur votre corridor',
+                title='Nouveau trajet sur votre corridor',
                 message=f'Un transporteur a publié un trajet {job.pickup_governorate} → '
                         f'{job.dropoff_governorate}. Réservez avant qu\'il ne parte !',
                 metadata={'job_id': job.id, 'alert_id': alert.id},

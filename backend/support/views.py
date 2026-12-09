@@ -69,7 +69,7 @@ class DisputeCreateView(generics.CreateAPIView):
                     send_system_message(
                         job=job,
                         content=(
-                            f"⚠️ Litige ouvert — {reason}\n"
+                            f"Litige ouvert — {reason}\n"
                             "La conversation est temporairement verrouillée "
                             "pendant l'examen du litige par notre équipe."
                         )
@@ -218,7 +218,7 @@ class AdminDisputeResolveView(generics.GenericAPIView):
                     send_system_message(
                         job=dispute.job,
                         content=(
-                            "✅ Litige résolu — La conversation est à nouveau ouverte.\n"
+                            "Litige résolu — La conversation est à nouveau ouverte.\n"
                             f"Résolution : {resolution_notes[:100]}"
                         )
                     )

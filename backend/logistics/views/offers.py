@@ -222,20 +222,20 @@ class OfferAcceptView(generics.GenericAPIView):
             get_or_create_conversation(job)
             transporter_name = f"{offer.transporter.first_name} {offer.transporter.last_name}".strip()
             if payment_method == 'DIGITAL':
-                next_step = "💳 Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
+                next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
                 payment_label = "Paiement digital (escrow)"
             else:
-                next_step = "🤝 Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
+                next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
                 payment_label = "Paiement à la livraison (COD)"
             send_system_message(
                 job,
-                f"✅ Offre acceptée — Mission assignée.\n"
-                f"📦 Transporteur : {transporter_name}\n"
-                f"💰 Montant : {offer.total_price} TND\n"
-                f"💳 Mode de paiement : {payment_label}\n"
+                f"Offre acceptée — Mission assignée.\n"
+                f"Transporteur : {transporter_name}\n"
+                f"Montant : {offer.total_price} TND\n"
+                f"Mode de paiement : {payment_label}\n"
                 f"{next_step}\n"
-                f"📄 Réservation : /booking/{job.id}\n"
-                f"💬 Vous pouvez désormais échanger librement.",
+                f"Réservation : /booking/{job.id}\n"
+                f"Vous pouvez désormais échanger librement.",
                 actor=request.user
             )
         except Exception:

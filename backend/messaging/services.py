@@ -207,7 +207,7 @@ def send_message(user, job: TransportJob, content: str, is_system: bool = False)
                 notify(
                     user=participant,
                     notification_type='MESSAGE_RECEIVED',
-                    title=f'💬 Nouveau message de {sender_name}',
+                    title=f'Nouveau message de {sender_name}',
                     message=content[:120],
                     metadata={'job_id': job.id, 'message_id': message.id},
                 )
