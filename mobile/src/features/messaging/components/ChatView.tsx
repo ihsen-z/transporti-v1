@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/shared/ui/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/core/auth/authStore';
@@ -16,6 +24,10 @@ export function ChatView({ jobId }: { jobId: number }) {
   const messagesQ = useJobMessages(jobId);
   const send = useSendMessage();
   const [text, setText] = useState('');
+  // Le bas de l'écran appartient au système (barre de gestes) : la saisie et
+  // la mention « verrouillée » se posent au-dessus, jamais dedans.
+  const insets = useSafeAreaInsets();
+  const margeBasse = Math.max(insets.bottom, spacing.md);
 
   const locked = messagesQ.data?.conversation?.is_locked ?? false;
   const messages = messagesQ.data?.messages ?? [];
@@ -32,34 +44,42 @@ export function ChatView({ jobId }: { jobId: number }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <View style={styles.feuille}>
       {messagesQ.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
+      ) : messages.length === 0 ? (
+        <Txt style={styles.empty}>{t('messaging.no_messages')}</Txt>
       ) : (
         <FlatList
           data={messages}
           keyExtractor={(m: MessageDto) => String(m.id)}
           contentContainerStyle={styles.list}
-          ListEmptyComponent={<Txt style={styles.empty}>{t('messaging.no_messages')}</Txt>}
-          // Les messages arrivent du plus récent au plus ancien (pas de tri
-          // côté mobile) : le dernier élément affiché est donc le plus ancien
-          // chargé, l'endroit naturel pour signaler qu'il y en a d'autres.
+          // Les messages arrivent du plus récent au plus ancien. `inverted`
+          // les affiche comme une conversation : le plus récent en bas, près
+          // de la saisie, et l'on remonte pour lire l'historique. Le « pied »
+          // de liste se retrouve donc tout en haut, côté messages anciens :
+          // l'endroit naturel pour signaler qu'il y en a d'autres.
+          inverted
           ListFooterComponent={
-            truncated ? <Txt style={styles.truncated}>{t('messaging.truncated')}</Txt> : null
+            truncated ? (
+              <Txt style={styles.truncated}>{t('messaging.truncated')}</Txt>
+            ) : null
           }
           renderItem={({ item }) => (
-            <MessageBubble message={item} mine={item.sender !== null && item.sender === userId} />
+            <MessageBubble
+              message={item}
+              mine={item.sender !== null && item.sender === userId}
+            />
           )}
         />
       )}
 
       {locked ? (
-        <Txt style={styles.locked}>{t('messaging.locked')}</Txt>
+        <Txt style={[styles.locked, { paddingBottom: margeBasse }]}>
+          {t('messaging.locked')}
+        </Txt>
       ) : (
-        <View style={styles.inputRow}>
+        <View style={[styles.inputRow, { paddingBottom: margeBasse }]}>
           <TextInput
             testID="chat-message-input"
             accessibilityLabel={t('messaging.input_ph')}
@@ -82,14 +102,22 @@ export function ChatView({ jobId }: { jobId: number }) {
           </Pressable>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  // Feuille blanche posée sur le bas du bandeau bleu, comme les cartes des
+  // autres écrans : sans elle, le premier message passait sous le bandeau.
+  feuille: {
+    flex: 1,
+    backgroundColor: colors.neutral[0],
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
+    overflow: 'hidden',
+  },
   loader: { marginTop: spacing['2xl'] },
-  list: { padding: spacing.lg, flexGrow: 1 },
+  list: { padding: spacing.lg },
   empty: { textAlign: 'center', color: colors.neutral[500], marginTop: spacing['2xl'] },
   truncated: {
     textAlign: 'center',
@@ -101,8 +129,10 @@ const styles = StyleSheet.create({
   locked: {
     textAlign: 'center',
     color: colors.neutral[500],
-    fontStyle: 'italic',
+    fontSize: fontSize.sm,
     padding: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.neutral[200],
   },
   inputRow: {
     flexDirection: 'row',

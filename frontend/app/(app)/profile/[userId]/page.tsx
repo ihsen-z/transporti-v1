@@ -58,8 +58,8 @@ export default function ProfilePage() {
             <div className="flex items-end gap-4 mb-6">
               <div className="skeleton h-24 w-24 rounded-card border-4 border-white shadow-lg" />
               <div className="flex-1 pb-2 space-y-2">
-                <div className="h-6 w-40 bg-neutral-200 rounded-lg animate-pulse" />
-                <div className="h-4 w-56 bg-neutral-100 rounded-lg animate-pulse" />
+                <div className="h-6 w-40 skeleton" />
+                <div className="h-4 w-56 skeleton" />
               </div>
             </div>
           </div>
@@ -71,18 +71,18 @@ export default function ProfilePage() {
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="text-center flex flex-col gap-2">
                   <div className="w-10 h-10 rounded-xl skeleton mx-auto" />
-                  <div className="h-6 w-12 bg-neutral-200 rounded animate-pulse mx-auto" />
-                  <div className="h-3 w-16 bg-neutral-100 rounded animate-pulse mx-auto" />
+                  <div className="h-6 w-12 skeleton mx-auto" />
+                  <div className="h-3 w-16 skeleton mx-auto" />
                 </div>
               ))}
             </div>
           </div>
           {/* Skeleton: Bio */}
           <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-3">
-            <div className="h-5 w-24 bg-neutral-200 rounded animate-pulse" />
-            <div className="h-4 w-full bg-neutral-100 rounded animate-pulse" />
-            <div className="h-4 w-3/4 bg-neutral-100 rounded animate-pulse" />
-            <div className="h-4 w-1/2 bg-neutral-100 rounded animate-pulse" />
+            <div className="h-5 w-24 skeleton" />
+            <div className="h-4 w-full skeleton" />
+            <div className="h-4 w-3/4 skeleton" />
+            <div className="h-4 w-1/2 skeleton" />
           </div>
         </div>
       </div>

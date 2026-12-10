@@ -71,7 +71,7 @@ def _notify_client_locked(booking: Booking, permanent: bool = False) -> None:
         notify(
             user=client,
             notification_type='SYSTEM_ALERT',
-            title='🔒 Code de livraison bloqué',
+            title='Code de livraison bloqué',
             message=message,
             metadata={'job_id': booking.job_id, 'event': PIN_LOCKED, 'permanent': permanent},
         )

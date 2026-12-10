@@ -92,7 +92,7 @@ export default function FavorisPage() {
           {t.favorites.empty}
         </p>
       ) : (
-        <ul data-testid="favoris-liste" className="flex flex-col gap-3">
+        <ul data-testid="favoris-liste" className="stagger flex flex-col gap-3">
           {favoris.map((favori) => (
             <li
               key={favori.id}

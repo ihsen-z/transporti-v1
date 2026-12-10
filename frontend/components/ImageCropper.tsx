@@ -112,7 +112,7 @@ export default function ImageCropper({
       <div className="absolute inset-0 bg-black/70" onClick={onCancel} />
 
       {/* Modal */}
-      <div className="relative z-10 bg-surface rounded-card shadow-2xl w-[95vw] max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="relative z-10 bg-surface rounded-card shadow-2xl w-[95vw] max-w-lg overflow-hidden animate-dialog-in">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-neutral-50">
           <h3 className="text-sm font-bold text-neutral-800">{title}</h3>

@@ -70,6 +70,8 @@ export default function MissionScreen() {
   // 400 à `confirm-completion`, la carte serait une action morte.
   const awaitingConfirmation = isAwaitingConfirmation(d?.status, d?.booking_payment_method, d?.client_confirmed);
   const cancellable = d?.status === 'MATCHED' || d?.status === 'IN_PROGRESS';
+  const statutAffiche =
+    d?.status === 'PUBLISHED' && d.accepted_transporter ? 'BOOKED' : d?.status;
 
   const onPay = () => {
     pay.mutate(jobId, {
@@ -112,7 +114,7 @@ export default function MissionScreen() {
           <ActionBar
             testID="mission-detail-action-bar"
             label={t('tracking.total')}
-            amount={`${formatAmount(d.accepted_transporter.total_price)} TND`}
+            amount={`${formatAmount(d.accepted_transporter.total_price)} ${t('common.currency')}`}
           >
             <Button
               testID="mission-detail-pay"
@@ -153,8 +155,10 @@ export default function MissionScreen() {
             <Card>
               <View style={styles.statusRow}>
                 <Badge
-                  label={t(`tracking.status.${d.status}`, { defaultValue: d.status })}
-                  variant={statusVariant(d.status)}
+                  // Une course reste « publiée » côté serveur jusqu'au départ,
+                  // même une fois réservée. À l'écran, on dit « Réservée ».
+                  label={t(`tracking.status.${statutAffiche}`, { defaultValue: d.status })}
+                  variant={statusVariant(statutAffiche === 'BOOKED' ? 'MATCHED' : d.status)}
                 />
                 {d.booking_payment_method ? (
                   <Badge
@@ -174,7 +178,7 @@ export default function MissionScreen() {
               ) : null}
               {d.accepted_transporter ? (
                 <Txt style={styles.price}>
-                  {formatAmount(d.accepted_transporter.total_price)} TND
+                  {formatAmount(d.accepted_transporter.total_price)} {t('common.currency')}
                 </Txt>
               ) : null}
             </Card>
@@ -219,7 +223,7 @@ export default function MissionScreen() {
                 <Txt style={styles.sectionTitle}>{t('tracking.escrow_title')}</Txt>
                 {escrow.data.map((e: EscrowDetailDto) => (
                   <View key={e.id} style={styles.escrowRow}>
-                    <Txt style={styles.escrowAmount}>{formatAmount(Number(e.amount))} TND</Txt>
+                    <Txt style={styles.escrowAmount}>{formatAmount(Number(e.amount))} {t('common.currency')}</Txt>
                     <Badge
                       label={t(`tracking.escrow.${e.status}`, { defaultValue: e.status })}
                       variant={e.status === 'RELEASED' ? 'verified' : 'warning'}

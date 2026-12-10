@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { Badge } from '@/shared/ui/Badge';
-import { formatAmount } from '@/shared/format/money';
+import { formatSignedAmount } from '@/shared/format/money';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import type { WalletHistoryEntry } from '../api/dto';
 
@@ -40,8 +40,7 @@ export function WalletHistoryRow({ entry }: { entry: WalletHistoryEntry }) {
             entry.kind === 'WITHDRAWAL' ? styles.debit : null,
           ]}
         >
-          {isCredit ? '+' : '−'}
-          {formatAmount(amount)} TND
+          {formatSignedAmount(amount, isCredit ? '+' : '−')} {t('common.currency')}
         </Txt>
         {/* Recette du 05/12 : le code brut (HELD, RELEASED) s'affichait tel quel.
             Un statut inconnu reste lisible plutot que de disparaitre. */}

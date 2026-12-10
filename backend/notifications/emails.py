@@ -33,72 +33,72 @@ DEFAULT_FROM = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@transporti.tn')
 EMAIL_TEMPLATES = {
     # ── Job Lifecycle ──
     'offer_received': {
-        'subject': '📦 Nouvelle offre reçue — Transporti',
+        'subject': 'Nouvelle offre reçue — Transporti',
         'template': 'emails/offer_received.html',
     },
     'offer_accepted': {
-        'subject': '✅ Votre offre a été acceptée — Transporti',
+        'subject': 'Votre offre a été acceptée — Transporti',
         'template': 'emails/offer_accepted.html',
     },
     'job_completed': {
-        'subject': '🎉 Livraison confirmée — Transporti',
+        'subject': 'Livraison confirmée — Transporti',
         'template': 'emails/job_completed.html',
     },
 
     # ── Payment ──
     'payment_received': {
-        'subject': '💰 Paiement reçu — Transporti',
+        'subject': 'Paiement reçu — Transporti',
         'template': 'emails/payment_received.html',
     },
     'escrow_released': {
-        'subject': '💸 Paiement libéré — Transporti',
+        'subject': 'Paiement libéré — Transporti',
         'template': 'emails/escrow_released.html',
     },
 
     # ── Trust & Verification ──
     'verification_approved': {
-        'subject': '🛡️ Compte vérifié — Transporti',
+        'subject': 'Compte vérifié — Transporti',
         'template': 'emails/verification_approved.html',
     },
     'verification_rejected': {
-        'subject': '⚠️ Vérification rejetée — Transporti',
+        'subject': 'Vérification rejetée — Transporti',
         'template': 'emails/verification_rejected.html',
     },
 
     # ── Reviews ──
     'review_received': {
-        'subject': '⭐ Nouvel avis reçu — Transporti',
+        'subject': 'Nouvel avis reçu — Transporti',
         'template': 'emails/review_received.html',
     },
 
     # ── Disputes ──
     'dispute_opened': {
-        'subject': '🔔 Signalement ouvert — Transporti',
+        'subject': 'Signalement ouvert — Transporti',
         'template': 'emails/dispute_opened.html',
     },
     'dispute_resolved': {
-        'subject': '✅ Signalement résolu — Transporti',
+        'subject': 'Signalement résolu — Transporti',
         'template': 'emails/dispute_resolved.html',
     },
 
     # ── Auth ──
     'welcome': {
-        'subject': '🚀 Bienvenue sur Transporti !',
+        'subject': 'Bienvenue sur Transporti !',
         'template': 'emails/welcome.html',
     },
 
     # ── Account ──
     'password_reset': {
-        'subject': '🔑 Réinitialisation de votre mot de passe — Transporti',
+        'subject': 'Réinitialisation de votre mot de passe — Transporti',
         'template': 'emails/password_reset.html',
     },
     # Mot de passe temporaire fixé par un administrateur (back-office).
     'admin_password_reset': {
-        'subject': '🔑 Votre nouveau mot de passe temporaire — Transporti',
+        'subject': 'Votre nouveau mot de passe temporaire — Transporti',
         'template': 'emails/admin_password_reset.html',
     },
     'account_warning': {
-        'subject': '⚠️ Avertissement concernant votre compte — Transporti',
+        'subject': 'Avertissement concernant votre compte — Transporti',
         'template': 'emails/account_warning.html',
     },
 }

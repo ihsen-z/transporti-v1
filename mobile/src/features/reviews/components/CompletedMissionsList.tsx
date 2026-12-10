@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -35,14 +36,16 @@ export function CompletedMissionsList() {
         data.map((m: MissionDto) => (
           <View key={m.id} style={styles.card}>
             <Txt style={styles.route} numberOfLines={1}>
-              {m.pickup_governorate} → {m.dropoff_governorate}
+              {libelleTrajet(m.pickup_governorate, m.dropoff_governorate)}
             </Txt>
             <Txt style={styles.when}>{formatWhen(m.scheduled_time)}</Txt>
             <Button
               testID={`completed-mission-${m.id}-review`}
               label={t('reviews.open')}
               onPress={() => setReviewJob(m.id)}
-              variant="primary"
+              // Contour : l'avis est facultatif et la carte se répète. Un bleu
+              // plein par mission terminée pesait plus que la mission en cours.
+              variant="ghost"
             />
           </View>
         ))
@@ -65,5 +68,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   route: { fontSize: fontSize.md, fontWeight: '700', color: colors.neutral[900] },
-  when: { fontSize: fontSize.sm, color: colors.neutral[500] },
+  // La date collait au bouton : on lui laisse de l'air avant l'action.
+  when: { fontSize: fontSize.sm, color: colors.neutral[500], marginBottom: spacing.sm },
 });

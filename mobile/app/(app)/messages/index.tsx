@@ -1,3 +1,4 @@
+import { Entree } from '@/shared/ui/Entree';
 import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useTabBarClearance } from '@/shared/ui/FloatingTabBar';
 import { useRouter } from 'expo-router';
@@ -11,6 +12,7 @@ import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useFlatInfiniteList } from '@/core/api/useFlatInfiniteList';
 import { useConversations } from '@/features/messaging/api/useConversations';
 import { ConversationRow } from '@/features/messaging/components/ConversationRow';
+import { titreConversation } from '@/features/messaging/model/systemMessage';
 
 // Onglet Messages (les deux rôles) — liste des conversations. Le fil vit
 // désormais à sa propre route adressable (`messages/[jobId]`, 4.5) : ce que
@@ -50,16 +52,18 @@ export default function MessagesScreen() {
               <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
             ) : null
           }
-          renderItem={({ item }) => (
-            <ConversationRow
-              conv={item}
-              onPress={() =>
-                router.push({
-                  pathname: '/messages/[jobId]',
-                  params: { jobId: String(item.job), title: item.job_title },
-                })
-              }
-            />
+          renderItem={({ item, index }) => (
+            <Entree index={index}>
+              <ConversationRow
+                conv={item}
+                onPress={() =>
+                  router.push({
+                    pathname: '/messages/[jobId]',
+                    params: { jobId: String(item.job), title: titreConversation(item) },
+                  })
+                }
+              />
+            </Entree>
           )}
         />
       )}

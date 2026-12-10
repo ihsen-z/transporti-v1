@@ -1,3 +1,4 @@
+import { showToast } from '@/shared/ui/toastStore';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -65,10 +66,15 @@ export function MissionCard({ mission, dansLeDetail = false }: MissionCardProps)
       return;
     }
     setPinError(null);
-    complete.mutate({
-      jobId: mission.id,
-      body: { pin: value, ...(podPhotoUrl ? { pod_photo_url: podPhotoUrl } : {}) },
-    });
+    complete.mutate(
+      {
+        jobId: mission.id,
+        body: { pin: value, ...(podPhotoUrl ? { pod_photo_url: podPhotoUrl } : {}) },
+      },
+      // Sans ce message, la carte disparaissait sans rien dire : le
+      // transporteur ne savait pas si la livraison était enregistrée.
+      { onSuccess: () => showToast(t('missions.completed_toast')) },
+    );
   };
 
   // 'unknown' retombe sur le message générique 'state'.

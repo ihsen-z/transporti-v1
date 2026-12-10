@@ -1,3 +1,4 @@
+import { invalidateAll, QUERIES_AFTER_MISSION_CHANGE } from './afterMission';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/core/api/client';
@@ -39,7 +40,7 @@ export function useTransporterCancel() {
   return useMutation<void, TransporterCancelError, Args>({
     mutationFn: postTransporterCancel,
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['myMissions'] });
+      invalidateAll(qc, QUERIES_AFTER_MISSION_CHANGE);
     },
   });
 }

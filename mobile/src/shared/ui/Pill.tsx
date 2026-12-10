@@ -36,7 +36,12 @@ export function Pill({
       onPress={onPress}
       style={[styles.pill, fill ? styles.fill : null, selected ? styles.selected : null]}
     >
-      <Txt style={[styles.label, selected ? styles.labelSelected : null]}>{label}</Txt>
+      <Txt
+        style={[styles.label, selected ? styles.labelSelected : null]}
+        numberOfLines={1}
+      >
+        {label}
+      </Txt>
     </Pressable>
   );
 }

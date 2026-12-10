@@ -24,7 +24,7 @@ export type BadgeVariant =
 const VARIANTS: Record<BadgeVariant, { bg: string; fg: string }> = {
   brand: { bg: colors.info.bg, fg: colors.brand[500] },
   verified: { bg: colors.green[50], fg: colors.text.green },
-  save: { bg: colors.green[500], fg: colors.neutral[0] },
+  save: { bg: colors.green[500], fg: colors.onBright },
   cod: { bg: colors.tagBg, fg: colors.slate },
   // Teintes ambre (état warning) — cohérentes avec colors.warning #f59e0b.
   warning: { bg: '#fef3c7', fg: colors.text.warning },
@@ -58,7 +58,11 @@ export function Badge({ label, variant = 'neutral', icon, testID }: Props) {
       {/* `bold` et non le duotone par défaut : à 12 px, le remplissage
           translucide referme le dessin et le tag devient une tache. */}
       {icon ? <Icon name={icon} size={12} color={c.fg} weight="bold" /> : null}
-      <Txt style={[styles.text, { color: c.fg }]}>{label}</Txt>
+      {/* Une seule ligne : un libellé court, mesuré au pixel près par Android,
+          perdait parfois son dernier mot en passant à la ligne. */}
+      <Txt style={[styles.text, { color: c.fg }]} numberOfLines={1}>
+        {label}
+      </Txt>
     </View>
   );
 }

@@ -200,7 +200,7 @@ export default function PerformancePage() {
         {opportunites.length > 0 ? (
           <ul
             data-testid="performance-opportunites"
-            className="flex flex-col gap-3"
+            className="stagger flex flex-col gap-3"
           >
             {opportunites.map((corridor) => (
               <li

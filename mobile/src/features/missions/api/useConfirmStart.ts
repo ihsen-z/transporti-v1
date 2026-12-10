@@ -1,3 +1,4 @@
+import { invalidateAll, QUERIES_AFTER_MISSION_CHANGE } from './afterMission';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/core/api/client';
@@ -31,7 +32,7 @@ export function useConfirmStart() {
   return useMutation<void, ConfirmStartError, number>({
     mutationFn: postConfirmStart,
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['myMissions'] });
+      invalidateAll(qc, QUERIES_AFTER_MISSION_CHANGE);
     },
   });
 }

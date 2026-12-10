@@ -6,7 +6,7 @@ import { Card } from '@/shared/ui/Card';
 import { Icon } from '@/shared/ui/icons';
 import { colors, spacing, fontSize, TOUCH_TARGET } from '@/shared/theme';
 import { useMyRequests } from '../api/useMyRequests';
-import { compterParOnglet } from '../model/onglets';
+import { compterParOnglet, ongletDeLaDemande } from '../model/onglets';
 
 /**
  * Lot 7.5 — ce qui attend la cliente, sur son écran d'arrivée (E-17).
@@ -31,6 +31,12 @@ export function ClientRequestsSummary() {
 
   const compteurs = compterParOnglet(demandes.data);
   const enCours = compteurs.attente + compteurs.negociation + compteurs['a-payer'];
+  // Seul un paiement EN LIGNE attend un geste d'elle. Une course en espèces
+  // se règle à la livraison : l'annoncer « à payer » était une fausse alerte
+  // (recette du 09/12).
+  const aPayerEnLigne = demandes.data.filter(
+    (d) => ongletDeLaDemande(d) === 'a-payer' && d.payment_method === 'DIGITAL',
+  ).length;
 
   // Une cliente sans aucune demande n'a rien a suivre : le formulaire de
   // recherche au-dessus est alors le seul message utile de l'ecran.
@@ -52,11 +58,11 @@ export function ClientRequestsSummary() {
           <View style={s.texte}>
             <Txt style={s.titre}>{t('home.client.requests_title')}</Txt>
             <Txt style={s.detail}>{t('home.client.requests_count', { nb: enCours })}</Txt>
-            {compteurs['a-payer'] > 0 ? (
+            {aPayerEnLigne > 0 ? (
               // Le paiement attend un geste d'elle : c'est la seule ligne qui
               // merite d'etre appelee par son nom.
               <Txt style={s.aPayer}>
-                {t('home.client.requests_to_pay', { nb: compteurs['a-payer'] })}
+                {t('home.client.requests_to_pay', { nb: aPayerEnLigne })}
               </Txt>
             ) : null}
           </View>

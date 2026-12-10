@@ -111,7 +111,7 @@ export function JobPreview({ data, isOwner = true }: JobPreviewProps) {
               {data.pickup_hint && (
                 <p className="text-xs text-orange-200 mt-1 flex items-center gap-1">
                   <Navigation className="w-3 h-3" />
-                  📍 {data.pickup_hint}
+                  {data.pickup_hint}
                 </p>
               )}
             </div>
@@ -143,7 +143,7 @@ export function JobPreview({ data, isOwner = true }: JobPreviewProps) {
               {data.dropoff_hint && (
                 <p className="text-xs text-green-200 mt-1 flex items-center gap-1">
                   <Navigation className="w-3 h-3" />
-                  📍 {data.dropoff_hint}
+                  {data.dropoff_hint}
                 </p>
               )}
             </div>

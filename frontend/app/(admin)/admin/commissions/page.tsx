@@ -189,11 +189,11 @@ export default function AdminCommissionsPage() {
 
       {aRegler ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl flex flex-col gap-4">
+          <div className="animate-dialog-in w-full max-w-md rounded-2xl bg-white p-6 shadow-xl flex flex-col gap-4">
             <h2 className="text-lg font-bold text-ink-900">
               Régler la commission de {aRegler.name}
             </h2>

@@ -3,6 +3,8 @@ import { Card } from '@/shared/ui/Card';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import type { NotificationDto } from '../api/dto';
 import { Txt } from '@/shared/ui/Txt';
+import { useTranslation } from 'react-i18next';
+import { texteNotification } from '../model/texteNotification';
 
 interface Props {
   notif: NotificationDto;
@@ -19,14 +21,17 @@ function formatWhen(iso: string): string {
 }
 
 export function NotificationRow({ notif, onPress }: Props) {
+  const { t } = useTranslation();
+  // Titre et corps dans la langue de l'écran (le serveur écrit en français).
+  const { titre, corps } = texteNotification(notif, t);
   return (
     <Pressable testID={`notification-${notif.id}`} onPress={onPress} accessibilityRole="button">
       {/* Non lu : teinte bleue (structure) + pastille orange (CTA d'attention). */}
       <Card style={[styles.row, !notif.is_read && styles.unread]}>
         {!notif.is_read ? <View style={styles.dot} /> : <View style={styles.dotPlaceholder} />}
         <View style={styles.flex}>
-          <Txt style={styles.title} numberOfLines={1}>{notif.title}</Txt>
-          <Txt style={styles.message} numberOfLines={2}>{notif.message}</Txt>
+          <Txt style={styles.title} numberOfLines={1}>{titre}</Txt>
+          <Txt style={styles.message} numberOfLines={2}>{corps}</Txt>
           <Txt style={styles.when}>{formatWhen(notif.created_at)}</Txt>
         </View>
       </Card>

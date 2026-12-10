@@ -1,11 +1,9 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { TOUCH_TARGET, colors, fontSize, radii, spacing } from '@/shared/theme';
-import {
-  daysUntilExpiry,
-  isExpired,
-} from '../api/useMyReturnTrips';
+import { daysUntilExpiry, isExpired } from '../api/useMyReturnTrips';
 import type { ReturnTripDto } from '../api/dto';
 
 // T1.3 — une ligne de l'inventaire. Pendant mobile de
@@ -58,7 +56,7 @@ export function ReturnTripRow({
   return (
     <View style={[s.carte, enCours && s.enCours]} testID="retours-ligne">
       <Txt style={s.corridor}>
-        {trajet.pickup_governorate} → {trajet.dropoff_governorate}
+        {libelleTrajet(trajet.pickup_governorate, trajet.dropoff_governorate)}
       </Txt>
 
       <View style={s.metaRow}>
@@ -79,7 +77,9 @@ export function ReturnTripRow({
           onPress={() => onProlonger(trajet)}
           style={s.action}
         >
-          <Txt style={s.actionLabel}>{t('trips.inventory.extend')}</Txt>
+          <Txt style={s.actionLabel} numberOfLines={1}>
+            {t('trips.inventory.extend')}
+          </Txt>
         </Pressable>
 
         <Pressable
@@ -88,7 +88,9 @@ export function ReturnTripRow({
           onPress={() => onDupliquer(trajet)}
           style={s.action}
         >
-          <Txt style={s.actionLabel}>{t('trips.inventory.duplicate')}</Txt>
+          <Txt style={s.actionLabel} numberOfLines={1}>
+            {t('trips.inventory.duplicate')}
+          </Txt>
         </Pressable>
 
         {/* Dépublier est destructif et notifie les demandes en attente :
@@ -99,7 +101,8 @@ export function ReturnTripRow({
           onPress={() => onDepublier(trajet)}
           style={s.actionDanger}
         >
-          <Txt style={s.actionDangerLabel}>
+          {/* Une ligne : sans ça « إلغاء النشر » s'affichait « إلغاء ». */}
+          <Txt style={s.actionDangerLabel} numberOfLines={1}>
             {t('trips.inventory.unpublish')}
           </Txt>
         </Pressable>

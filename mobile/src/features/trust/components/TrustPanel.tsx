@@ -35,7 +35,9 @@ export function TrustPanel({ visible, onClose }: Props) {
   useEffect(() => {
     if (status.data) {
       setVtype(status.data.vehicle_type ?? '');
-      setCap(status.data.vehicle_capacity_kg ?? '');
+      // Le serveur renvoie « 1200.0 » : on retire le zéro décimal inutile,
+      // le champ reste une saisie libre.
+      setCap(String(status.data.vehicle_capacity_kg ?? '').replace(/\.0+$/, ''));
       setPlate(status.data.vehicle_plate ?? '');
     }
   }, [status.data]);

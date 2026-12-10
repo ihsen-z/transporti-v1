@@ -342,7 +342,7 @@ const MissionCard = React.memo(function MissionCardInner({
         {mission.status === "IN_PROGRESS" && (
           <Link
             href="/messages"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-sur-action hover:bg-green-500 px-3 py-1.5 rounded-lg transition-all duration-200 border border-green-200 hover:border-green-500"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-on-bright hover:bg-green-500 px-3 py-1.5 rounded-lg transition-all duration-200 border border-green-200 hover:border-green-500"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             {t.jobsList.messages}
@@ -467,15 +467,16 @@ function TransporterMissionsView() {
 
   return (
     <div className="p-6 lg:p-8 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      {/* Header — empilé sur mobile : côte à côte, le bouton était écrasé
+          sur trois lignes par le texte d'introduction. */}
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[14px] text-ink-500">{t.jobsList.subtitle}</p>
         </div>
         <div className="flex gap-2">
           <Link
             href="/retours/nouveau"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-700 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="inline-flex min-h-[44px] flex-1 justify-center sm:flex-none items-center gap-2 px-4 py-2.5 bg-blue-700 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all hover:shadow-md hover:-translate-y-0.5"
           >
             <RotateCcw className="w-4 h-4" />
             {t.jobsList.proposeReturnTrip}
@@ -634,8 +635,9 @@ function TransporterMissionsView() {
           paginatedMissions.map((mission, index) => (
             <div
               key={mission.id}
-              className="animate-fade-in"
-              style={{ animationDelay: `${index * 60}ms` }}
+              className="animate-fade-in-up"
+              // Cascade du système : 40 ms par carte, plafonnée à la sixième.
+              style={{ animationDelay: `${Math.min(index, 5) * 40}ms` }}
             >
               <MissionCard mission={mission} />
             </div>
@@ -858,7 +860,7 @@ function ClientJobsView() {
           </Link>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="stagger flex flex-col gap-4">
           {paginateArray(jobsDeLOnglet, clientPage, CLIENT_PAGE_SIZE).map(
             (job) => (
               <div key={job.id} data-testid="expeditions-ligne">

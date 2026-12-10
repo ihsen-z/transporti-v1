@@ -6,7 +6,7 @@ import { StarRating } from '@/shared/ui/StarRating';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import { useCreateReview } from '../api/useCreateReview';
 import { Txt } from '@/shared/ui/Txt';
-import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useSheetInset } from '@/shared/ui/useSheetInset';
 
 interface Props {
   jobId: number | null;
@@ -48,12 +48,12 @@ export function OpenReviewSheet({ jobId, onClose }: Props) {
     : null;
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
-  const sheetPadding = useSheetBottomPadding(spacing.xl);
+  const sheetInset = useSheetInset(spacing.xl);
 
   return (
     <Modal visible={jobId !== null} transparent animationType="slide" onRequestClose={close}>
       <Pressable style={styles.backdrop} onPress={close}>
-        <Pressable style={[styles.sheet, { paddingBottom: sheetPadding }]} onPress={() => undefined}>
+        <Pressable style={[styles.sheet, sheetInset]} onPress={() => undefined}>
           {create.isSuccess ? (
             <View style={styles.successBox}>
               <Txt style={styles.successText}>{t('reviews.success')}</Txt>

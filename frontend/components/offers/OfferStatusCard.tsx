@@ -338,7 +338,7 @@ function OfferStatusCardInner({
           {effectiveStatus === "ACCEPTED" && (
             <Link
               href="/messages"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-sur-action hover:bg-green-500 px-3 py-1.5 rounded-lg transition-all duration-200 border border-green-200 hover:border-green-500"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-on-bright hover:bg-green-500 px-3 py-1.5 rounded-lg transition-all duration-200 border border-green-200 hover:border-green-500"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               {t.contact}

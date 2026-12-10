@@ -166,7 +166,10 @@ export default function ReturnsHubSection({
         )}
 
         {enLigne.length > 0 && (
-          <ul data-testid="hub-retours-liste" className="flex flex-col gap-2">
+          <ul
+            data-testid="hub-retours-liste"
+            className="stagger flex flex-col gap-2"
+          >
             {enLigne.slice(0, 3).map((trajet) => (
               <li
                 key={trajet.id}

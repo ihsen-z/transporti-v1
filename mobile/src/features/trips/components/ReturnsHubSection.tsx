@@ -1,3 +1,4 @@
+import { libelleTrajet } from '@/features/trips/data/governorates';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +74,7 @@ export function ReturnsHubSection() {
             {enLigne.slice(0, 3).map((trajet) => (
               <View key={trajet.id} style={s.ligne}>
                 <Txt style={s.corridor}>
-                  {trajet.pickup_governorate} → {trajet.dropoff_governorate}
+                  {libelleTrajet(trajet.pickup_governorate, trajet.dropoff_governorate)}
                 </Txt>
                 <Txt style={s.expiration}>
                   {t('trips.hub.expires_in_days', {

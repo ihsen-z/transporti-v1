@@ -239,12 +239,12 @@ export default function DocumentReviewDrawer({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 z-50 transition-opacity"
+        className="fixed inset-0 animate-overlay-in bg-black/40 z-50 transition-opacity"
         onClick={onClose}
       />
 
       {/* Drawer */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 flex flex-col animate-slide-in-right">
+      <div className="animate-slide-in-r fixed right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-line">
           <div className="flex items-center gap-3">
@@ -508,8 +508,8 @@ export default function DocumentReviewDrawer({
 
       {/* Reject Modal */}
       {rejectDocId !== null && (
-        <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
-          <div className="bg-surface rounded-card shadow-xl max-w-md w-full p-6">
+        <div className="fixed inset-0 animate-overlay-in bg-black/60 z-[60] flex items-center justify-center p-4">
+          <div className="animate-dialog-in bg-surface rounded-card shadow-xl max-w-md w-full p-6">
             <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 mb-2">
               Rejeter le document
             </h3>
@@ -549,10 +549,10 @@ export default function DocumentReviewDrawer({
       {/* Image Preview Modal */}
       {previewUrl && (
         <div
-          className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 animate-overlay-in bg-black/80 z-[60] flex items-center justify-center p-4 cursor-pointer"
           onClick={() => setPreviewUrl(null)}
         >
-          <div className="relative max-w-3xl max-h-[80vh]">
+          <div className="animate-dialog-in relative max-w-3xl max-h-[80vh]">
             <button
               onClick={() => setPreviewUrl(null)}
               className="absolute -top-10 end-0 text-white/80 hover:text-white"
@@ -568,20 +568,6 @@ export default function DocumentReviewDrawer({
           </div>
         </div>
       )}
-
-      <style jsx>{`
-        @keyframes slide-in-right {
-          from {
-            transform: translateX(100%);
-          }
-          to {
-            transform: translateX(0);
-          }
-        }
-        .animate-slide-in-right {
-          animation: slide-in-right 0.3s ease-out;
-        }
-      `}</style>
     </>
   );
 }

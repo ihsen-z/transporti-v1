@@ -64,5 +64,5 @@ const styles = StyleSheet.create({
   type: { flex: 1, fontSize: fontSize.md, fontWeight: '700', color: colors.neutral[900] },
   badges: { flexDirection: 'row', gap: spacing.xs },
   badge: { paddingVertical: 2, paddingHorizontal: spacing.sm, borderRadius: radii.full },
-  badgeText: { color: colors.neutral[0], fontSize: fontSize.sm, fontWeight: '700' },
+  badgeText: { color: colors.onBright, fontSize: fontSize.sm, fontWeight: '700' },
 });

@@ -108,6 +108,9 @@ export default function ProfileScreen() {
             testID="profile-logout"
             label={t('profile.logout')}
             onPress={confirmLogout}
+            // Contour : se déconnecter est rare. En bleu plein, c'était le
+            // bouton le plus lourd de l'écran, devant tous les réglages.
+            variant="ghost"
           />
         </View>
       }

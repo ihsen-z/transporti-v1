@@ -324,9 +324,10 @@ def activate_job_on_payment(escrow: EscrowTransaction) -> bool:
         get_or_create_conversation(job)
         send_system_message(
             job,
-            "💳 Paiement sécurisé reçu — la mission peut démarrer.\n"
+            "Paiement sécurisé reçu — la mission peut démarrer.\n"
             "Le montant est séquestré et sera libéré après confirmation de la livraison.",
             actor=None,
+            code='PAYMENT_SECURED',
         )
     except Exception:
         pass

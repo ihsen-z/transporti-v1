@@ -148,7 +148,10 @@ export default function MesAvisPage() {
             {interpolate(t.myReviews.count, { count: avis.length })}
           </p>
 
-          <ul data-testid="mes-avis-liste" className="flex flex-col gap-3">
+          <ul
+            data-testid="mes-avis-liste"
+            className="stagger flex flex-col gap-3"
+          >
             {avis.map((a) => (
               <li
                 key={a.id}

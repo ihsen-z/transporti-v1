@@ -29,6 +29,7 @@ import {
   TrendingDown,
   PlusCircle,
   Bell,
+  X,
 } from "lucide-react";
 
 const PAGE_SIZE = 10;
@@ -309,8 +310,9 @@ export default function ReturnTripsPage() {
                           onClick={() => handleDeleteAlert(a.id)}
                           className="text-neutral-400 hover:text-error-500 ms-2 flex-shrink-0"
                           title={t.returnTrips.deleteAlert}
+                          aria-label={t.returnTrips.deleteAlert}
                         >
-                          ✕
+                          <X className="h-4 w-4" aria-hidden />
                         </button>
                       </li>
                     ))}
@@ -361,7 +363,7 @@ export default function ReturnTripsPage() {
               <>
                 <div
                   data-testid="recherche-resultats"
-                  className="flex flex-col gap-4"
+                  className="stagger flex flex-col gap-4"
                 >
                   {jobs.map((job, index) => (
                     <div

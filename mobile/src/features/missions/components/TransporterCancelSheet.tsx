@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/Button';
 import { Txt } from '@/shared/ui/Txt';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import { useTransporterCancel } from '../api/useTransporterCancel';
-import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useSheetInset } from '@/shared/ui/useSheetInset';
 
 interface Props {
   jobId: number | null;
@@ -52,12 +52,12 @@ export function TransporterCancelSheet({ jobId, onClose, onCancelled }: Props) {
     : null;
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
-  const sheetPadding = useSheetBottomPadding(spacing.xl);
+  const sheetInset = useSheetInset(spacing.xl);
 
   return (
     <Modal visible={jobId !== null} transparent animationType="slide" onRequestClose={close}>
       <Pressable style={styles.backdrop} onPress={close}>
-        <Pressable style={[styles.sheet, { paddingBottom: sheetPadding }]} onPress={() => undefined}>
+        <Pressable style={[styles.sheet, sheetInset]} onPress={() => undefined}>
           <Txt style={styles.title}>{t('missions.cancel.title')}</Txt>
           <Txt style={styles.warning}>{t('missions.cancel.warning')}</Txt>
 

@@ -107,6 +107,12 @@ class UserConversationsView(generics.ListAPIView):
                 _last_message_is_system=Subquery(
                     last_msg_qs.values('is_system')[:1],
                 ),
+                _last_message_system_code=Subquery(
+                    last_msg_qs.values('system_code')[:1],
+                ),
+                _last_message_system_params=Subquery(
+                    last_msg_qs.values('system_params')[:1],
+                ),
                 _last_message_is_read=Subquery(
                     last_msg_qs.values('is_read')[:1],
                 ),
@@ -192,6 +198,8 @@ class JobMessagesView(generics.GenericAPIView):
             'id': job.id,
             'pickup_address': job.pickup_address,
             'dropoff_address': job.dropoff_address,
+            'pickup_governorate': job.pickup_governorate,
+            'dropoff_governorate': job.dropoff_governorate,
             'status': job.status,
             'job_type': job.job_type,
         }

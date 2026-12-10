@@ -212,7 +212,7 @@ def notify_offer_received(job, offer):
     return _safe_notify(
         user=job.owner,
         notification_type=NotificationType.OFFER_RECEIVED,
-        title="📦 Nouvelle offre reçue",
+        title="Nouvelle offre reçue",
         message=f"Vous avez reçu une offre de {offer.total_price} TND pour votre demande de transport.",
         metadata={
             'job_id': job.id,
@@ -228,7 +228,7 @@ def notify_offer_accepted(offer):
     return _safe_notify(
         user=offer.transporter,
         notification_type=NotificationType.OFFER_ACCEPTED,
-        title="✅ Offre acceptée !",
+        title="Offre acceptée !",
         message=f"Votre offre de {offer.total_price} TND a été acceptée. Préparez-vous pour la mission.",
         metadata={
             'job_id': offer.job_id,
@@ -247,7 +247,7 @@ def notify_offer_rejected(offer, reason: str = ""):
     return _safe_notify(
         user=offer.transporter,
         notification_type=NotificationType.OFFER_REJECTED,
-        title="❌ Offre non retenue",
+        title="Offre non retenue",
         message=msg,
         metadata={
             'job_id': offer.job_id,
@@ -271,7 +271,7 @@ def notify_escrow_released(escrow):
     return _safe_notify(
         user=transporter,
         notification_type=NotificationType.ESCROW_RELEASED,
-        title="💸 Paiement libéré",
+        title="Paiement libéré",
         message=f"Le paiement de {escrow.amount} TND a été libéré sur votre compte.",
         metadata={
             'job_id': job.id,
@@ -291,7 +291,7 @@ def notify_escrow_refunded(escrow):
     return _safe_notify(
         user=client,
         notification_type=NotificationType.ESCROW_REFUNDED,
-        title="💰 Remboursement effectué",
+        title="Remboursement effectué",
         message=f"Votre paiement de {escrow.amount} TND a été remboursé.",
         metadata={
             'job_id': job.id,
@@ -349,7 +349,7 @@ def notify_dispute_opened(dispute):
         notifications.append(_safe_notify(
             user=other_party,
             notification_type=NotificationType.DISPUTE_OPENED,
-            title="⚠️ Litige ouvert",
+            title="Litige ouvert",
             message="Un litige a été ouvert concernant votre mission de transport.",
             metadata={
                 'job_id': job.id,
@@ -371,7 +371,7 @@ def notify_dispute_resolved(dispute, resolution: str):
             notifications.append(_safe_notify(
                 user=user,
                 notification_type=NotificationType.DISPUTE_RESOLVED,
-                title="✅ Litige résolu",
+                title="Litige résolu",
                 message=f"Le litige a été résolu. Résolution : {resolution}",
                 metadata={
                     'job_id': job.id,
@@ -392,7 +392,7 @@ def notify_trust_blocked(user, action: str, reason: str):
     return _safe_notify(
         user=user,
         notification_type=NotificationType.TRUST_BLOCKED,
-        title="🚫 Action bloquée",
+        title="Action bloquée",
         message=f"Votre action ({action}) a été bloquée : {reason}",
         metadata={
             'action': action,
@@ -406,7 +406,7 @@ def notify_trust_override_granted(user, scope: str, admin_note: str = ""):
     return _safe_notify(
         user=user,
         notification_type=NotificationType.TRUST_OVERRIDE_GRANTED,
-        title="🔓 Accès accordé",
+        title="Accès accordé",
         message=f"Un accès spécial a été accordé pour : {scope}",
         metadata={
             'scope': scope,
@@ -421,17 +421,17 @@ def notify_verification_result(user, approved: bool, reason: str = ""):
         return _safe_notify(
             user=user,
             notification_type=NotificationType.VERIFICATION_APPROVED,
-            title="🛡️ Compte vérifié",
+            title="Compte vérifié",
             message="Votre compte a été vérifié. Vous pouvez maintenant accéder à toutes les fonctionnalités.",
-            metadata={}
+            metadata={'i18n': 'VERIFICATION_APPROVED'}
         )
     else:
         return _safe_notify(
             user=user,
             notification_type=NotificationType.VERIFICATION_REJECTED,
-            title="⚠️ Vérification rejetée",
+            title="Vérification rejetée",
             message=f"Votre vérification n'a pas été approuvée. {reason}",
-            metadata={'reason': reason}
+            metadata={'reason': reason, 'i18n': 'VERIFICATION_REJECTED', 'note': reason}
         )
 
 
@@ -448,18 +448,18 @@ def notify_job_completed(job):
         notifications.append(_safe_notify(
             user=client,
             notification_type=NotificationType.JOB_COMPLETED,
-            title="🎉 Mission terminée",
+            title="Mission terminée",
             message="Votre transport a été livré avec succès. N'oubliez pas de laisser un avis !",
-            metadata={'job_id': job.id}
+            metadata={'job_id': job.id, 'i18n': 'JOB_COMPLETED_CLIENT'}
         ))
 
     if transporter is not None:
         notifications.append(_safe_notify(
             user=transporter,
             notification_type=NotificationType.JOB_COMPLETED,
-            title="🎉 Mission terminée",
+            title="Mission terminée",
             message="Vous avez complété la mission de transport avec succès.",
-            metadata={'job_id': job.id}
+            metadata={'job_id': job.id, 'i18n': 'JOB_COMPLETED_TRANSPORTER'}
         ))
 
     return notifications
@@ -473,9 +473,9 @@ def notify_job_cancelled(job):
             return _safe_notify(
                 user=accepted_offer.transporter,
                 notification_type=NotificationType.JOB_CANCELLED,
-                title="🚫 Mission annulée",
+                title="Mission annulée",
                 message="La mission de transport a été annulée par le client.",
-                metadata={'job_id': job.id}
+                metadata={'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_CLIENT', 'note': ''}
             )
     except Exception:
         pass
@@ -498,9 +498,12 @@ def notify_transporter_cancelled(job, transporter, reason: str = ""):
     return _safe_notify(
         user=client,
         notification_type=NotificationType.JOB_CANCELLED,
-        title="⚠️ Le transporteur a annulé",
+        title="Le transporteur a annulé",
         message=message,
-        metadata={'job_id': job.id}
+        metadata={
+            'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_TRANSPORTER',
+            'name': name, 'note': reason or '',
+        }
     )
 
 
@@ -515,7 +518,7 @@ def notify_review_received(review):
     return _safe_notify(
         user=review.target,
         notification_type=NotificationType.REVIEW_RECEIVED,
-        title="⭐ Nouvel avis reçu",
+        title="Nouvel avis reçu",
         message=f"Vous avez reçu un avis sur la mission #{review.job_id}.",
-        metadata={'job_id': review.job_id, 'review_id': review.id},
+        metadata={'job_id': review.job_id, 'review_id': review.id, 'i18n': 'REVIEW_RECEIVED'},
     )

@@ -1,3 +1,4 @@
+import { libelleTrajet, nomVille } from '@/features/trips/data/governorates';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { appStorage } from '@/core/storage/appStorage';
@@ -76,12 +77,12 @@ export function ReturnPromptBanner() {
 
   return (
     <View style={s.bandeau} testID="mission-amorce-retour">
-      <Txt style={s.titre}>{t('trips.prompt.title', { vers })}</Txt>
+      <Txt style={s.titre}>{t('trips.prompt.title', { vers: nomVille(vers) })}</Txt>
       <Txt style={s.corps}>{t('trips.prompt.body')}</Txt>
 
       <View style={s.corridor}>
         <Txt style={s.corridorTexte}>
-          {depuis} → {vers}
+          {libelleTrajet(depuis, vers)}
         </Txt>
       </View>
 

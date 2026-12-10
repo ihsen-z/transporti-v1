@@ -231,7 +231,7 @@ export default function AppHeader() {
 
             {/* Volet utilisateur — carte blanche opaque, jamais du verre */}
             {isUserMenuOpen && (
-              <div className="absolute end-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-card bg-surface shadow-xl animate-scale-in">
+              <div className="absolute end-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-card bg-surface shadow-xl animate-menu-in">
                 <Link
                   href={`/profile/${user?.id || ""}`}
                   onClick={() => setIsUserMenuOpen(false)}

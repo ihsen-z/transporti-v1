@@ -15,6 +15,10 @@ export interface MessageDto {
   sender_name: string;
   content: string;
   is_system: boolean;
+  // Message automatique : code stable et valeurs, pour l'écrire dans la langue
+  // de l'écran. Absents sur les messages antérieurs au 09/12.
+  system_code?: string;
+  system_params?: Record<string, unknown>;
   is_read: boolean;
   created_at: string;
 }
@@ -23,6 +27,8 @@ export interface LastMessageDto {
   content: string;
   sender_name: string;
   is_system: boolean;
+  system_code?: string;
+  system_params?: Record<string, unknown>;
   created_at: string | null;
 }
 
@@ -36,6 +42,9 @@ export interface ConversationListDto {
   message_count: number;
   unread_count: number;
   job_title: string;
+  // Gouvernorats du trajet, pour un titre court et traduisible.
+  job_pickup_governorate?: string;
+  job_dropoff_governorate?: string;
   job_status: string;
   other_party_name: string;
 }

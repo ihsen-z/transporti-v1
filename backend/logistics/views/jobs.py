@@ -344,9 +344,10 @@ class JobConfirmStartView(APIView):
             get_or_create_conversation(job)
             send_system_message(
                 job,
-                "🤝 Le transporteur a confirmé le démarrage (paiement en espèces à la livraison). "
+                "Le transporteur a confirmé le démarrage (paiement en espèces à la livraison). "
                 "La mission est maintenant en cours.",
-                actor=request.user
+                actor=request.user,
+                code='JOB_STARTED_COD',
             )
         except Exception:
             pass
@@ -361,7 +362,7 @@ class JobConfirmStartView(APIView):
                 notification_type='JOB_STARTED',
                 title='Mission démarrée',
                 message=f'Le transporteur a confirmé le démarrage de la mission #{job.id} (paiement à la livraison).',
-                metadata={'job_id': job.id},
+                metadata={'job_id': job.id, 'i18n': 'JOB_STARTED_COD'},
             )
         except Exception:
             pass
@@ -447,10 +448,12 @@ class TransporterCancelView(APIView):
             transporter_name = f"{request.user.first_name} {request.user.last_name}".strip()
             send_system_message(
                 job,
-                f"⚠️ Le transporteur {transporter_name} a annulé la mission.\n"
+                f"Le transporteur {transporter_name} a annulé la mission.\n"
                 f"Raison : {reason}\n"
                 f"La mission est de nouveau ouverte aux offres.",
-                actor=request.user
+                actor=request.user,
+                code='TRANSPORTER_CANCELLED',
+                params={'name': transporter_name, 'reason': reason},
             )
         except Exception:
             pass
@@ -566,9 +569,11 @@ class ClientBookingCancelView(APIView):
             client_name = f"{request.user.first_name} {request.user.last_name}".strip()
             send_system_message(
                 job,
-                f"⚠️ Le client {client_name} a annulé la mission.\n"
+                f"Le client {client_name} a annulé la mission.\n"
                 f"Raison : {reason}",
-                actor=request.user
+                actor=request.user,
+                code='CLIENT_CANCELLED',
+                params={'name': client_name, 'reason': reason},
             )
         except Exception:
             pass
@@ -581,7 +586,7 @@ class ClientBookingCancelView(APIView):
                     notification_type='JOB_CANCELLED',
                     title='Mission annulée par le client',
                     message=f"La mission #{job.id} a été annulée. Raison : {reason}",
-                    metadata={'job_id': job.id},
+                    metadata={'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_CLIENT', 'note': reason},
                 )
         except Exception:
             pass
@@ -693,9 +698,9 @@ class JobEventsView(APIView):
                 raise ValueError('mission sans client engagé')
             notify(
                 user=client, notification_type='JOB_STARTED',
-                title='📍 Suivi de votre mission',
+                title='Suivi de votre mission',
                 message=labels[event],
-                metadata={'job_id': job.id, 'event': event},
+                metadata={'job_id': job.id, 'event': event, 'i18n': f'TRACKING_{event}'},
             )
         except Exception:
             pass
@@ -807,10 +812,11 @@ class JobCompleteView(APIView):
                 send_system_message(
                     job=job,
                     content=(
-                        "✅ Mission terminée — La livraison a été confirmée.\n"
+                        "Mission terminée — La livraison a été confirmée.\n"
                         "La conversation est maintenant verrouillée.\n"
                         "En cas de problème, vous pouvez ouvrir un litige."
-                    )
+                    ),
+                    code='JOB_COMPLETED',
                 )
         except Exception:
             pass  # Don't block completion if messaging fails

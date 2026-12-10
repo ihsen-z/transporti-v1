@@ -13,7 +13,9 @@ from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from logistics.models import TransportJob, Offer, FavoriteTransporter
+from logistics.models import (
+    TransportJob, Offer, FavoriteTransporter, ReturnTripRequest,
+)
 from logistics.stats_clients import loyal_clients, loyalty_summary
 
 User = get_user_model()
@@ -55,6 +57,42 @@ class LoyalClientsTests(APITestCase):
             valid_until=timezone.now() + timedelta(days=3),
         )
         return job
+
+    def _trajet_retour_termine(self, client):
+        """Trajet retour : le TRANSPORTEUR publie, le client est le demandeur."""
+        job = TransportJob.objects.create(
+            owner=self.transporteur, status=TransportJob.Status.COMPLETED,
+            job_type='TRANSPORT', is_return_trip=True,
+            pickup_address='Sfax', pickup_governorate='Sfax',
+            dropoff_address='Tunis', dropoff_governorate='Tunis',
+            scheduled_time=timezone.now() + timedelta(days=1),
+        )
+        ReturnTripRequest.objects.create(
+            job=job, client=client, status='ACCEPTED',
+            description='Cartons', proposed_price=Decimal('170'),
+            payment_method='COD',
+        )
+        Offer.objects.create(
+            job=job, transporter=self.transporteur, status='ACCEPTED',
+            price_net=Decimal('150.00'), commission_amount=Decimal('20.00'),
+            total_price=Decimal('170.00'),
+            valid_until=timezone.now() + timedelta(days=3),
+        )
+        return job
+
+    def test_trajet_retour_le_client_est_le_demandeur(self):
+        """
+        Recette du 09/12 : le transporteur se voyait lui-même dans ses
+        « clients fidèles », parce qu'il est le propriétaire de ses trajets
+        retour. Le client est l'auteur de la demande acceptée.
+        """
+        self._trajet_retour_termine(self.client_a)
+        self._trajet_retour_termine(self.client_a)
+
+        lignes = loyal_clients(self.transporteur)
+        self.assertEqual([l['client_id'] for l in lignes], [self.client_a.id])
+        self.assertEqual(lignes[0]['missions'], 2)
+        self.assertEqual(loyalty_summary(self.transporteur)['repeat_clients'], 1)
 
     def test_compte_les_missions_terminees(self):
         self._mission_terminee(self.client_a)

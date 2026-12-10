@@ -8,7 +8,7 @@ import { formatAmount } from '@/shared/format/money';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import { MIN_WITHDRAWAL_TND } from '../api/dto';
 import { useCreateWithdrawal } from '../api/useCreateWithdrawal';
-import { useSheetBottomPadding } from '@/shared/ui/useSheetBottomPadding';
+import { useSheetInset } from '@/shared/ui/useSheetInset';
 
 interface Props {
   visible: boolean;
@@ -58,12 +58,12 @@ export function WithdrawalSheet({ visible, available, onClose }: Props) {
     : null;
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
-  const sheetPadding = useSheetBottomPadding(spacing.xl);
+  const sheetInset = useSheetInset(spacing.xl);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <Pressable style={styles.backdrop} onPress={close}>
-        <Pressable style={[styles.sheet, { paddingBottom: sheetPadding }]} onPress={() => undefined}>
+        <Pressable style={[styles.sheet, sheetInset]} onPress={() => undefined}>
           {create.isSuccess ? (
             <View style={styles.successBox}>
               <Txt style={styles.successText}>{t('wallet.withdrawal_success')}</Txt>

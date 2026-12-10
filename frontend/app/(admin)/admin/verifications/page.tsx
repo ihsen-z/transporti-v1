@@ -543,7 +543,7 @@ export default function AdminVerificationsPage() {
       {/* Error */}
       {error && (
         <div className="bg-error-50 dark:bg-red-900/20 border border-error-200 dark:border-red-800 rounded-xl p-4 text-error-700 dark:text-red-300 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 
@@ -720,8 +720,8 @@ export default function AdminVerificationsPage() {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
+        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex items-center justify-center p-4">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
             <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2">
               Rejeter la vérification
             </h3>

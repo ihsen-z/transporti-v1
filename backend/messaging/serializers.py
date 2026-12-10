@@ -13,7 +13,8 @@ class MessageSerializer(serializers.ModelSerializer):
         model = Message
         fields = [
             'id', 'sender', 'sender_name', 'content',
-            'is_system', 'is_read', 'created_at'
+            'is_system', 'system_code', 'system_params',
+            'is_read', 'created_at'
         ]
         read_only_fields = fields
 
@@ -62,6 +63,13 @@ class ConversationListSerializer(serializers.ModelSerializer):
     job_title = serializers.SerializerMethodField()
     job_status = serializers.SerializerMethodField()
     other_party_name = serializers.SerializerMethodField()
+    # Gouvernorats du trajet : de quoi écrire un titre court et traduisible
+    # (« Sfax → Tunis »). `job_title` porte les adresses complètes, que la
+    # liste tronquait au point de rendre deux conversations identiques.
+    job_pickup_governorate = serializers.CharField(
+        source='job.pickup_governorate', read_only=True)
+    job_dropoff_governorate = serializers.CharField(
+        source='job.dropoff_governorate', read_only=True)
 
     class Meta:
         model = Conversation
@@ -69,6 +77,7 @@ class ConversationListSerializer(serializers.ModelSerializer):
             'id', 'job', 'is_locked', 'created_at', 'updated_at',
             'last_message', 'message_count', 'unread_count',
             'job_title', 'job_status', 'other_party_name',
+            'job_pickup_governorate', 'job_dropoff_governorate',
         ]
         read_only_fields = fields
 
@@ -83,6 +92,8 @@ class ConversationListSerializer(serializers.ModelSerializer):
             'sender_name': getattr(obj, '_last_message_sender_name', None) or 'System',
             'content': getattr(obj, '_last_message_content', ''),
             'is_system': getattr(obj, '_last_message_is_system', False),
+            'system_code': getattr(obj, '_last_message_system_code', '') or '',
+            'system_params': getattr(obj, '_last_message_system_params', None) or {},
             'is_read': getattr(obj, '_last_message_is_read', False),
             'created_at': getattr(obj, '_last_message_created_at', None),
         }

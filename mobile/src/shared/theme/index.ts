@@ -108,4 +108,5 @@ export const motion = {
   listItem: 180,
   listStagger: 40,
   sheet: 260,
+  exit: 140, // une sortie est plus rapide qu'une entrée
 } as const;

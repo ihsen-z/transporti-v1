@@ -288,7 +288,7 @@ export default function AdminReviewsPage() {
       {/* Error State */}
       {error && (
         <div className="bg-error-50 border border-error-200 rounded-xl p-4 text-error-700 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 
@@ -379,8 +379,8 @@ export default function AdminReviewsPage() {
 
       {/* Detail Drawer */}
       {selectedReview && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-          <div className="bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl">
+        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex justify-end">
+          <div className="animate-slide-in-r bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl">
             <div className="p-6 border-b border-line dark:border-neutral-700 flex items-center justify-between">
               <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white">
                 Avis #{selectedReview.id}
@@ -522,7 +522,7 @@ export default function AdminReviewsPage() {
                     handleWarnUser(selectedReview.reviewerEmail);
                     setSelectedReview(null);
                   }}
-                  className="flex-1 bg-orange-600 text-white py-2.5 rounded-xl font-medium hover:bg-orange-700 transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 bg-orange-500 text-on-bright py-2.5 rounded-xl font-medium hover:bg-orange-600 transition-colors flex items-center justify-center gap-2"
                 >
                   <AlertTriangle className="w-4 h-4" />
                   Avertir l&apos;auteur
@@ -535,8 +535,8 @@ export default function AdminReviewsPage() {
 
       {/* R1: Warn User Modal */}
       {warnModalOpen && warnTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl p-6 w-full max-w-md mx-4 shadow-xl">
+        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/50">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl p-6 w-full max-w-md mx-4 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5 text-orange-600" />
@@ -565,7 +565,7 @@ export default function AdminReviewsPage() {
               <button
                 onClick={confirmWarnUser}
                 disabled={!warnReason.trim() || warnLoading}
-                className="flex-1 px-4 py-2.5 bg-orange-600 text-white rounded-xl font-medium hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2.5 bg-orange-500 text-on-bright rounded-xl font-medium hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {warnLoading ? "Envoi..." : "Envoyer l'avertissement"}
               </button>

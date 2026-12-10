@@ -102,8 +102,8 @@ function ActionModal({
   const c = config[action];
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-neutral-200 dark:border-neutral-700">
+    <div className="fixed inset-0 animate-overlay-in bg-black/40 flex items-center justify-center z-50">
+      <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-neutral-200 dark:border-neutral-700">
         {/* Header */}
         <div className="flex items-center gap-3 p-6 border-b border-neutral-200 dark:border-neutral-700">
           <div className="p-2 bg-app dark:bg-neutral-800 rounded-chip">
@@ -283,11 +283,11 @@ function UserDetailDrawer({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/30 z-50 transition-opacity"
+        className="fixed inset-0 animate-overlay-in bg-black/30 z-50 transition-opacity"
         onClick={onClose}
       />
       {/* Drawer */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-lg bg-surface dark:bg-[#1e293b] z-50 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
+      <div className="fixed right-0 top-0 h-full w-full max-w-lg bg-surface dark:bg-[#1e293b] z-50 shadow-2xl overflow-y-auto animate-slide-in-r">
         {/* Header */}
         <div className="sticky top-0 bg-surface dark:bg-[#1e293b] border-b border-line dark:border-neutral-700 px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white flex items-center gap-2">
@@ -763,7 +763,7 @@ export default function AdminUsersPage() {
       setBulkLoading(false);
       setSelectedIds(new Set());
       setResultBanner({
-        message: `✅ ${successCount} utilisateur(s) ${action === "suspend" ? "suspendu(s)" : "activé(s)"}${failCount > 0 ? ` — ${failCount} échec(s)` : ""}`,
+        message: `${successCount} utilisateur(s) ${action === "suspend" ? "suspendu(s)" : "activé(s)"}${failCount > 0 ? ` — ${failCount} échec(s)` : ""}`,
       });
       refetch();
     },
@@ -1092,7 +1092,7 @@ export default function AdminUsersPage() {
       {/* Error State */}
       {error && (
         <div className="bg-error-50 border border-error-200 rounded-xl p-4 text-error-700 text-sm">
-          ⚠️ Erreur de chargement: {error?.message}
+          Erreur de chargement: {error?.message}
         </div>
       )}
 

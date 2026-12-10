@@ -15,6 +15,7 @@ import { isKycRequired, refusalText } from '@/core/api/refusalText';
 import { needsVerificationNotice } from '@/features/trust/data/verification';
 import { publishSchema, type FormOption, type PublishFormValues } from './publishSchema';
 import { parseAmount } from '@/shared/format/amount';
+import { formatAmount } from '@/shared/format/money';
 import {
   useVehiclePrefill,
   capaciteStructuree,
@@ -132,8 +133,9 @@ export function usePublishTripForm() {
           // Les prix restent MODIFIABLES : l'estimation est une proposition,
           // pas une decision. Le transporteur connait son trajet mieux que la
           // grille.
-          setValue('priceMin', String(reponse.min), { shouldValidate: true });
-          setValue('priceMax', String(reponse.max), { shouldValidate: true });
+          // Dinars entiers : « 168.02 » n'est pas un prix qu'on annonce.
+          setValue('priceMin', String(Math.round(Number(reponse.min))), { shouldValidate: true });
+          setValue('priceMax', String(Math.round(Number(reponse.max))), { shouldValidate: true });
         },
       },
     );
@@ -182,9 +184,9 @@ export function usePublishTripForm() {
   const estimateResult =
     estimate.data && !estimate.data.error
       ? t('trips.estimate.result', {
-          min: estimate.data.min,
-          max: estimate.data.max,
-          distance: estimate.data.distance_km,
+          min: formatAmount(Math.round(Number(estimate.data.min))),
+          max: formatAmount(Math.round(Number(estimate.data.max))),
+          distance: Math.round(Number(estimate.data.distance_km)),
         })
       : null;
 

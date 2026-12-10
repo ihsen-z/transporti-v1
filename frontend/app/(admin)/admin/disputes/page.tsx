@@ -128,7 +128,7 @@ export default function AdminDisputesPage() {
     setActionLoading(true);
     try {
       await investigateDispute(id);
-      showFeedback("success", `🔍 Investigation ouverte sur le litige #${id}`);
+      showFeedback("success", `Investigation ouverte sur le litige #${id}`);
       refetch();
       setSelectedDispute(null);
     } catch (err: unknown) {
@@ -166,7 +166,7 @@ export default function AdminDisputesPage() {
         resolveOutcome,
         resolveOutcome === "SPLIT" ? parsedRefund : undefined,
       );
-      showFeedback("success", `✅ Litige #${pendingActionId} résolu`);
+      showFeedback("success", `Litige #${pendingActionId} résolu`);
       setShowResolveModal(false);
       setSelectedDispute(null);
       refetch();
@@ -189,7 +189,7 @@ export default function AdminDisputesPage() {
     setActionLoading(true);
     try {
       await rejectDispute(pendingActionId, resolveNotes);
-      showFeedback("success", `❌ Litige #${pendingActionId} rejeté`);
+      showFeedback("success", `Litige #${pendingActionId} rejeté`);
       setShowRejectModal(false);
       setSelectedDispute(null);
       refetch();
@@ -468,8 +468,8 @@ export default function AdminDisputesPage() {
 
       {/* Detail Drawer */}
       {selectedDispute && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-          <div className="bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl">
+        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex justify-end">
+          <div className="animate-slide-in-r bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl">
             <div className="p-6 border-b border-line dark:border-neutral-700 flex items-center justify-between">
               <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white">
                 Litige #{selectedDispute.id}
@@ -594,8 +594,8 @@ export default function AdminDisputesPage() {
 
       {/* Resolve Modal */}
       {showResolveModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
+        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex items-center justify-center p-4">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
             <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2">
               Résoudre le litige #{pendingActionId}
             </h3>
@@ -697,8 +697,8 @@ export default function AdminDisputesPage() {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
+        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex items-center justify-center p-4">
+          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
             <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2">
               Rejeter le litige #{pendingActionId}
             </h3>

@@ -85,6 +85,12 @@ class Message(models.Model):
         default=False,
         help_text="True for system-generated messages (status updates, etc.)"
     )
+    # Message automatique : son CODE et ses valeurs, en plus du texte.
+    # `content` est rédigé en français ; une application en arabe ne pouvait
+    # que l'afficher tel quel. Avec le code, chaque client écrit le message
+    # dans sa langue, et `content` reste le repli (anciens messages, web).
+    system_code = models.CharField(max_length=40, blank=True, default='')
+    system_params = models.JSONField(default=dict, blank=True)
     is_read = models.BooleanField(default=False)
     
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

@@ -162,7 +162,10 @@ export default function MesRetoursPage() {
       )}
 
       {trajets && trajets.length > 0 && (
-        <div data-testid="retours-liste" className="flex flex-col gap-3">
+        <div
+          data-testid="retours-liste"
+          className="stagger flex flex-col gap-3"
+        >
           {trajets.map((trajet) => (
             <ReturnTripRow
               key={trajet.id}

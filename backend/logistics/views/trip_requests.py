@@ -25,6 +25,9 @@ from ..serializers import (
 from ..acceptance_messages import client_next_step, transporter_next_step
 
 
+from messaging.system_messages import montant_lisible
+
+
 def _notify(user, notif_type, title, message, metadata=None):
     try:
         from notifications.services import notify
@@ -90,10 +93,18 @@ class JobTripRequestsView(APIView):
 
         _notify(
             job.owner, 'TRIP_REQUEST_RECEIVED',
-            '📩 Nouvelle demande sur votre trajet retour',
-            f"{request.user.first_name} propose {trip_request.proposed_price} TND "
+            'Nouvelle demande sur votre trajet retour',
+            f"{request.user.first_name} propose {montant_lisible(trip_request.proposed_price)} TND "
             f"pour votre trajet {job.pickup_governorate} → {job.dropoff_governorate}.",
-            {'job_id': job.id, 'request_id': trip_request.id},
+            {
+                'job_id': job.id, 'request_id': trip_request.id,
+                # Clé et valeurs pour écrire la notification dans la langue de
+                # l'application ; le texte ci-dessus reste le repli.
+                'i18n': 'REQUEST_RECEIVED',
+                'name': request.user.first_name,
+                'amount': str(trip_request.proposed_price),
+                'from': job.pickup_governorate, 'to': job.dropoff_governorate,
+            },
         )
 
         return Response({
@@ -219,7 +230,7 @@ def _accept_request(request_obj, client_total):
             other.client, 'TRIP_REQUEST_REJECTED',
             'Trajet plus disponible',
             'Le trajet retour a été réservé par un autre client.',
-            {'job_id': job.id, 'request_id': other.id},
+            {'job_id': job.id, 'request_id': other.id, 'i18n': 'REQUEST_TAKEN'},
         )
 
     # Conversation : les participants sont resynchronisés depuis la demande
@@ -227,16 +238,18 @@ def _accept_request(request_obj, client_total):
     try:
         from messaging.services import get_or_create_conversation, send_system_message
         get_or_create_conversation(job)
-        if request_obj.payment_method == 'DIGITAL':
-            next_step = "💳 Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
-        else:
-            next_step = "🤝 Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
+        from messaging.system_messages import (
+            etape_suivante, libelle_paiement, montant_lisible,
+        )
+        methode = request_obj.payment_method
         send_system_message(
             job,
-            f"✅ Demande acceptée — Trajet retour réservé.\n"
-            f"💰 Montant : {total} TND ({request_obj.payment_method})\n"
-            f"{next_step}",
+            f"Demande acceptée — Trajet retour réservé.\n"
+            f"Montant : {montant_lisible(total)} TND, {libelle_paiement(methode)}\n"
+            f"{etape_suivante(methode)}",
             actor=None,
+            code=f'REQUEST_ACCEPTED_{methode}',
+            params={'amount': str(total)},
         )
     except Exception:
         pass
@@ -289,7 +302,10 @@ class TripRequestRespondView(APIView):
                 trip_request.client, 'TRIP_REQUEST_REJECTED',
                 'Demande refusée',
                 'Le transporteur a refusé votre demande.' + (f' Motif : {message}' if message else ''),
-                {'job_id': trip_request.job_id, 'request_id': trip_request.id},
+                {
+                    'job_id': trip_request.job_id, 'request_id': trip_request.id,
+                    'i18n': 'REQUEST_REJECTED', 'note': message or '',
+                },
             )
             return Response({'status': 'rejected', 'message': 'Demande refusée.'})
 
@@ -314,9 +330,12 @@ class TripRequestRespondView(APIView):
             trip_request.save()
             _notify(
                 trip_request.client, 'TRIP_REQUEST_COUNTERED',
-                '↩️ Contre-proposition du transporteur',
-                f'Le transporteur propose {counter} TND.' + (f' « {message} »' if message else ''),
-                {'job_id': trip_request.job_id, 'request_id': trip_request.id},
+                'Contre-proposition du transporteur',
+                f'Le transporteur propose {montant_lisible(counter)} TND.' + (f' « {message} »' if message else ''),
+                {
+                    'job_id': trip_request.job_id, 'request_id': trip_request.id,
+                    'i18n': 'REQUEST_COUNTERED', 'amount': str(counter), 'note': message or '',
+                },
             )
             return Response({'status': 'countered', 'message': 'Contre-proposition envoyée au client.'})
 
@@ -327,10 +346,14 @@ class TripRequestRespondView(APIView):
             trip_request.job.refresh_from_db()
             _notify(
                 trip_request.client, 'TRIP_REQUEST_ACCEPTED',
-                '✅ Demande acceptée !',
-                f'Le transporteur a accepté votre demande ({trip_request.proposed_price} TND). '
+                'Demande acceptée !',
+                f'Le transporteur a accepté votre demande ({montant_lisible(trip_request.proposed_price)} TND). '
                 + client_next_step(trip_request.payment_method),
-                {'job_id': trip_request.job_id, 'request_id': trip_request.id},
+                {
+                    'job_id': trip_request.job_id, 'request_id': trip_request.id,
+                    'i18n': f'REQUEST_ACCEPTED_{trip_request.payment_method}',
+                    'amount': str(trip_request.proposed_price),
+                },
             )
             return Response({
                 'status': 'accepted',
@@ -382,9 +405,12 @@ class TripRequestAcceptCounterView(APIView):
 
         _notify(
             trip_request.job.owner, 'TRIP_REQUEST_ACCEPTED',
-            '✅ Contre-proposition acceptée',
-            f'Le client a accepté votre contre-proposition ({trip_request.counter_price} TND).',
-            {'job_id': trip_request.job_id, 'request_id': trip_request.id},
+            'Contre-proposition acceptée',
+            f'Le client a accepté votre contre-proposition ({montant_lisible(trip_request.counter_price)} TND).',
+            {
+                'job_id': trip_request.job_id, 'request_id': trip_request.id,
+                'i18n': 'COUNTER_ACCEPTED', 'amount': str(trip_request.counter_price),
+            },
         )
         return Response({
             'status': 'accepted',

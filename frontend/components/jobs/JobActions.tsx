@@ -280,7 +280,7 @@ export default function JobActions({
       {/* Feedback Message */}
       {feedback && (
         <div
-          className={`flex items-center gap-3 p-3 rounded-lg border mb-4 animate-pulse ${getFeedbackStyles(feedback.type)}`}
+          className={`flex items-center gap-3 p-3 rounded-lg border mb-4 animate-fade-in-up ${getFeedbackStyles(feedback.type)}`}
         >
           {getFeedbackIcon(feedback.type)}
           <p className="text-sm font-medium">{feedback.message}</p>

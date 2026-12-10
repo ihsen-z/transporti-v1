@@ -26,6 +26,9 @@
     "tagline": "La marketplace des trajets retour"
   },
   "common": {
+    "currency": "TND",
+    "km": "{{km}} km",
+    "km_approx": "≈ {{km}} km",
     "loading": "Chargement…",
     "retry": "Réessayer",
     "cancel": "Annuler",
@@ -235,6 +238,7 @@
     "address": "Adresse",
     "address_ph": "ex : Zone industrielle, Tunis",
     "day": "Jour",
+    "schedule": "Date et heure",
     "day_ph": "Choisir un jour",
     "time": "Heure",
     "time_ph": "Choisir une heure",
@@ -249,7 +253,7 @@
     "instant_booking_hint": "Si désactivé, les clients envoient une demande à valider (recommandé).",
     "estimate": {
       "button": "Estimer le prix",
-      "hint": "Fourchette indicative calculée par le serveur.",
+      "hint": "Fourchette indicative, calculée selon la distance.",
       "result": "Estimation : {{min}} – {{max}} TND ({{distance}} km)",
       "need_route": "Choisissez départ et arrivée d'abord."
     },
@@ -324,6 +328,11 @@
       "CANCELLED": "Annulée",
       "EXPIRED": "Expirée"
     },
+    "toast": {
+      "accept": "Demande acceptée. La mission est sur votre accueil.",
+      "reject": "Demande refusée.",
+      "counter": "Contre-proposition envoyée."
+    },
     "action": {
       "accept": "Accepter",
       "reject": "Refuser",
@@ -372,11 +381,12 @@
       "DISPUTED": "En litige"
     },
     "confirm_start": "Confirmer le démarrage",
-    "confirm_start_hint": "Paiement en espèces à la livraison (COD).",
+    "confirm_start_hint": "Paiement en espèces à la livraison.",
     "pin_label": "Code de livraison (4 chiffres)",
     "pin_ph": "1234",
     "pin_format": "Le code fait 4 chiffres",
     "complete": "Marquer livré",
+    "completed_toast": "Livraison enregistrée. Merci !",
     "errors": {
       "pin_required": "Code requis. Demandez les 4 chiffres au client.",
       "pin_invalid": "Code de livraison incorrect.",
@@ -442,7 +452,7 @@
       "price_ph": "0",
       "method": "Paiement",
       "method_digital": "Digital",
-      "method_cod": "À la livraison (≤ {{max}} TND)",
+      "method_cod": "À la livraison (jusqu'à {{max}} TND)",
       "description": "Ce que vous expédiez",
       "description_ph": "Ex. deux palettes de carrelage, 800 kg",
       "submit": "Envoyer",
@@ -524,7 +534,7 @@
     },
     "filters": {
       "title": "Affiner par marchandise",
-      "title_active": "Marchandise · {{nb}} filtre(s)",
+      "title_active": "Marchandise · filtres : {{nb}}",
       "type": "Type de marchandise",
       "any_type": "Peu importe",
       "undeclared_note": "Les trajets qui n'annoncent pas leur capacité restent affichés.",
@@ -562,19 +572,20 @@
       "network": "Connexion au serveur impossible. Réessayez."
     },
     "track": "Suivre la mission",
+    "see_mission": "Voir la course",
     "withdraw": "Retirer ma demande",
     "withdraw_confirm_title": "Retirer la demande",
     "withdraw_confirm_msg": "Le transporteur ne pourra plus y répondre. Vous pourrez en envoyer une nouvelle.",
     "tabs": {
       "attente": "En attente",
       "negociation": "En négociation",
-      "a-payer": "À payer",
+      "a-payer": "Acceptées",
       "terminees": "Terminées"
     },
     "empty_tabs": {
       "attente": "Aucune demande en attente de réponse.",
       "negociation": "Aucune contre-proposition à décider.",
-      "a-payer": "Aucune demande acceptée à payer.",
+      "a-payer": "Aucune demande acceptée en cours.",
       "terminees": "Aucune demande terminée."
     },
     "delivered": "Course livrée. Vous pouvez laisser un avis.",
@@ -834,6 +845,7 @@
       "COMPLETED": "Terminée",
       "CANCELLED": "Annulée",
       "PUBLISHED": "Publiée",
+      "BOOKED": "Réservée",
       "DISPUTED": "En litige"
     },
     "payment": {
@@ -893,15 +905,18 @@
   "performance": {
     "revenue_title": "Revenu par corridor",
     "revenue_empty": "Aucune mission payée pour l'instant. Vos corridors apparaîtront ici dès votre première livraison confirmée.",
-    "missions_count": "{{count}} mission(s), dont {{returns}} en retour",
+    "missions_count": "{{count}} mission, dont {{returns}} en retour",
+    "missions_count_plural": "{{count}} missions, dont {{returns}} en retour",
     "underserved_title": "Où la demande vous attend",
-    "underserved_count": "{{count}} demande(s) en attente"
+    "underserved_count": "{{count}} demande en attente",
+    "underserved_count_plural": "{{count}} demandes en attente"
   },
   "favorites": {
     "title": "Mes transporteurs favoris",
     "empty_title": "Aucun favori",
     "empty_body": "Ajoutez un transporteur depuis son profil pour le retrouver ici.",
-    "jobs_done": "{{count}} mission(s) terminée(s)",
+    "jobs_done": "{{count}} mission terminée",
+    "jobs_done_plural": "{{count}} missions terminées",
     "add": "Ajouter aux favoris",
     "remove": "Retirer des favoris",
     "error": "L'action n'a pas abouti. Réessayez.",
@@ -923,7 +938,8 @@
     "title": "Vos clients fidèles",
     "favorited": "{{count}} vous ont mis en favori",
     "repeat": "{{count}} revenus au moins deux fois",
-    "missions": "{{count}} mission(s) ensemble",
+    "missions": "{{count}} mission ensemble",
+    "missions_plural": "{{count}} missions ensemble",
     "never_booked": "Vous a mis en favori, sans avoir encore réservé",
     "favorite_badge": "Favori",
     "empty": "Aucun client fidèle pour l'instant."
@@ -1047,5 +1063,103 @@
     "KYC_REQUIRED": "Vos pièces ne sont pas encore validées. Faites vérifier votre profil pour continuer.",
     "COMMISSION_DEBT_LIMIT": "Votre dette de commission a atteint le plafond. Réglez-la pour continuer.",
     "PIN_LOCKED": "Trop d'essais : la saisie du code est verrouillée. Réessayez plus tard ou contactez le support."
+  },
+  "system_messages": {
+    "JOB_STARTED_COD": "Le transporteur a confirmé le démarrage. La mission est en cours ; le paiement se fait en espèces à la livraison.",
+    "TRANSPORTER_CANCELLED": "Le transporteur {{name}} a annulé la mission.\nRaison : {{reason}}",
+    "CLIENT_CANCELLED": "Le client {{name}} a annulé la mission.\nRaison : {{reason}}",
+    "JOB_COMPLETED": "Mission terminée : la livraison est confirmée.\nLa conversation est verrouillée. En cas de problème, vous pouvez ouvrir un litige.",
+    "OFFER_ACCEPTED_COD": "Offre acceptée, mission attribuée à {{name}}.\nMontant : {{amount}} TND, en espèces à la livraison.\nProchaine étape : le transporteur confirme le démarrage.",
+    "OFFER_ACCEPTED_DIGITAL": "Offre acceptée, mission attribuée à {{name}}.\nMontant : {{amount}} TND, paiement en ligne.\nProchaine étape : le client règle en ligne pour démarrer la mission.",
+    "RETURN_TRIP_BOOKED_COD": "Trajet retour réservé par {{name}}.\nMontant proposé : {{amount}} TND, en espèces à la livraison.\nProchaine étape : le transporteur confirme le démarrage.",
+    "RETURN_TRIP_BOOKED_DIGITAL": "Trajet retour réservé par {{name}}.\nMontant proposé : {{amount}} TND, paiement en ligne.\nProchaine étape : le client règle en ligne pour démarrer la mission.",
+    "REQUEST_ACCEPTED_COD": "Demande acceptée, trajet retour réservé.\nMontant : {{amount}} TND, en espèces à la livraison.\nProchaine étape : le transporteur confirme le démarrage.",
+    "REQUEST_ACCEPTED_DIGITAL": "Demande acceptée, trajet retour réservé.\nMontant : {{amount}} TND, paiement en ligne.\nProchaine étape : le client règle en ligne pour démarrer la mission.",
+    "PAYMENT_SECURED": "Paiement sécurisé reçu : la mission peut démarrer.\nLa somme est retenue et sera versée après confirmation de la livraison.",
+    "DISPUTE_OPENED": "Litige ouvert : {{reason}}\nLa conversation est verrouillée pendant l'examen par notre équipe.",
+    "DISPUTE_RESOLVED": "Litige résolu : la conversation est rouverte.\nRésolution : {{resolution}}",
+    "CONVERSATION_LOCKED": "La conversation est verrouillée. {{reason}}"
+  },
+  "notif_texts": {
+    "note": "Motif : {{note}}",
+    "REQUEST_RECEIVED": {
+      "title": "Nouvelle demande sur votre trajet retour",
+      "body": "{{name}} propose {{amount}} TND pour votre trajet {{from}} → {{to}}."
+    },
+    "REQUEST_TAKEN": {
+      "title": "Trajet plus disponible",
+      "body": "Le trajet retour a été réservé par un autre client."
+    },
+    "REQUEST_REJECTED": {
+      "title": "Demande refusée",
+      "body": "Le transporteur a refusé votre demande."
+    },
+    "REQUEST_COUNTERED": {
+      "title": "Contre-proposition du transporteur",
+      "body": "Le transporteur propose {{amount}} TND."
+    },
+    "REQUEST_ACCEPTED_COD": {
+      "title": "Demande acceptée",
+      "body": "Le transporteur a accepté votre demande ({{amount}} TND). Vous paierez en espèces à la livraison."
+    },
+    "REQUEST_ACCEPTED_DIGITAL": {
+      "title": "Demande acceptée",
+      "body": "Le transporteur a accepté votre demande ({{amount}} TND). Réglez en ligne pour démarrer la mission."
+    },
+    "COUNTER_ACCEPTED": {
+      "title": "Contre-proposition acceptée",
+      "body": "Le client a accepté votre contre-proposition ({{amount}} TND)."
+    },
+    "TRIP_WITHDRAWN": {
+      "title": "Trajet retiré",
+      "body": "Le transporteur a retiré le trajet retour sur lequel vous aviez une demande."
+    },
+    "JOB_STARTED_COD": {
+      "title": "Mission démarrée",
+      "body": "Le transporteur a confirmé le démarrage de la mission. Le paiement se fait en espèces à la livraison."
+    },
+    "JOB_CANCELLED_BY_CLIENT": {
+      "title": "Mission annulée par le client",
+      "body": "La mission a été annulée."
+    },
+    "JOB_CANCELLED_BY_TRANSPORTER": {
+      "title": "Le transporteur a annulé",
+      "body": "{{name}} a annulé la mission."
+    },
+    "TRACKING_ARRIVED_PICKUP": {
+      "title": "Suivi de votre mission",
+      "body": "Le transporteur est arrivé au point de chargement."
+    },
+    "TRACKING_LOADED": {
+      "title": "Suivi de votre mission",
+      "body": "Vos biens sont chargés : le transporteur est en route."
+    },
+    "VERIFICATION_APPROVED": {
+      "title": "Compte vérifié",
+      "body": "Votre compte est vérifié. Toutes les fonctionnalités vous sont ouvertes."
+    },
+    "VERIFICATION_REJECTED": {
+      "title": "Vérification refusée",
+      "body": "Votre vérification n'a pas été approuvée."
+    },
+    "JOB_COMPLETED_CLIENT": {
+      "title": "Mission terminée",
+      "body": "Votre marchandise est livrée. Pensez à laisser un avis."
+    },
+    "JOB_COMPLETED_TRANSPORTER": {
+      "title": "Mission terminée",
+      "body": "La livraison est enregistrée. Merci !"
+    },
+    "REVIEW_RECEIVED": {
+      "title": "Nouvel avis reçu",
+      "body": "Vous avez reçu un avis sur la mission n° {{job}}."
+    },
+    "MESSAGE_RECEIVED": {
+      "title": "Nouveau message de {{name}}"
+    },
+    "CORRIDOR_TRIP_PUBLISHED": {
+      "title": "Nouveau trajet sur votre corridor",
+      "body": "Un transporteur a publié un trajet {{from}} → {{to}}. Réservez avant son départ."
+    }
   }
 }

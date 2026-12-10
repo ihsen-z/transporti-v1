@@ -28,6 +28,10 @@ export const colors = {
     700: '#059669', // teinte foncée : icônes, traits
     logo: '#2FAC55',
   },
+  // Encre posée sur une couleur VIVE : l'orange du CTA et le vert de valeur.
+  // Le blanc n'y atteint que 2,80:1 et 2,94:1 ; cette encre dépasse 6:1 sur
+  // les deux. Même valeur que le jeton `on-bright` du web.
+  onBright: '#1B1205',
   // Orange — CTA unique
   cta: {
     50: '#fff7ed',

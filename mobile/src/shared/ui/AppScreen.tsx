@@ -1,8 +1,6 @@
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import {
   Animated,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   View,
   type LayoutChangeEvent,
@@ -10,7 +8,9 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Halo } from '@/shared/ui/Halo';
+import { AvoidKeyboard } from '@/shared/ui/AvoidKeyboard';
 import { SurfaceToneProvider } from '@/shared/ui/SurfaceTone';
 import {
   colors,
@@ -172,10 +172,7 @@ export function AppScreen({
             blanc, sinon elles disparaissent dedans. */}
         <StatusBar style="light" />
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.flex}
-        >
+        <AvoidKeyboard style={styles.flex}>
           {scroll ? (
             <Animated.ScrollView
               contentContainerStyle={[styles.scroll, { paddingBottom: bas }]}
@@ -203,7 +200,27 @@ export function AppScreen({
             </>
           )}
           {footer}
-        </KeyboardAvoidingView>
+        </AvoidKeyboard>
+
+        {/* Garde de la barre d'état. Le bandeau s'efface au défilement, et le
+            contenu passait alors SOUS l'heure et la batterie, écrites en blanc :
+            illisibles sur une carte claire, vu sur émulateur le 09/12. Cette
+            bande reprend le haut du bandeau, à l'identique, et reste en place.
+            Au repos on ne la voit pas ; en défilant, elle garde la barre d'état
+            lisible. `SafeAreaView` vide : sa hauteur EST la marge du haut (le
+            hook d'insets renvoie 0 sur certains Android, voir AppHeader). */}
+        {scroll ? (
+          <SafeAreaView edges={['top']} pointerEvents="none" style={styles.garde}>
+            <LinearGradient
+              colors={gradients.brand}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.gardeFond, { height: hauteurBandeau }]}
+            >
+              <View style={styles.lueur} />
+            </LinearGradient>
+          </SafeAreaView>
+        ) : null}
       </View>
     </SurfaceToneProvider>
   );
@@ -226,6 +243,8 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radii.header,
     overflow: 'hidden',
   },
+  garde: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
+  gardeFond: { position: 'absolute', top: 0, left: 0, right: 0 },
   // Lueur blanche du coin haut : un simple disque à 8 %, sans flou. C'est ce
   // que fait la maquette — à cette opacité, le flou ne se verrait pas et
   // coûterait une passe de rendu.

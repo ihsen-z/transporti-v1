@@ -11,6 +11,7 @@ import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useJobRequests } from '@/features/requests/api/useJobRequests';
 import { RequestCard } from '@/features/requests/components/RequestCard';
+import { libelleTrajet } from '@/features/trips/data/governorates';
 
 // Demandes reçues sur UN trajet retour — adressable (4.5), atteignable depuis
 // la liste, une notification TRIP_REQUEST_RECEIVED (4.7) ou un tap de push
@@ -27,7 +28,8 @@ export default function JobRequestsScreen() {
   const valid = Number.isFinite(numericJobId) && numericJobId > 0;
   const requests = useJobRequests(valid ? numericJobId : null);
 
-  const title = pickup && dropoff ? `${pickup} → ${dropoff}` : t('requests.title');
+  // Villes et sens de la flèche dans la langue de l'écran.
+  const title = pickup && dropoff ? libelleTrajet(pickup, dropoff) : t('requests.title');
 
   return (
     <AppScreen

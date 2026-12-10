@@ -4,12 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { TextField } from '@/shared/ui/TextField';
 import { colors } from '@/shared/theme';
 import { publishStyles as s } from './publishStyles';
+import { ancrerSensLecture, isolerFragment } from '@/shared/format/sensLecture';
 import type { PublishFormValues } from './publishSchema';
-import {
-  libelleCapacite,
-  type PartCapacite,
-  type VehiculeProfil,
-} from './useVehiclePrefill';
+import { type PartCapacite, type VehiculeProfil } from './useVehiclePrefill';
 import { Txt } from '@/shared/ui/Txt';
 
 interface Props {
@@ -30,6 +27,21 @@ export function DetailsSection({
   onCapaciteLibre,
 }: Props) {
   const { t } = useTranslation();
+  // Résumé AFFICHÉ du véhicule : unités dans la langue de l'écran. (Le texte
+  // posé dans le champ « capacité » part au serveur ; lui garde `libelleCapacite`.)
+  const resumeVehicule = ancrerSensLecture(
+    [
+      vehicule.libelle ? isolerFragment(vehicule.libelle) : null,
+      vehicule.capaciteKg !== null
+        ? t('requests.goods.weight', { poids: vehicule.capaciteKg })
+        : null,
+      vehicule.capaciteM3 !== null
+        ? t('requests.goods.volume', { volume: vehicule.capaciteM3 })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  );
 
   return (
     <>
@@ -37,7 +49,7 @@ export function DetailsSection({
           pas comme un champ à remplir. */}
       {vehicule.disponible && (
         <View style={s.prefillBanner} testID="publish-vehicule-prerempli">
-          <Txt style={s.prefillText}>{libelleCapacite(vehicule)}</Txt>
+          <Txt style={s.prefillText}>{resumeVehicule}</Txt>
           <Txt style={s.hint}>{t('trips.prefill_from_profile')}</Txt>
         </View>
       )}
@@ -51,17 +63,9 @@ export function DetailsSection({
               key={part}
               testID={`publish-capacite-${part}`}
               onPress={() => onChoisirPart(part)}
-              style={[
-                s.partChoice,
-                partCapacite === part && s.partChoiceActive,
-              ]}
+              style={[s.partChoice, partCapacite === part && s.partChoiceActive]}
             >
-              <Txt
-                style={[
-                  s.partLabel,
-                  partCapacite === part && s.partLabelActive,
-                ]}
-              >
+              <Txt style={[s.partLabel, partCapacite === part && s.partLabelActive]}>
                 {t(`trips.capacity_share_${part}`)}
               </Txt>
             </Pressable>

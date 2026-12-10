@@ -69,6 +69,7 @@ import {
   XCircle,
   ArrowRight,
   Eye,
+  Phone,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -602,7 +603,11 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
                         </Link>
                         {job.accepted_transporter.phone && (
                           <p className="text-xs text-neutral-500">
-                            📞 {job.accepted_transporter.phone}
+                            <Phone
+                              className="me-1 inline h-3 w-3"
+                              aria-hidden
+                            />
+                            {job.accepted_transporter.phone}
                           </p>
                         )}
                       </div>

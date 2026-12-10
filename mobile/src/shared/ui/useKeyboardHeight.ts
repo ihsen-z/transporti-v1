@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Keyboard, Platform, type KeyboardEvent } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 /**
  * Hauteur du clavier logiciel, 0 quand il est fermé.
@@ -12,9 +13,16 @@ import { Keyboard, Platform, type KeyboardEvent } from 'react-native';
  *
  * iOS annonce le clavier AVANT son animation (`Will`), Android seulement
  * après (`Did`) : on écoute l'événement disponible sur chaque plateforme.
+ *
+ * Sur Android, la hauteur annoncée ne compte pas la barre de gestes, que le
+ * clavier recouvre pourtant : mesuré le 09/12, le bas d'une feuille passait de
+ * 24 dp sous le clavier. On l'ajoute ici, pour tous les appelants.
  */
 export function useKeyboardHeight(): number {
   const [hauteur, setHauteur] = useState(0);
+  // Le contexte, et non `useSafeAreaInsets` : ce dernier lève une erreur hors
+  // d'un fournisseur, alors qu'ici « pas de barre de gestes » se lit 0.
+  const barreDeGestes = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
 
   useEffect(() => {
     const ouverture = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -31,5 +39,6 @@ export function useKeyboardHeight(): number {
     };
   }, []);
 
-  return hauteur;
+  if (hauteur === 0) return 0;
+  return Platform.OS === 'android' ? hauteur + barreDeGestes : hauteur;
 }

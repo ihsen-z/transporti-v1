@@ -15,9 +15,40 @@ Les mélanger produirait un classement que ni l'un ni l'autre ne justifie. Un
 client qui a fait six missions sans jamais cliquer sur le cœur est plus fidèle
 qu'un favori qui n'a jamais réservé ; l'écran doit pouvoir montrer les deux.
 """
-from django.db.models import Count, Q
+from collections import Counter
 
-from .models import Offer, TransportJob, FavoriteTransporter
+from .models import TransportJob, FavoriteTransporter
+from .participants import get_job_client
+
+
+def _missions_terminees(transporter) -> list[tuple[int, object]]:
+    """
+    (client_id, date) de chaque mission TERMINÉE par ce transporteur.
+
+    Le client d'une course n'est PAS toujours son propriétaire : sur un trajet
+    retour, c'est le transporteur qui publie, et le client est l'auteur de la
+    demande acceptée. Compter `job.owner` rangeait donc le transporteur parmi
+    ses propres « clients fidèles » (vu sur émulateur le 09/12). La règle vit
+    dans `participants.get_job_client` : on la réutilise au lieu de la refaire.
+    """
+    jobs = (
+        TransportJob.objects
+        .filter(
+            offers__transporter=transporter,
+            offers__status='ACCEPTED',
+            status=TransportJob.Status.COMPLETED,
+        )
+        .select_related('owner')
+        .distinct()
+    )
+    lignes = []
+    for job in jobs:
+        client = get_job_client(job)
+        # Garde-fou : jamais le transporteur lui-même, quel que soit le canal.
+        if client is None or client.id == transporter.id:
+            continue
+        lignes.append((client.id, job.updated_at))
+    return lignes
 
 
 def loyal_clients(transporter, limit: int = 20) -> list[dict]:
@@ -37,31 +68,13 @@ def loyal_clients(transporter, limit: int = 20) -> list[dict]:
     Tri : d'abord le nombre de missions, puis la récence. Un favori sans
     mission arrive donc après, sans disparaître.
     """
-    missions_par_client = (
-        Offer.objects
-        .filter(
-            transporter=transporter,
-            status='ACCEPTED',
-            job__status=TransportJob.Status.COMPLETED,
-        )
-        .values('job__owner')
-        .annotate(missions=Count('id', distinct=True))
-    )
-    compte = {
-        ligne['job__owner']: ligne['missions']
-        for ligne in missions_par_client
-    }
-
-    # Dernière mission terminée avec chacun. Requête séparée plutôt qu'un
-    # `Max` dans l'agrégat ci-dessus : mélanger un Count et un Max sur des
-    # jointures multiples gonfle le compte (produit cartésien).
+    terminees = _missions_terminees(transporter)
+    compte = Counter(client_id for client_id, _ in terminees)
+    # Dernière mission terminée avec chacun.
     derniere = {}
-    for job in TransportJob.objects.filter(
-        offers__transporter=transporter,
-        offers__status='ACCEPTED',
-        status=TransportJob.Status.COMPLETED,
-    ).order_by('owner_id', '-updated_at').values('owner_id', 'updated_at'):
-        derniere.setdefault(job['owner_id'], job['updated_at'])
+    for client_id, date in terminees:
+        if client_id not in derniere or date > derniere[client_id]:
+            derniere[client_id] = date
 
     favoris = set(
         FavoriteTransporter.objects
@@ -107,19 +120,10 @@ def loyalty_summary(transporter) -> dict:
     à une seule mission n'est pas encore fidèle, et l'annoncer comme tel
     donnerait au transporteur une image flatteuse et fausse de son portefeuille.
     """
-    par_client = (
-        Offer.objects
-        .filter(
-            transporter=transporter,
-            status='ACCEPTED',
-            job__status=TransportJob.Status.COMPLETED,
-        )
-        .values('job__owner')
-        .annotate(missions=Count('id', distinct=True))
-    )
+    compte = Counter(client_id for client_id, _ in _missions_terminees(transporter))
     return {
         'favorited_by': FavoriteTransporter.objects.filter(
             transporter=transporter
         ).count(),
-        'repeat_clients': sum(1 for l in par_client if l['missions'] >= 2),
+        'repeat_clients': sum(1 for missions in compte.values() if missions >= 2),
     }
