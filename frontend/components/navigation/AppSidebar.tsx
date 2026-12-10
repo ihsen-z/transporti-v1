@@ -186,7 +186,7 @@ export default function AppSidebar() {
             y produisait une interface hybride (barre latérale sombre, contenu
             clair). Le mode sombre reste actif et réellement stylé en zone
             d'administration. Voir
-            docs/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.3. */}
+            docs/archive/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.3. */}
       </div>
 
       {/* Pied — identité de la session */}

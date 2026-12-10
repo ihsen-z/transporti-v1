@@ -12,7 +12,7 @@ set -e
 echo "Checking settings..."
 if ! python manage.py check; then
     echo "ERREUR : configuration refusée (message ci-dessus). Arrêt du conteneur." >&2
-    echo "Voir docs/GUIDE_MISE_EN_PRODUCTION_RENDER.md, §5.2." >&2
+    echo "Voir docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md, §5.2." >&2
     exit 1
 fi
 
@@ -25,7 +25,7 @@ echo "Running migrations..."
 until python manage.py migrate --noinput; do
     if [ "$tentative" -ge "$MAX_TENTATIVES" ]; then
         echo "ERREUR : migrate a échoué $MAX_TENTATIVES fois. Arrêt du conteneur." >&2
-        echo "Vérifier DATABASE_URL (docs/GUIDE_MISE_EN_PRODUCTION_RENDER.md, §3 et §5.2)." >&2
+        echo "Vérifier DATABASE_URL (docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md, §3 et §5.2)." >&2
         exit 1
     fi
     attente=$((tentative * 5))

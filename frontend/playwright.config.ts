@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Socle de tests de bout en bout — lot 0.4 du plan de mise a niveau.
- * Voir docs/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md
+ * Voir docs/archive/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md
  *
  * Deux projets, volontairement separes par ce qu'ils exigent pour tourner :
  *

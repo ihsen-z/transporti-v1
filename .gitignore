@@ -75,3 +75,6 @@ test_output.txt
 
 # Dossier de travail de l agent — logs de recette, brouillons.
 .claude-scratch/
+
+# Graphify : cache de calcul, régénérable (le graphe lui-même reste suivi)
+graphify-out/cache/

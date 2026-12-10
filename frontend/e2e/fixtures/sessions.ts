@@ -17,7 +17,7 @@ import path from "node:path";
  * et depose ici l'etat obtenu. Deux connexions par execution, quel que soit le
  * nombre de tests.
  *
- * Voir docs/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.4.
+ * Voir docs/archive/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.4.
  */
 
 export const ROLES = ["transporteur", "client"] as const;

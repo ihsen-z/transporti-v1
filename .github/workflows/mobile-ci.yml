@@ -6,7 +6,7 @@ name: Mobile CI
 #    contextes `build-and-test (18.x)` et `build-and-test (3.11)`. Réutiliser le
 #    nom `build-and-test` créerait une collision de contexte entre workflows.
 #    Le nouveau contexte `mobile-build-and-test (20.x)` est ajouté au ruleset
-#    (github_ruleset_master.json) — sans cela une CI mobile rouge ne bloquerait
+#    (.github/github_ruleset_master.json) — sans cela une CI mobile rouge ne bloquerait
 #    aucun merge.
 
 on:

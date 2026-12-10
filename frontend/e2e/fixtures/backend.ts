@@ -14,7 +14,7 @@ import {
  * font donc la distinction — elles ignorent le test avec un message explicite
  * quand le backend manque, et ne le laissent echouer que sur un vrai defaut.
  *
- * Voir docs/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.4.
+ * Voir docs/archive/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.4.
  */
 
 export const BACKEND_URL =

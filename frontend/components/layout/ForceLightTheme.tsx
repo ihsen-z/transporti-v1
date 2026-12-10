@@ -27,7 +27,7 @@ import { useEffect } from "react";
  * protégé. À monter ici le jour où un lien de l'administration pointera
  * directement vers une page publique.
  *
- * Voir docs/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.3.
+ * Voir docs/archive/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md, lot 0.3.
  */
 export default function ForceLightTheme() {
   useEffect(() => {

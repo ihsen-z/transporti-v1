@@ -1,6 +1,6 @@
 # =============================================================================
 # Render : le serveur Django de Transporti (offre GRATUITE)
-# Mode d'emploi pas à pas : docs/GUIDE_MISE_EN_PRODUCTION_RENDER.md
+# Mode d'emploi pas à pas : docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md
 #
 # Hébergement gratuit retenu le 26/10/2026 :
 #   - serveur Django : CE service, offre gratuite de Render ;

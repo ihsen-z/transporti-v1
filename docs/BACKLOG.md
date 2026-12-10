@@ -1,4 +1,6 @@
 # BACKLOG VIVANT — TRANSPORTI V1
+
+> **Document historique.** Le travail à venir est dans [`ROADMAP.md`](./ROADMAP.md). Les documents cités ci-dessous sont dans [`produit/`](./produit/) et [`archive/`](./archive/).
 **Mis à jour :** 22 juillet 2026 · **Références :** roadmap = `PIVOT_STRATEGIQUE_TRAJETS_RETOUR_2026-07-14.md` §7.2 · décisions = `DOSSIER_DECISIONS_SPRINT0.md` · vision = `VISION_PRODUIT_FONDATRICE.md`
 
 Chaque lot est annoté du Principe Produit officiel qu'il sert (P1 retours publiés · P2 matching · P3 remplissage · P4 temps de mise en relation · P5 confiance · P6 simplicité · NSM).
