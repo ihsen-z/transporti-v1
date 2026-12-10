@@ -36,7 +36,7 @@ Deux causes :
 | Serveur Django (API) | **Render**, offre Free (`transporti_v1`, déjà créé) | on garde l'adresse appelée par le site et l'application |
 | Base PostgreSQL | **Neon**, offre Free, à Francfort | n'expire pas, contrairement à celle de Render |
 | Site web Next.js | **Netlify**, offre Free | usage commercial accepté (l'offre gratuite de Vercel l'interdit) ; libère les heures gratuites de Render pour le serveur |
-| Tâches planifiées | **cron-job.org** (gratuit) | l'offre gratuite de Render n'a pas de service « worker » |
+| Tâches planifiées | **GitHub Actions** (gratuit, dépôt public) | l'offre gratuite de Render n'a pas de service « worker » ; aucun compte à créer (§6.6) |
 | Fichiers envoyés | **Backblaze B2** (gratuit jusqu'à 10 Go, sans carte) | les fichiers survivent aux redéploiements |
 | E-mails | **Brevo** (gratuit) | « mot de passe oublié » fonctionne enfin |
 
@@ -60,7 +60,7 @@ que soient les réglages.
 | Serveur `transporti_v1` | Render Free | 0 $ |
 | Base PostgreSQL | Neon Free | 0 $ |
 | Site web | Netlify Free | 0 $ |
-| Tâches planifiées | cron-job.org | 0 $ |
+| Tâches planifiées | GitHub Actions | 0 $ |
 | Fichiers | Backblaze B2 (10 Go gratuits, sans carte) | 0 $ |
 | E-mails | Brevo Free (300 e-mails par jour, à vérifier) | 0 $ |
 | **Total** | | **0 DT par mois** |
@@ -503,7 +503,10 @@ démarrage du serveur, à partir de deux variables.
 
 ---
 
-## 6. cron-job.org : les tâches planifiées et le réveil
+## 6. Les tâches planifiées et le réveil
+
+> **En place : GitHub Actions (§6.6).** Les §6.1 à 6.4 (cron-job.org) ne
+> servent plus que de solution de secours.
 
 Le serveur a des tâches de maintenance à lancer régulièrement. Sans elles, les
 offres n'expirent jamais, les paiements bloqués ne sont jamais libérés, les
@@ -585,15 +588,39 @@ Dans l'historique d'un job (**History**, à vérifier) :
 Toutes ces tâches peuvent être relancées sans risque : elles ne traitent que
 ce qui est échu.
 
-### 6.6 Variante : GitHub Actions
+### 6.6 Mode en place depuis le 08/12/2026 : GitHub Actions
 
-À la place de cron-job.org, GitHub peut lancer ces appels depuis le dépôt
-(onglet **Actions**). Il faut pour cela un petit fichier de configuration dans
-le dépôt (non créé à ce jour, Claude peut l'ajouter) et le secret rangé dans
-les « secrets » du dépôt. Limites : intervalle minimum de 5 minutes, horaires
-parfois retardés quand GitHub est chargé, et, sur un dépôt public, arrêt
-automatique après 60 jours sans activité. cron-job.org reste plus simple pour
-démarrer.
+Le dépôt contient le workflow `.github/workflows/taches-planifiees.yml`, qui
+fait les trois jobs ci-dessus sans compte cron-job.org :
+
+| Appel | Horaire |
+|---|---|
+| réveil `GET /ping/` | toutes les 10 minutes (minutes 5, 15, 25…) |
+| tâches `frequentes` | chaque heure, à la minute 17 |
+| tâches `quotidiennes` | chaque nuit à 03:07, heure de Tunis |
+
+**Seule action de votre part : ranger le secret dans le dépôt.** Sans lui, le
+réveil tourne déjà, mais les tâches sont sautées (avertissement jaune dans
+l'onglet Actions).
+
+1. Sur Render, `transporti_v1` > **Environment**, copiez la valeur de
+   `CRON_SECRET`.
+2. Sur GitHub, dépôt `transporti-v1` > **Settings** > **Secrets and
+   variables** > **Actions** > **New repository secret**.
+3. **Name** : `CRON_SECRET` ; **Secret** : la valeur copiée. Enregistrez.
+4. Onglet **Actions** > **Tâches planifiées (production)** > **Run workflow**,
+   choisissez `frequentes` : le job doit finir en vert.
+
+Lecture des résultats : vert = tout a réussi ; rouge avec `401` = le secret du
+dépôt ne correspond pas à celui de Render ; rouge avec `500` = une tâche a
+échoué (journaux Render, `SCHEDULER_TASK_FAILED`).
+
+Limites : les horaires peuvent glisser de quelques minutes quand GitHub est
+chargé, et, sur un dépôt public, les workflows planifiés **s'arrêtent après 60
+jours sans activité** sur le dépôt (GitHub prévient par e-mail ; bouton
+**Enable workflow** dans l'onglet Actions). Si ces retards gênent, les jobs
+cron-job.org des §6.1 à 6.4 restent une solution de secours ; ne gardez pas
+les deux en même temps.
 
 ---
 
