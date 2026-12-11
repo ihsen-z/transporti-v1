@@ -164,7 +164,7 @@ def close_all_user_sessions(user: User) -> int:
 def get_dau(for_date: date = None, role: Optional[str] = None) -> int:
     """Daily Active Users - users with sessions on given date."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     qs = UserSession.objects.filter(started_at__date=for_date)
     if role:
@@ -176,7 +176,7 @@ def get_dau(for_date: date = None, role: Optional[str] = None) -> int:
 def get_wau(for_date: date = None, role: Optional[str] = None) -> int:
     """Weekly Active Users - users with sessions in last 7 days."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     start_date = for_date - timedelta(days=6)
     
@@ -193,7 +193,7 @@ def get_wau(for_date: date = None, role: Optional[str] = None) -> int:
 def get_mau(for_date: date = None, role: Optional[str] = None) -> int:
     """Monthly Active Users - users with sessions in last 30 days."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     start_date = for_date - timedelta(days=29)
     
@@ -210,7 +210,7 @@ def get_mau(for_date: date = None, role: Optional[str] = None) -> int:
 def get_avg_session_duration(for_date: date = None, role: Optional[str] = None) -> float:
     """Average session duration in seconds for given date."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     qs = UserSession.objects.filter(
         started_at__date=for_date,
@@ -226,7 +226,7 @@ def get_avg_session_duration(for_date: date = None, role: Optional[str] = None) 
 def get_sessions_per_user(for_date: date = None, role: Optional[str] = None) -> float:
     """Average sessions per user for given date."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     qs = UserSession.objects.filter(started_at__date=for_date)
     if role:
@@ -279,7 +279,7 @@ def record_engagement_action(user: User, action: str, for_date: date = None) -> 
         raise ValueError(f"Unknown action: {action}")
     
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     # Check daily cap
     cap = ENGAGEMENT_DAILY_CAPS.get(action, 999)
@@ -309,7 +309,7 @@ def apply_engagement_decay(user: User) -> int:
     Apply decay to user's engagement score if inactive for 7+ days.
     Returns amount decayed (0 if no decay applied).
     """
-    today = timezone.now().date()
+    today = timezone.localdate()
     cutoff = today - timedelta(days=DECAY_INACTIVITY_DAYS)
     
     # Check if user has any recent sessions
@@ -349,7 +349,7 @@ def apply_engagement_decay(user: User) -> int:
 def get_user_engagement_score(user: User, for_date: date = None) -> int:
     """Get user's engagement score for a date."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     try:
         score = DailyEngagementScore.objects.get(user=user, date=for_date)
@@ -361,7 +361,7 @@ def get_user_engagement_score(user: User, for_date: date = None) -> int:
 def get_top_engaged_users(for_date: date = None, limit: int = 10, role: Optional[str] = None) -> list:
     """Get top engaged users for a date."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     qs = DailyEngagementScore.objects.filter(date=for_date)
     if role:
@@ -379,7 +379,7 @@ def is_power_user(user: User, for_date: date = None) -> bool:
     User is in top 10% engagement score.
     """
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     user_score = get_user_engagement_score(user, for_date)
     if user_score == 0:
@@ -474,7 +474,7 @@ def get_user_segments(user: User) -> dict:
 def get_analytics_summary(for_date: date = None) -> dict:
     """Get comprehensive analytics summary for admin dashboard."""
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     return {
         'date': for_date.isoformat(),
@@ -585,7 +585,7 @@ def trust_score_components(user: User) -> list[dict]:
     # 4. Engagement Factor (15 pts max)
     recent_engagement = DailyEngagementScore.objects.filter(
         user=user,
-        date__gte=timezone.now().date() - timedelta(days=7)
+        date__gte=timezone.localdate() - timedelta(days=7)
     ).aggregate(total=Sum('total_score'))['total'] or 0
     
     # Normalize: assume 100 pts/week is "good"
@@ -730,7 +730,7 @@ def get_platform_revenue_summary(days: int = 30) -> dict:
     from payments.models import CommissionLedger, EscrowTransaction
     from logistics.models import Offer
     
-    cutoff = timezone.now().date() - timedelta(days=days)
+    cutoff = timezone.localdate() - timedelta(days=days)
     
     # Total commission generated
     total_commission = CommissionLedger.objects.filter(
@@ -780,7 +780,7 @@ def generate_daily_snapshot(user: User, for_date: date = None) -> 'DailyUserSnap
     from .models import DailyUserSnapshot
     
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     # Calculate metrics
     engagement = get_user_engagement_score(user, for_date)
@@ -809,7 +809,7 @@ def generate_daily_snapshots(for_date: date = None) -> int:
     Run via cron. Idempotent. Returns count of snapshots generated.
     """
     if not for_date:
-        for_date = timezone.now().date()
+        for_date = timezone.localdate()
     
     # Only snapshot users active in last 30 days
     cutoff = timezone.now() - timedelta(days=30)
@@ -895,7 +895,7 @@ def get_retention_report(weeks_back: int = 8) -> list:
     Generate retention report for recent cohorts.
     Returns list of cohort data with D7 and D30 retention.
     """
-    today = timezone.now().date()
+    today = timezone.localdate()
     report = []
     
     for i in range(weeks_back):
