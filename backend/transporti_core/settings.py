@@ -142,7 +142,6 @@ INSTALLED_APPS = [
     'notifications',
     'messaging',
     'analytics',
-    'realtime_api',
     'admin_audit',
 ]
 
