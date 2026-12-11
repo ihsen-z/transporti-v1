@@ -17,7 +17,7 @@ juridique). **Claude** = ce qui se fait dans le code, sans attendre.
 | Site (`frontend/`) | Next.js 14, 51 pages (public, espace connecté réduit, administration). En ligne sur Render. |
 | Charte | « Verre & Lumière » v2 appliquée au site et à l'application, test de parité automatique. |
 | Production | `master` = `492163b7`. Déploiement automatique. Réveil du serveur toutes les 10 minutes par GitHub Actions. |
-| Dépôt | Aucune pull request ouverte. 26 branches distantes déjà fusionnées restent à supprimer. |
+| Dépôt | Branches fusionnées supprimées le 11/12. |
 
 ## Étape 1 — Fusionner et déployer · TERMINÉE le 10/12
 
@@ -94,13 +94,13 @@ Aucun n'est bloquant pour le lancement. Classés par rendement.
 | # | Chantier | Constat |
 | --- | --- | --- |
 | T1 | Découper les gros fichiers du site | 17 fichiers dépassent 600 lignes : `TransporterProfilePage.tsx` (1 363), `admin/users/page.tsx` (1 279), `JobDetailScreen.tsx` (950)… La règle du projet est 150 à 200. |
-| T2 | Découper les gros fichiers du serveur | `logistics/serializers.py` (1 379), `analytics/services.py` (1 054), `payments/services.py` (843), `logistics/views/jobs.py` (831) |
-| T3 | Tests de l'application `analytics` | 1 702 lignes de code, aucun test |
-| T4 | Retirer le temps réel fantôme | `realtime_api` (33 lignes) et les dépendances `channels` sont déclarés mais ne servent pas |
+| T2 | Découper les gros fichiers du serveur | `logistics/serializers.py` fait le 11/12 (dix fichiers de moins de 200 lignes). Restent `analytics/services.py` (1 054), `payments/services.py` (843), `logistics/views/jobs.py` (831) |
+| ~~T3~~ | Tests de l'application `analytics` | Fait le 11/12 : 33 tests. Correctif au passage : le jour était calculé en UTC au lieu de l'heure de Tunis |
+| ~~T4~~ | Retirer le temps réel fantôme | Fait le 11/12 : `realtime_api` et `channels` retirés |
 | T5 | Traduire ce qui reste en français seul | Notifications push, e-mails, canal classique fermé |
 | T6 | Défauts d'écran connus | Compteur de résultats bleu sur bandeau bleu pendant le défilement de la recherche |
 | T7 | Parcours jamais recettés à l'écran | Soumission réelle d'un litige, suppression de compte, portefeuille et favoris du client |
-| T8 | Ménage du dépôt | Supprimer les 26 branches fusionnées ; sortir `.agents/` (2 783 fichiers d'outillage) du dépôt ; passer le site à Next.js 15 |
+| T8 | Ménage du dépôt | Branches fusionnées supprimées le 11/12 ; reste à sortir `.agents/` (2 783 fichiers d'outillage) du dépôt ; passer le site à Next.js 15 |
 
 ## Après le lancement · à décider sur les chiffres du pilote
 
