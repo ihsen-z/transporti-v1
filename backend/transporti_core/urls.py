@@ -80,9 +80,6 @@ v1_api_patterns = [
 
     # Reviews Module
     path('', include('reviews.urls')),
-
-    # Realtime DB Access API
-    path('realtime/', include('realtime_api.urls')),
 ]
 
 urlpatterns = [
@@ -127,9 +124,6 @@ urlpatterns = [
     
     # Reviews Module
     path('api/', include('reviews.urls')),
-    
-    # Realtime DB Access API (Read-Only)
-    path('api/realtime/', include('realtime_api.urls')),
 
     # Admin Panel API (Sprint 2)
     path('api/admin/stats/', AdminStatsView.as_view(), name='admin_stats'),
