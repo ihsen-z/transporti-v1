@@ -2,7 +2,7 @@
 ## Transporti V1 · Sprint 1 (WS-B B1) + KPI stratégiques (vision v1.0)
 
 **Version :** 2.0 — 17 juillet 2026 (v1.0 : 14 juillet 2026)
-**Décisions sources :** D9 (`docs/DOSSIER_DECISIONS_SPRINT0.md`) · `docs/VISION_PRODUIT_FONDATRICE.md` §9-10 (NSM et catégories officielles)
+**Décisions sources :** D9 (`docs/produit/DOSSIER_DECISIONS_SPRINT0.md`) · `docs/produit/VISION_PRODUIT_FONDATRICE.md` §9-10 (NSM et catégories officielles)
 **Règle d'or :** chaque chiffre affiché provient d'UNE définition et d'UNE source serveur. Interdiction de recalculer côté frontend ce que le backend sait déjà. Tout écran qui affiche un de ces KPI doit consommer l'endpoint indiqué (cible Sprint 2 : endpoint unique `GET /api/transporter/stats/`).
 
 ## Convention monétaire
@@ -36,7 +36,7 @@
 5. Un KPI monétaire calculé en additionnant des champs hétérogènes (net vs total).
 
 ## Traçabilité
-- REC-B1, REC-B2, REC-B3, REC-B5 (`docs/RECETTE_PARCOURS_TRANSPORTEUR.md`) valident K1, K2/K3, K4/K6/K7, périmètres TOTAL/Toutes.
+- REC-B1, REC-B2, REC-B3, REC-B5 (`docs/archive/RECETTE_PARCOURS_TRANSPORTEUR.md`) valident K1, K2/K3, K4/K6/K7, périmètres TOTAL/Toutes.
 - L'endpoint stats unique (`GET /api/transporter/stats/`) a été **livré au Sprint 2** (WS-B B2) ; les K1–K11 y sont implémentés (`backend/logistics/stats.py`, `payments/services.get_wallet_summary`).
 
 ---

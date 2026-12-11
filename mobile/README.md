@@ -1,7 +1,7 @@
 # Transporti — Application mobile (Expo / React Native)
 
 MVP mobile de Transporti V1 (marketplace des trajets retour à vide, Tunisie).
-Refonte **greenfield** (décision 23/07/2026) — voir `../docs/PLAN_MOBILE_MVP.md`.
+Refonte **greenfield** (décision 23/07/2026) — voir `../docs/archive/PLAN_MOBILE_MVP.md`.
 
 ## État (07/08/2026)
 
@@ -9,7 +9,7 @@ Sprints S1 à S4 livrés : authentification, i18n FR/AR avec RTL, parcours
 transporteur complet (publication d'un retour → demandes → contre-offre →
 départ → complétion → notation), recherche client avec carte, messagerie,
 notifications, KYC. Le parcours **client** reste tronqué après l'acceptation —
-voir `../docs/PLAN_ACHEVEMENT_MOBILE_2026-08-07.md`, qui fait foi sur le reste
+voir `../docs/archive/PLAN_ACHEVEMENT_MOBILE_2026-08-07.md`, qui fait foi sur le reste
 à faire.
 
 Chaîne de qualité en place et **bloquante en CI** (`.github/workflows/mobile-ci.yml`) :
@@ -50,7 +50,7 @@ Trois profils dans `eas.json` :
 
 `pilote` remplace l'ancien profil `preview`, qui visait un serveur de staging
 qui n'existe pas. Il sert à donner l'application aux transporteurs du pilote
-sans passer par le Play Store : voir `docs/GUIDE_APK_PILOTE.md`.
+sans passer par le Play Store : voir `docs/guides/GUIDE_APK_PILOTE.md`.
 
 Le projet Expo est `@senzen/transporti-mobile` (`extra.eas.projectId` dans
 `app.json`, posé par `eas init` le 28/10/2026).

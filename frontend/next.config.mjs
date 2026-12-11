@@ -4,7 +4,7 @@ const nextConfig = {
     // L'URL fait partie de l'architecture de l'information : « jobs » ne dit rien
     // a un utilisateur. Ces redirections permanentes preservent les liens
     // existants et les favoris. A conserver au moins six mois.
-    // Voir docs/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md
+    // Voir docs/archive/PLAN_ACTION_MISE_A_NIVEAU_WEB_2026-08-26.md
     async redirects() {
         return [
             // Vague A - les quatre routes du pivot

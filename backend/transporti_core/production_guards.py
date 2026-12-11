@@ -20,7 +20,7 @@ les réglages.
 """
 from typing import Mapping
 
-GUIDE = 'docs/GUIDE_MISE_EN_PRODUCTION_RENDER.md'
+GUIDE = 'docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md'
 
 # Variables du stockage S3 (Backblaze B2) exigées ensemble. La région n'a pas
 # de défaut sûr : « auto » ne vaut que pour Cloudflare R2, B2 attend sa région

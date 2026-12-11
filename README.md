@@ -1,22 +1,46 @@
-# Transporti V1 - Plateforme de Logistique
+# Transporti
 
-Bienvenue dans le dépôt de **Transporti V1**, une solution moderne pour la gestion et l'optimisation du transport de marchandises.
+Place de marché du **trajet retour à vide** en Tunisie : un transporteur publie
+le trajet qu'il ferait de toute façon à vide, un client y réserve une place.
+Corridor de lancement : Tunis – Sousse – Sfax. Paiement en espèces à la
+livraison.
 
-## 📁 Structure du Projet
+## Ce que contient le dépôt
 
-Ce dépôt est organisé en **Monorepo** :
+| Dossier | Rôle | Pile |
+| --- | --- | --- |
+| [`backend/`](./backend/README.md) | API, règles métier, base de données | Django REST Framework, PostgreSQL |
+| [`mobile/`](./mobile/README.md) | L'application des clients et des transporteurs : **le produit** | Expo (React Native), TypeScript |
+| [`frontend/`](./frontend/README.md) | Site public, espace connecté réduit, administration | Next.js, Tailwind |
+| [`docs/`](./docs/README.md) | Feuille de route, charte graphique, guides, décisions | — |
+| `.github/workflows/` | Tests automatiques et tâches planifiées de production | GitHub Actions |
+| `design-system/` | Maquettes HTML d'origine de la charte | — |
+| `graphify-out/` | Graphe de connaissances du code (outil Graphify) | — |
+| `.agents/` | Compétences d'outils d'assistance au développement | — |
 
-*   **[`backend/`](./backend/README.md)** : API Django REST Framework. Gère la logique métier, la base de données (PostgreSQL) et l'authentification.
-*   **[`frontend/`](./frontend/README.md)** : Application Next.js. Interface utilisateur pour les clients, transporteurs et administrateurs.
-*   **[`transportiv1_artifacts/`](./transportiv1_artifacts)** : Documentation technique détaillée et artefacts du projet.
+## Par où commencer
 
-## 🚀 Démarrage Rapide
+- **Où va le projet :** [`docs/ROADMAP.md`](./docs/ROADMAP.md)
+- **À quoi ça doit ressembler :** [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md)
+- **Mettre en production :** [`docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md`](./docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md)
+- **Tester sur émulateur :** [`docs/guides/GUIDE_LANCEMENT_EMULATEUR.md`](./docs/guides/GUIDE_LANCEMENT_EMULATEUR.md)
+- **Démarrer en local :** [`backend/README.md`](./backend/README.md), puis
+  [`mobile/README.md`](./mobile/README.md) ou [`frontend/README.md`](./frontend/README.md)
 
-Pour installer et lancer le projet localement, veuillez consulter les guides spécifiques :
+## En production
 
-1.  **Démarrer le Backend :** [Guide Backend](./backend/README.md)
-2.  **Démarrer le Frontend :** [Guide Frontend](./frontend/README.md)
+| Service | Adresse | Hébergement |
+| --- | --- | --- |
+| API | `https://transporti-v1.onrender.com` | Render (offre gratuite) |
+| Site | `https://transporti-frontend.onrender.com` | Render (offre gratuite) |
 
-## 📄 Documentation
+Chaque fusion dans `master` déclenche un déploiement automatique. Le serveur
+gratuit s'endort après 15 minutes : le workflow « Tâches planifiées » le
+réveille toutes les 10 minutes.
 
-Une fiche technique détaillée est disponible ici : [Fiche Technique](./transportiv1_artifacts/Fiche_Technique.md).
+## Règles de travail
+
+- Une branche par sujet, nommée `feature/…`, `fix/…`, `hotfix/…` ou `release/…`.
+- Rien n'entre dans `master` sans pull request et tests verts.
+- Les trois suites doivent passer : serveur (`manage.py test`), mobile
+  (`npx jest`, `npx tsc --noEmit`, `npx eslint .`), site (`npm run build`).
