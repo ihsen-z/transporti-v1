@@ -1,49 +1,28 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  ApiError,
-  getApiErrorCode,
-  getRetryAfterSeconds,
-} from "@/lib/api/client";
-import {
-  minutesDeVerrouillage,
-  urlPreuveReutilisable,
-  type PreuveTeleversee,
-} from "@/lib/jobs/codeLivraison";
+
 import {
   type NatureDeJob,
   SEGMENT_PAR_NATURE,
   natureDepuisRetour,
   urlJob,
-  urlReservationJob,
 } from "@/lib/routes/jobs";
 import { useJobDetail } from "@/hooks/useJobDetail";
+import { usePaiementMission } from "@/components/jobs/usePaiementMission";
+import { useReservationTrajet } from "@/components/jobs/useReservationTrajet";
+import { useLivraisonMission } from "@/components/jobs/useLivraisonMission";
 import { TripRequestDialog } from "@/components/jobs/TripRequestDialog";
 import { JobDetailDialogs } from "@/components/jobs/JobDetailDialogs";
 import { ReturnTripClientPanel } from "@/components/jobs/ReturnTripClientPanel";
 import { MissionInProgressPanel } from "@/components/jobs/MissionInProgressPanel";
 import { MissionMatchedPanel } from "@/components/jobs/MissionMatchedPanel";
-import {
-  accepterContreProposition,
-  annulerDemandeSurTrajet,
-  annulerParLeClient,
-  annulerParLeTransporteur,
-  confirmerDemarrage,
-  confirmerLivraisonParLeClient,
-  enregistrerJalon,
-  envoyerDemandeSurTrajet,
-  initierPaiement,
-  marquerLivre,
-  reserverTrajetRetour,
-  televerserPhotoPreuve,
-  verifierPaiement,
-} from "@/lib/services/jobDetail";
+
 import { JobPreview } from "@/components/jobs/JobPreview";
 import { OfferForm } from "@/components/offers/OfferForm";
-import { MyOfferCard } from "@/components/offers/MyOfferCard";
+
 import { TripRequestsPanel } from "@/components/return-trips/TripRequestsPanel";
 import { OfferList } from "@/components/offers/OfferList";
 import { MissionStepper } from "@/components/jobs/MissionStepper";
@@ -52,26 +31,19 @@ import ReturnPromptBanner from "@/components/return-trips/ReturnPromptBanner";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/Toast";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
-import { formatTND } from "@/lib/format";
+
 import { interpolate } from "@/lib/i18n/interpolate";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
 import { moyenDePaiementParDefaut } from "@/lib/services/platformConfig";
-import {
-  BadgeCheck,
-  ShieldAlert,
-  Star,
-  MapPin,
-  Route,
-  Truck,
-  ShieldCheck,
-  AlertTriangle,
-  Wallet,
-  XCircle,
-  ArrowRight,
-  Eye,
-  Phone,
-} from "lucide-react";
+import { BadgeCheck, ShieldAlert, Eye } from "lucide-react";
 import Link from "next/link";
+import AcceptedTransporterCard from "./AcceptedTransporterCard";
+import { MyOfferCard } from "@/components/offers/MyOfferCard";
+import JobClientInfoCard from "./JobClientInfoCard";
+import RouteEstimationCard from "./RouteEstimationCard";
+import TrustSecurityBanner from "./TrustSecurityBanner";
+import JobCancelButton from "./JobCancelButton";
+import JobDisputeButton from "./JobDisputeButton";
 
 /**
  * Ecran de detail d'un job, partage par /demandes/<id> et /trajets/<id>.
@@ -84,108 +56,12 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
   const params = useParams();
   const router = useRouter();
   const { user } = useAuth();
-  const searchParams = useSearchParams();
   const jobId = params?.id
     ? parseInt(Array.isArray(params.id) ? params.id[0] : params.id)
     : null;
-  const [confirming, setConfirming] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-  const [completing, setCompleting] = useState(false);
-  // Dialogues applicatifs — remplacent window.confirm()/prompt() (non stylés,
-  // non traduits, motif limité à une ligne).
-  const [activeDialog, setActiveDialog] = useState<
-    | "confirmDelivery"
-    | "cancelJob"
-    | "markDelivered"
-    | "transporterCancel"
-    | null
-  >(null);
-  const [cancelReason, setCancelReason] = useState("");
-  const [transporterCancelling, setTransporterCancelling] = useState(false);
   const { showToast } = useToast();
   const { t } = useAppI18n();
-
-  // Return trip booking state
-  const [showBookingModal, setShowBookingModal] = useState(false);
-  const [bookingPrice, setBookingPrice] = useState("");
-  // Moyen proposé à l'ouverture de la demande : espèces en mode « espèces
-  // seules » (lib/platform/config.ts).
   const paymentConfig = usePlatformConfig();
-  const [bookingPayment, setBookingPayment] = useState<"DIGITAL" | "COD">(
-    moyenDePaiementParDefaut(paymentConfig),
-  );
-  const [bookingLoading, setBookingLoading] = useState(false);
-  // D5 — structured request (default path when instant_booking is off)
-  const [bookingDescription, setBookingDescription] = useState("");
-
-  // Handle payment gateway return (D3): confirm the authoritative status with
-  // the backend (/api/payments/verify/) — this is what flips the escrow to
-  // HELD and starts the mission, including in SANDBOX mode.
-  useEffect(() => {
-    const paymentStatus = searchParams?.get("payment");
-    const gatewayRef = searchParams?.get("ref");
-    if (paymentStatus === "success") {
-      (async () => {
-        try {
-          if (gatewayRef) {
-            await verifierPaiement(gatewayRef);
-          }
-          showToast("success", t.jobDetail.paymentSuccess);
-        } catch (_e) {
-          showToast("error", t.jobDetail.paymentFailed);
-        } finally {
-          router.replace(cheminCanonique, { scroll: false });
-          fetchJob();
-        }
-      })();
-    } else if (paymentStatus === "failed") {
-      showToast("error", t.jobDetail.paymentFailed);
-      router.replace(cheminCanonique, { scroll: false });
-    }
-  }, [searchParams]);
-
-  // D3 — MATCHED actions
-  const [paying, setPaying] = useState(false);
-  const [confirmingStart, setConfirmingStart] = useState(false);
-
-  const handlePayNow = async () => {
-    if (!jobId) return;
-    setPaying(true);
-    try {
-      const res = await initierPaiement(jobId);
-      if (res?.payment_url) {
-        window.location.href = res.payment_url;
-        return;
-      }
-      showToast("error", t.jobDetail.paymentFailed);
-    } catch (error) {
-      if (error instanceof ApiError && error.body?.error) {
-        showToast("error", String(error.body.error));
-      } else {
-        showToast("error", t.jobDetail.paymentFailed);
-      }
-    } finally {
-      setPaying(false);
-    }
-  };
-
-  const handleConfirmStart = async () => {
-    if (!jobId) return;
-    setConfirmingStart(true);
-    try {
-      await confirmerDemarrage(jobId);
-      showToast("success", t.jobDetail.startConfirmed);
-      fetchJob();
-    } catch (error) {
-      if (error instanceof ApiError && error.body?.error) {
-        showToast("error", String(error.body.error));
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setConfirmingStart(false);
-    }
-  };
 
   // Lecture deleguee a useJobDetail : etat, effet de chargement et distinction
   // des erreurs vivaient jusqu'ici au milieu des douze gestionnaires d'action.
@@ -216,250 +92,43 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
     }
   }, [job, nature, router]);
 
-  const handleConfirmDelivery = async () => {
-    setActiveDialog(null);
-    setConfirming(true);
-    try {
-      await confirmerLivraisonParLeClient(job!.id);
-      showToast("success", t.jobDetail.deliveryConfirmed);
-      fetchJob();
-    } catch (error) {
-      if (error instanceof ApiError && error.body) {
-        showToast("error", error.body?.error || t.jobDetail.confirmError);
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setConfirming(false);
-    }
-  };
-
-  const handleBookReturnTrip = async () => {
-    if (!bookingPrice || parseFloat(bookingPrice) <= 0) {
-      showToast("error", t.jobDetail.invalidPrice);
-      return;
-    }
-    setBookingLoading(true);
-    try {
-      await reserverTrajetRetour(job!.id, bookingPrice, bookingPayment);
-      showToast("success", t.jobDetail.returnBooked);
-      setShowBookingModal(false);
-      fetchJob();
-    } catch (error) {
-      if (error instanceof ApiError && error.body) {
-        showToast("error", error.body?.error || t.jobDetail.bookingError);
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setBookingLoading(false);
-    }
-  };
-
-  // D5 — send a structured request on a return trip (default path)
-  const handleSendTripRequest = async () => {
-    if (!bookingPrice || parseFloat(bookingPrice) <= 0) {
-      showToast("error", t.jobDetail.invalidPrice);
-      return;
-    }
-    if (!bookingDescription.trim()) {
-      showToast("error", t.jobDetail.requestDescriptionRequired);
-      return;
-    }
-    setBookingLoading(true);
-    try {
-      await envoyerDemandeSurTrajet(
-        job!.id,
-        bookingDescription.trim(),
-        bookingPrice,
-        bookingPayment,
-      );
-      showToast("success", t.jobDetail.requestSent);
-      setShowBookingModal(false);
-      setBookingDescription("");
-      fetchJob();
-    } catch (error) {
-      if (error instanceof ApiError && error.body) {
-        showToast(
-          "error",
-          String(error.body?.error || t.jobDetail.genericError),
-        );
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setBookingLoading(false);
-    }
-  };
-
-  // D5 — client accepts the transporter's counter-proposal
-  const [counterActionLoading, setCounterActionLoading] = useState(false);
-  const handleAcceptCounter = async () => {
-    const reqId = job?.my_trip_request?.id;
-    if (!reqId) return;
-    setCounterActionLoading(true);
-    try {
-      const resultat = await accepterContreProposition(reqId);
-      showToast("success", t.jobDetail.counterAccepted);
-      // C2.1 — accepter une contre-proposition CREE la reservation : le
-      // paiement est l'etape suivante et immediate. Sans cette redirection, le
-      // client restait sur le detail du trajet et devait trouver seul ou payer,
-      // ce qui rompt le critere de convergence du parcours : a chaque etape, le
-      // destinataire doit savoir ce qu'il a a faire.
-      //
-      // Destination : /jobs/<id>/book, l'ecran de CHOIX du moyen de paiement.
-      // /reservation/<id> est le suivi d'une reservation deja payee : y
-      // envoyer le client avant qu'il ait paye l'aurait laisse devant un etat
-      // vide.
-      //
-      // L'ecran de paiement exige l'identifiant de l'offre en parametre : sans
-      // lui il affiche « introuvable ». L'acceptation vient justement de creer
-      // cette offre, et la reponse la porte.
-      const offreId = resultat?.job?.accepted_transporter?.offer_id;
-      router.push(
-        offreId
-          ? `${urlReservationJob(job!.id)}?offer=${offreId}`
-          : urlReservationJob(job!.id),
-      );
-    } catch (error) {
-      if (error instanceof ApiError && error.body) {
-        showToast(
-          "error",
-          String(error.body?.error || t.jobDetail.genericError),
-        );
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setCounterActionLoading(false);
-    }
-  };
-
-  const handleCancelTripRequest = async () => {
-    const reqId = job?.my_trip_request?.id;
-    if (!reqId) return;
-    setCounterActionLoading(true);
-    try {
-      await annulerDemandeSurTrajet(reqId);
-      showToast("success", t.jobDetail.requestCancelled);
-      fetchJob();
-    } catch (error) {
-      showToast("error", t.jobDetail.genericError);
-    } finally {
-      setCounterActionLoading(false);
-    }
-  };
-
-  const handleCancelJob = async () => {
-    setActiveDialog(null);
-    setCancelling(true);
-    try {
-      await annulerParLeClient(job!.id);
-      showToast("success", t.jobDetail.cancelSuccess);
-      fetchJob();
-    } catch (error) {
-      if (error instanceof ApiError && error.body) {
-        showToast("error", error.body?.error || t.jobDetail.cancelError);
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setCancelling(false);
-    }
-  };
-
-  // D7 — POD: delivery requires the client's 4-digit code (+ optional photo)
-  const [deliveryPin, setDeliveryPin] = useState("");
-  const [podFile, setPodFile] = useState<File | null>(null);
-  const [milestoneLoading, setMilestoneLoading] = useState(false);
-  // Photo déjà téléversée : un essai refusé ne doit pas la renvoyer.
-  const preuveTeleversee = useRef<PreuveTeleversee | null>(null);
-
-  const handleMarkDelivered = async () => {
-    const hasBooking = !!job?.booking_payment_method;
-    if (hasBooking && deliveryPin.trim().length !== 4) {
-      showToast("error", t.jobDetail.pinRequired);
-      return;
-    }
-    setActiveDialog(null);
-    setCompleting(true);
-    try {
-      // La photo de preuve est optionnelle : le service rend une chaine vide
-      // quand elle echoue, et la livraison s'enregistre quand meme.
-      const { url: podPhotoUrl, preuve } = await urlPreuveReutilisable(
-        podFile,
-        preuveTeleversee.current,
-        televerserPhotoPreuve,
-      );
-      preuveTeleversee.current = preuve;
-      await marquerLivre(job!.id, deliveryPin.trim(), podPhotoUrl);
-      showToast("success", t.jobDetail.markedDelivered);
-      setDeliveryPin("");
-      setPodFile(null);
-      preuveTeleversee.current = null;
-      fetchJob();
-    } catch (err) {
-      if (getApiErrorCode(err) === "PIN_LOCKED") {
-        // 423 : trop d'essais. Sans délai = verrouillé jusqu'au support.
-        const secondes = getRetryAfterSeconds(err);
-        showToast(
-          "error",
-          secondes
-            ? interpolate(t.jobDetail.pinLockedTimed, {
-                minutes: minutesDeVerrouillage(secondes),
-              })
-            : t.jobDetail.pinLockedSupport,
-        );
-      } else if (err instanceof ApiError && err.body) {
-        showToast("error", String(err.body?.error || t.jobDetail.confirmError));
-      } else {
-        showToast("error", t.jobDetail.networkRetry);
-      }
-    } finally {
-      setCompleting(false);
-    }
-  };
-
-  // D2' — mission milestones (arrived at pickup / loaded-en route)
-  const handleLogMilestone = async (event: "ARRIVED_PICKUP" | "LOADED") => {
-    setMilestoneLoading(true);
-    try {
-      await enregistrerJalon(job!.id, event);
-      showToast("success", t.jobDetail.milestoneSaved);
-      fetchJob();
-    } catch (err) {
-      if (err instanceof ApiError && err.body?.error) {
-        showToast("error", String(err.body.error));
-      } else {
-        showToast("error", t.jobDetail.genericError);
-      }
-    } finally {
-      setMilestoneLoading(false);
-    }
-  };
-
-  const handleTransporterCancel = async () => {
-    if (!cancelReason.trim()) return;
-    setTransporterCancelling(true);
-    try {
-      await annulerParLeTransporteur(job!.id, cancelReason.trim());
-      setActiveDialog(null);
-      setCancelReason("");
-      showToast("success", t.jobDetail.transporterCancelSuccess);
-      fetchJob();
-    } catch (err) {
-      if (err instanceof ApiError && err.body) {
-        showToast(
-          "error",
-          String(err.body?.error || t.jobDetail.unexpectedError),
-        );
-      } else {
-        showToast("error", t.jobDetail.networkError);
-      }
-    } finally {
-      setTransporterCancelling(false);
-    }
-  };
+  const { paying, confirmingStart, handlePayNow, handleConfirmStart } =
+    usePaiementMission({ jobId, fetchJob, cheminCanonique });
+  const {
+    showBookingModal,
+    setShowBookingModal,
+    bookingPrice,
+    setBookingPrice,
+    bookingPayment,
+    setBookingPayment,
+    bookingLoading,
+    bookingDescription,
+    setBookingDescription,
+    handleBookReturnTrip,
+    handleSendTripRequest,
+    counterActionLoading,
+    handleAcceptCounter,
+    handleCancelTripRequest,
+  } = useReservationTrajet({ job, fetchJob, paymentConfig });
+  const {
+    confirming,
+    cancelling,
+    completing,
+    activeDialog,
+    setActiveDialog,
+    cancelReason,
+    setCancelReason,
+    transporterCancelling,
+    handleConfirmDelivery,
+    handleCancelJob,
+    deliveryPin,
+    setDeliveryPin,
+    setPodFile,
+    milestoneLoading,
+    handleMarkDelivered,
+    handleLogMilestone,
+    handleTransporterCancel,
+  } = useLivraisonMission({ job, fetchJob });
 
   if (loading)
     return (
@@ -578,61 +247,11 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
             <JobPreview data={job} isOwner={isOwner} />
 
             {/* Accepted Transporter Info (visible when job is assigned) */}
-            {job.accepted_transporter &&
-              (job.status === "IN_PROGRESS" || isCompleted) && (
-                <div className="mt-6 bg-surface rounded-card shadow-card p-5">
-                  <h3 className="text-[14px] font-bold text-ink-700 mb-3 flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-brand-600" />
-                    {t.jobDetail.assignedTransporter}
-                  </h3>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      {/* P0-02 / P2-06: Lien profil transporteur */}
-                      <Link
-                        href={`/profile/${job.accepted_transporter.id}`}
-                        className="w-10 h-10 rounded-full bg-brand-600/10 flex items-center justify-center text-brand-600 font-bold text-sm hover:ring-2 hover:ring-brand-300 transition-all"
-                      >
-                        {(job.accepted_transporter.name || "T")[0]}
-                      </Link>
-                      <div>
-                        <Link
-                          href={`/profile/${job.accepted_transporter.id}`}
-                          className="text-sm font-medium text-neutral-900 hover:text-brand-600 hover:underline transition-colors"
-                        >
-                          {job.accepted_transporter.name}
-                        </Link>
-                        {job.accepted_transporter.phone && (
-                          <p className="text-xs text-neutral-500">
-                            <Phone
-                              className="me-1 inline h-3 w-3"
-                              aria-hidden
-                            />
-                            {job.accepted_transporter.phone}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="text-end">
-                      <p className="text-[17px] font-extrabold tracking-heading text-ink-900">
-                        {formatTND(
-                          Number(job.accepted_transporter.total_price) || 0,
-                        )}
-                      </p>
-                      <p className="text-xs text-neutral-500">
-                        {t.jobDetail.acceptedPrice}
-                      </p>
-                    </div>
-                  </div>
-                  {/* P2-06: Quick link to profile */}
-                  <Link
-                    href={`/profile/${job.accepted_transporter.id}`}
-                    className="mt-3 w-full py-2 text-sm text-brand-600 border border-brand-600/20 rounded-lg font-medium hover:bg-brand-600/5 transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    {t.jobDetail.viewFullProfile}
-                    <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
-                  </Link>
-                </div>
-              )}
+            <AcceptedTransporterCard
+              job={job}
+              isCompleted={isCompleted}
+              t={t}
+            />
           </div>
 
           {/* Sidebar: Actions */}
@@ -695,63 +314,10 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
             )}
 
             {/* Client Info Card (for transporters) */}
-            {isTransporter && job.owner && (
-              <Link
-                href={`/profile/${job.owner.id}`}
-                className="block bg-surface rounded-card shadow-card p-4 border border-neutral-200 hover:border-brand-300 hover-lift group"
-              >
-                <h3 className="text-[14px] font-bold text-ink-700 mb-3">
-                  {t.jobDetail.client}
-                </h3>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-brand-600/10 flex items-center justify-center text-brand-600 font-bold text-sm">
-                    {(job.owner.first_name || job.owner.name?.[0] || "C")[0]}
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-neutral-900 group-hover:text-brand-600 transition-colors">
-                      {job.owner.name ||
-                        `${job.owner.first_name || t.jobDetail.client} ${(job.owner.last_name || "")[0]}.`}
-                    </p>
-                    {job.owner.rating && (
-                      <div className="flex items-center gap-1 text-xs text-neutral-500">
-                        <Star className="w-3 h-3 text-warning-400 fill-warning-400" />
-                        {job.owner.rating.toFixed(1)} ·{" "}
-                        {job.owner.review_count || 0} {t.profile.reviews}
-                      </div>
-                    )}
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-neutral-300 group-hover:text-brand-500 transition-colors rtl:-scale-x-100" />
-                </div>
-              </Link>
-            )}
+            <JobClientInfoCard isTransporter={isTransporter} job={job} t={t} />
 
             {/* Route Estimation */}
-            {job.pickup_governorate && job.dropoff_governorate && (
-              <div className="bg-surface rounded-card shadow-card p-4 border border-neutral-200">
-                <h3 className="text-[14px] font-bold text-ink-700 mb-2 flex items-center gap-2">
-                  <Route className="w-4 h-4 text-brand-600" />
-                  {t.jobDetail.routeEstimation}
-                </h3>
-                <div className="flex items-center gap-4 text-sm">
-                  <div className="flex items-center gap-1 text-neutral-600">
-                    <MapPin className="w-3.5 h-3.5 text-orange-500" />
-                    {job.pickup_governorate}
-                  </div>
-                  <span className="text-neutral-400">→</span>
-                  <div className="flex items-center gap-1 text-neutral-600">
-                    <MapPin className="w-3.5 h-3.5 text-green-500" />
-                    {job.dropoff_governorate}
-                  </div>
-                </div>
-                {/* Avant accord, le serveur masque l'adresse : on le dit plutôt
-                    que de laisser croire à une annonce incomplète. */}
-                {job.addresses_masked && (
-                  <p className="mt-2 text-xs text-neutral-500">
-                    {t.jobDetail.addressesMasked}
-                  </p>
-                )}
-              </div>
-            )}
+            <RouteEstimationCard job={job} t={t} />
 
             {/* Client Actions: Offers List */}
             {showOffersList && (
@@ -803,34 +369,7 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
             />
 
             {/* Trust & Security Banner */}
-            <div className="bg-surface rounded-card shadow-card p-4 border border-neutral-200">
-              <h3 className="text-[14px] font-bold text-ink-700 mb-3 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-green-600" />
-                {t.jobDetail.trustTitle}
-              </h3>
-              <ul className="flex flex-col gap-2">
-                <li className="flex items-start gap-2 text-xs text-neutral-600">
-                  <ShieldCheck className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
-                  <span>{t.jobDetail.trustVerified}</span>
-                </li>
-                <li className="flex items-start gap-2 text-xs text-neutral-600">
-                  <Wallet className="w-3.5 h-3.5 text-brand-600 flex-shrink-0 mt-0.5" />
-                  <span>
-                    {paymentConfig.online_payment_enabled
-                      ? t.jobDetail.trustEscrow
-                      : t.jobDetail.trustCash}
-                  </span>
-                </li>
-                <li className="flex items-start gap-2 text-xs text-neutral-600">
-                  <AlertTriangle className="w-3.5 h-3.5 text-warning-500 flex-shrink-0 mt-0.5" />
-                  <span>{t.jobDetail.trustDisputes}</span>
-                </li>
-                <li className="flex items-start gap-2 text-xs text-neutral-600">
-                  <Star className="w-3.5 h-3.5 text-warning-400 flex-shrink-0 mt-0.5" />
-                  <span>{t.jobDetail.trustReviews}</span>
-                </li>
-              </ul>
-            </div>
+            <TrustSecurityBanner t={t} paymentConfig={paymentConfig} />
 
             {/* D3 — MATCHED: assigned, payment being secured */}
             {job.status === "MATCHED" && (isOwner || isAssignedTransporter) && (
@@ -893,33 +432,19 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
             )}
 
             {/* Cancel Button — visible on PUBLISHED/MATCHED for client owner */}
-            {showCancelButton && (
-              <button
-                onClick={() => setActiveDialog("cancelJob")}
-                disabled={cancelling}
-                className="flex items-center justify-center gap-2 w-full py-3 border border-neutral-300 bg-white text-neutral-700 rounded-xl text-sm font-semibold hover:bg-neutral-50 hover:border-neutral-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {cancelling ? (
-                  t.jobDetail.cancelling
-                ) : (
-                  <>
-                    <XCircle className="w-4 h-4" />
-                    {t.jobDetail.cancelThisMission}
-                  </>
-                )}
-              </button>
-            )}
+            <JobCancelButton
+              showCancelButton={showCancelButton}
+              setActiveDialog={setActiveDialog}
+              cancelling={cancelling}
+              t={t}
+            />
 
             {/* Dispute Button — visible on IN_PROGRESS or COMPLETED */}
-            {showDisputeButton && (
-              <Link
-                href={`/litiges?job=${job.id}`}
-                className="flex items-center justify-center gap-2 w-full py-3 border border-error-200 bg-error-50 text-error-700 rounded-xl text-sm font-semibold hover:bg-error-100 transition-colors"
-              >
-                <AlertTriangle className="w-4 h-4" />
-                {t.jobDetail.reportProblem}
-              </Link>
-            )}
+            <JobDisputeButton
+              showDisputeButton={showDisputeButton}
+              job={job}
+              t={t}
+            />
           </div>
         </div>
       </div>
