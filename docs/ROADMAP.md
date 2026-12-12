@@ -93,7 +93,7 @@ Aucun n'est bloquant pour le lancement. Classés par rendement.
 
 | # | Chantier | Constat |
 | --- | --- | --- |
-| T1 | Découper les gros fichiers du site | 17 fichiers dépassent 600 lignes : `TransporterProfilePage.tsx` (1 363), `admin/users/page.tsx` (1 279), `JobDetailScreen.tsx` (950)… La règle du projet est 150 à 200. |
+| T1 | Découper les gros fichiers du site | Fait le 12/12 pour les quatre pages à plusieurs composants (utilisateurs admin, missions, tableau de bord, litiges). Restent 11 pages faites d'un seul gros composant, à découper à la main : `TransporterProfilePage.tsx` (1 363), `JobDetailScreen.tsx` (950), `ClientProfilePage.tsx` (932), pages d'administration, formulaires de demande et de trajet retour |
 | ~~T2~~ | Découper les gros fichiers du serveur | Fait le 11/12 : `logistics/serializers`, `analytics/services`, `payments/services` et `logistics/views/jobs` sont des paquets de fichiers de moins de 200 lignes. Restent au-dessus de 600 : `transporti_core/views_admin.py`, `settings.py`, `trust/models.py`, `payments/views.py`, `users/views.py` |
 | ~~T3~~ | Tests de l'application `analytics` | Fait le 11/12 : 33 tests. Correctif au passage : le jour était calculé en UTC au lieu de l'heure de Tunis |
 | ~~T4~~ | Retirer le temps réel fantôme | Fait le 11/12 : `realtime_api` et `channels` retirés |
