@@ -1,80 +1,26 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  AlertCircle,
-  Lightbulb,
-  MapPin,
-  Truck,
-} from "lucide-react";
-import {
-  ApiError,
-  getApiErrorReason,
-  isClassicChannelDisabled,
-} from "@/lib/api/client";
+
+import { AlertCircle } from "lucide-react";
+
 import {
   countMatchingReturnTrips,
   estimatePrice,
-  publishJob,
 } from "@/lib/services/returnTrips";
 import { useToast } from "@/components/ui/Toast";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
-import { interpolate } from "@/lib/i18n/interpolate";
+
 import type { JobFormData } from "@/lib/types/jobs";
-import { JobTypeSelector } from "@/components/jobs/JobTypeSelector";
-import { LocationPicker } from "@/components/jobs/LocationPicker";
-import { TransportDetailsForm } from "@/components/jobs/TransportDetailsForm";
-import { MovingDetailsForm } from "@/components/jobs/MovingDetailsForm";
-import { JobPreview } from "@/components/jobs/JobPreview";
-import { urlJob } from "@/lib/routes/jobs";
 
-const STEPS = [
-  { id: "type" },
-  { id: "location" },
-  { id: "details" },
-  { id: "schedule" },
-  { id: "preview" },
-];
-
-// Délai minimum avant la date souhaitée — règle unique, affichée et validée.
-const MIN_SCHEDULE_DELAY_MS = 24 * 60 * 60 * 1000;
-
-// datetime-local attend une valeur en heure LOCALE ; toISOString() (UTC)
-// décalerait la borne d'une heure en Tunisie.
-const toLocalDatetimeValue = (date: Date) => {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-};
-
-const makeInitialFormData = (isReturnTrip: boolean): JobFormData => ({
-  job_type: (isReturnTrip ? "TRANSPORT" : null) as
-    | "TRANSPORT"
-    | "MOVING"
-    | null,
-  pickup_address: "",
-  pickup_governorate: "",
-  pickup_lat: null as number | null,
-  pickup_lng: null as number | null,
-  pickup_hint: "",
-  dropoff_address: "",
-  dropoff_governorate: "",
-  dropoff_lat: null as number | null,
-  dropoff_lng: null as number | null,
-  dropoff_hint: "",
-  description: "",
-  photos: [] as string[],
-  specifications: {},
-  scheduled_time: "",
-  price_tnd_min: "",
-  price_tnd_max: "",
-  available_capacity: "", // For return trips only
-});
+import { STEPS, makeInitialFormData } from "./newJobFormConfig";
+import { useNewJobSubmit } from "./useNewJobSubmit";
+import { buildStepRenderer } from "./buildStepRenderer";
+import NewJobProgressBar from "./NewJobProgressBar";
+import MatchingTripsBanner from "./MatchingTripsBanner";
+import NewJobActions from "./NewJobActions";
 
 export default function NewJobPage() {
   const router = useRouter();
@@ -248,141 +194,19 @@ export default function NewJobPage() {
 
   // Validation bloquante par étape — les erreurs apparaissent avant "Suivant",
   // pas au moment de la publication.
-  const validateStep = (step: number): string | null => {
-    switch (step) {
-      case 0:
-        if (!formData.job_type) return t.newJob.chooseServiceType;
-        return null;
-      case 1: {
-        const missing: string[] = [];
-        if (!formData.pickup_address.trim())
-          missing.push(t.newJob.fieldPickupAddress);
-        if (!formData.pickup_governorate)
-          missing.push(t.newJob.fieldPickupGovLower);
-        if (!formData.dropoff_address.trim())
-          missing.push(t.newJob.fieldDropoffAddress);
-        if (!formData.dropoff_governorate)
-          missing.push(t.newJob.fieldDropoffGovLower);
-        if (missing.length > 0)
-          return interpolate(t.newJob.fillFields, {
-            fields: missing.join(", "),
-          });
-        return null;
-      }
-      case 3: {
-        if (!formData.scheduled_time) return t.newJob.selectDateTime;
-        const selected = new Date(formData.scheduled_time);
-        if (selected.getTime() < Date.now() + MIN_SCHEDULE_DELAY_MS)
-          return t.newJob.dateMin24h;
-        if (
-          formData.price_tnd_min &&
-          formData.price_tnd_max &&
-          Number(formData.price_tnd_min) > Number(formData.price_tnd_max)
-        )
-          return t.newJob.budgetMinMax;
-        return null;
-      }
-      default:
-        return null;
-    }
-  };
-
-  const handleNext = () => {
-    const error = validateStep(currentStep);
-    setValidationError(error);
-    if (error) return;
-
-    if (currentStep < STEPS.length - 1) {
-      setCurrentStep(currentStep + 1);
-      window.scrollTo(0, 0);
-    } else {
-      handleSubmit();
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 0) {
-      setValidationError(null);
-      setCurrentStep(currentStep - 1);
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (loading) return;
-    setLoading(true);
-    try {
-      // Clean up data before sending
-      const payload: Record<string, any> = { ...formData };
-
-      // Round lat/lng to 6 decimal places for DecimalField compatibility
-      if (payload.pickup_lat != null)
-        payload.pickup_lat = Number(Number(payload.pickup_lat).toFixed(6));
-      if (payload.pickup_lng != null)
-        payload.pickup_lng = Number(Number(payload.pickup_lng).toFixed(6));
-      if (payload.dropoff_lat != null)
-        payload.dropoff_lat = Number(Number(payload.dropoff_lat).toFixed(6));
-      if (payload.dropoff_lng != null)
-        payload.dropoff_lng = Number(Number(payload.dropoff_lng).toFixed(6));
-
-      // Convert empty strings to null for optional DecimalFields
-      if (!payload.price_tnd_min) payload.price_tnd_min = null;
-      if (!payload.price_tnd_max) payload.price_tnd_max = null;
-
-      // Remove null lat/lng to avoid sending empty values
-      if (payload.pickup_lat == null) delete payload.pickup_lat;
-      if (payload.pickup_lng == null) delete payload.pickup_lng;
-      if (payload.dropoff_lat == null) delete payload.dropoff_lat;
-      if (payload.dropoff_lng == null) delete payload.dropoff_lng;
-
-      // Le choix de l'endpoint selon le type d'annonce vit dans le service.
-      const data = await publishJob(isReturnTrip, payload);
-
-      if (data && data.job) {
-        // Publication réussie : le brouillon n'a plus de raison d'être.
-        try {
-          localStorage.removeItem(DRAFT_KEY);
-        } catch {}
-        router.push(urlJob(data.job.id, isReturnTrip));
-      } else {
-        try {
-          localStorage.removeItem(DRAFT_KEY);
-        } catch {}
-        router.push("/jobs");
-      }
-    } catch (error: unknown) {
-      console.error("Publish Error:", error);
-
-      let errorMessage: string = t.newJob.publishGenericError;
-
-      if (isClassicChannelDisabled(error)) {
-        // Canal classique fermé côté serveur (page ouverte avant la
-        // fermeture) : sa phrase dit déjà quoi faire à la place.
-        errorMessage = getApiErrorReason(error) ?? errorMessage;
-      } else if (error instanceof ApiError && error.body) {
-        // Erreurs par champ traduites en libellés lisibles, affichées dans
-        // une bannière persistante (un toast de 4 s est illisible ici).
-        const fieldLabels = t.newJob.fieldLabels as Record<string, string>;
-        const fieldErrors = Object.entries(error.body)
-          .map(([key, val]) => {
-            const label = fieldLabels[key] || key;
-            const text = Array.isArray(val) ? val.join(", ") : String(val);
-            return `${label} : ${text}`;
-          })
-          .join(" — ");
-        errorMessage = interpolate(t.newJob.publishImpossible, {
-          errors: fieldErrors,
-        });
-      } else if (error instanceof Error && error.message) {
-        errorMessage = error.message;
-      }
-
-      setValidationError(errorMessage);
-      showToast("error", t.newJob.publishCheckForm);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { handleBack, handleNext } = useNewJobSubmit({
+    formData,
+    t,
+    currentStep,
+    setValidationError,
+    setCurrentStep,
+    loading,
+    setLoading,
+    isReturnTrip,
+    DRAFT_KEY,
+    router,
+    showToast,
+  });
 
   const updateFormData = (newData: Partial<JobFormData>) => {
     setFormData((prev) => {
@@ -398,190 +222,23 @@ export default function NewJobPage() {
     });
   };
 
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <JobTypeSelector
-            selectedType={formData.job_type}
-            onSelect={(type) => updateFormData({ job_type: type })}
-          />
-        );
-      case 1:
-        return <LocationPicker data={formData} onChange={updateFormData} />;
-      case 2:
-        return formData.job_type === "TRANSPORT" ? (
-          <TransportDetailsForm data={formData} onChange={updateFormData} />
-        ) : (
-          <MovingDetailsForm data={formData} onChange={updateFormData} />
-        );
-      case 3:
-        return (
-          <div className="flex flex-col gap-6">
-            <div>
-              <label className="label mb-[7px]">{t.newJob.dateTimeLabel}</label>
-              <input
-                type="datetime-local"
-                value={formData.scheduled_time}
-                min={toLocalDatetimeValue(
-                  new Date(Date.now() + MIN_SCHEDULE_DELAY_MS),
-                )}
-                onChange={(e) => {
-                  updateFormData({ scheduled_time: e.target.value });
-                  setValidationError(null);
-                }}
-                className={`w-full p-3 border rounded-xl focus:ring-2 focus:ring-blue-700 transition-colors ${
-                  validationError
-                    ? "border-red-400 bg-error-50"
-                    : "border-neutral-300"
-                }`}
-              />
-              {validationError ? (
-                <p className="text-sm text-error-600 mt-1 flex items-center gap-1">
-                  <AlertCircle className="w-4 h-4" />
-                  {validationError}
-                </p>
-              ) : (
-                <p className="text-sm text-neutral-500 mt-1">
-                  {t.newJob.dateTimeHint}
-                </p>
-              )}
-            </div>
-
-            {/* L5: Price estimation badge */}
-            {priceEstimate && (
-              <div className="p-3 bg-accent-50 border border-accent-200 rounded-xl flex items-center gap-3 text-sm">
-                <Lightbulb className="w-5 h-5 text-accent-600 flex-shrink-0" />
-                <div>
-                  <span className="font-semibold text-accent-800">
-                    {interpolate(t.newJob.priceEstimate, {
-                      min: priceEstimate.min,
-                      max: priceEstimate.max,
-                    })}
-                  </span>
-                  <span className="text-accent-600 ms-2 inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {interpolate(t.newJob.distanceKm, {
-                      km: priceEstimate.distance_km,
-                    })}
-                  </span>
-                </div>
-              </div>
-            )}
-            {estimateLoading && (
-              <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm text-neutral-500 animate-pulse">
-                {t.newJob.estimateLoading}
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="label mb-[7px]">
-                  {t.newJob.budgetMinShort}
-                </label>
-                <input
-                  type="number"
-                  value={formData.price_tnd_min}
-                  onChange={(e) =>
-                    updateFormData({ price_tnd_min: e.target.value })
-                  }
-                  placeholder={
-                    priceEstimate
-                      ? String(priceEstimate.min)
-                      : t.newJob.budgetOptional
-                  }
-                  className="field"
-                />
-              </div>
-              <div>
-                <label className="label mb-[7px]">
-                  {t.newJob.budgetMaxShort}
-                </label>
-                <input
-                  type="number"
-                  value={formData.price_tnd_max}
-                  onChange={(e) =>
-                    updateFormData({ price_tnd_max: e.target.value })
-                  }
-                  placeholder={
-                    priceEstimate
-                      ? String(priceEstimate.max)
-                      : t.newJob.budgetOptional
-                  }
-                  className="field"
-                />
-              </div>
-            </div>
-
-            {/* Available capacity for return trips */}
-            {isReturnTrip && (
-              <div>
-                <label className="label mb-[7px]">
-                  {t.newJob.capacityLabel}
-                </label>
-                <input
-                  type="text"
-                  value={formData.available_capacity}
-                  onChange={(e) =>
-                    updateFormData({ available_capacity: e.target.value })
-                  }
-                  placeholder={t.newJob.capacityPlaceholder}
-                  className="field"
-                />
-                <p className="text-sm text-neutral-500 mt-1">
-                  {t.newJob.capacityHint}
-                </p>
-              </div>
-            )}
-          </div>
-        );
-      case 4:
-        return <JobPreview data={formData} />;
-      default:
-        return null;
-    }
-  };
+  const renderStep = buildStepRenderer({
+    currentStep,
+    formData,
+    updateFormData,
+    t,
+    setValidationError,
+    validationError,
+    priceEstimate,
+    estimateLoading,
+    isReturnTrip,
+  });
 
   return (
     <div className=" py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between items-center mb-4">
-            {STEPS.map((step, index) => (
-              <div
-                key={step.id}
-                className="flex flex-col items-center flex-1 relative"
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold z-10 transition-colors
-                    ${
-                      index <= currentStep
-                        ? "bg-brand-600 text-white"
-                        : "bg-neutral-200 text-neutral-500"
-                    }`}
-                >
-                  {index < currentStep ? (
-                    <Check className="w-5 h-5" />
-                  ) : (
-                    index + 1
-                  )}
-                </div>
-                <span className="text-xs mt-2 text-neutral-600 hidden sm:block">
-                  {stepTitles[index]}
-                </span>
-
-                {/* Connecting Line */}
-                {index < STEPS.length - 1 && (
-                  <div
-                    className={`absolute top-4 left-1/2 w-full h-[2px] -z-0 transition-colors
-                    ${index < currentStep ? "bg-brand-600" : "bg-neutral-200"}`}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <NewJobProgressBar currentStep={currentStep} stepTitles={stepTitles} />
 
         {/* Content Card */}
         <div className="bg-surface rounded-card shadow-card p-6 sm:p-8">
@@ -617,27 +274,12 @@ export default function NewJobPage() {
           )}
 
           {/* Matching v1 (pivot) : des trajets retour existent sur ce corridor */}
-          {!isReturnTrip && (matchCount ?? 0) > 0 && (
-            <div className="mb-6 flex items-start gap-3 bg-blue-50 rounded-tile p-4">
-              <Truck className="w-5 h-5 text-blue-700 mt-0.5 flex-shrink-0" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-blue-800">
-                  {interpolate(t.newJob.matchBannerTitle, {
-                    count: matchCount as number,
-                  })}
-                </p>
-                <p className="text-xs text-blue-700 mt-0.5">
-                  {t.newJob.matchBannerDesc}
-                </p>
-              </div>
-              <Link
-                href={`/recherche?pickup_governorate=${encodeURIComponent(formData.pickup_governorate)}&dropoff_governorate=${encodeURIComponent(formData.dropoff_governorate)}`}
-                className="flex-shrink-0 px-4 py-2 bg-blue-700 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors"
-              >
-                {t.newJob.matchBannerCta}
-              </Link>
-            </div>
-          )}
+          <MatchingTripsBanner
+            isReturnTrip={isReturnTrip}
+            matchCount={matchCount}
+            t={t}
+            formData={formData}
+          />
 
           {renderStep()}
 
@@ -653,39 +295,14 @@ export default function NewJobPage() {
           )}
 
           {/* Actions */}
-          <div className="mt-8 flex justify-between pt-6 border-t">
-            <button
-              onClick={handleBack}
-              disabled={currentStep === 0 || loading}
-              className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-medium transition-colors
-                ${
-                  currentStep === 0
-                    ? "text-neutral-300 cursor-not-allowed"
-                    : "text-neutral-700 hover:bg-neutral-100"
-                }`}
-            >
-              <ChevronLeft className="w-5 h-5 rtl:-scale-x-100" />
-              {t.newJob.backBtn}
-            </button>
-
-            <button
-              data-testid="demandes-nouvelle-suivant"
-              onClick={handleNext}
-              disabled={loading || (currentStep === 0 && !formData.job_type)}
-              className="flex items-center gap-2 px-8 py-2.5 bg-brand-600 text-white rounded-lg font-medium hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                t.newJob.publishing
-              ) : currentStep === STEPS.length - 1 ? (
-                t.newJob.publishRequest
-              ) : (
-                <>
-                  {t.newJob.nextBtn}
-                  <ChevronRight className="w-5 h-5 rtl:-scale-x-100" />
-                </>
-              )}
-            </button>
-          </div>
+          <NewJobActions
+            handleBack={handleBack}
+            currentStep={currentStep}
+            loading={loading}
+            t={t}
+            handleNext={handleNext}
+            formData={formData}
+          />
         </div>
       </div>
     </div>

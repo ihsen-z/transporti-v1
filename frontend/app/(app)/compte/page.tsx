@@ -1,75 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { getMediaUrl } from "@/lib/imageUtils";
 import { useAuth } from "@/hooks/useAuth";
-import { ApiError } from "@/lib/api/client";
-import {
-  changePassword,
-  getNotificationPreferences,
-  getProfile,
-  updateLanguagePreference,
-  updateNotificationPreferences,
-  updateProfile,
-} from "@/lib/services/account";
-import {
-  User,
-  MapPin,
-  Bell,
-  Shield,
-  Save,
-  CheckCircle,
-  Eye,
-  EyeOff,
-  Lock,
-  Globe,
-  Loader2,
-  AlertCircle,
-  Pencil,
-} from "lucide-react";
+
+import { getNotificationPreferences, getProfile } from "@/lib/services/account";
+import { MapPin, Loader2, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
-
-/* -------------------------------------------------------------------------- */
-/*  Settings Page — Real API integration                                       */
-/* -------------------------------------------------------------------------- */
-
-type SettingsTab = "profile" | "notifications" | "security" | "preferences";
-
-const TABS: { id: SettingsTab; labelKey: string; icon: React.ElementType }[] = [
-  { id: "profile", labelKey: "profileTab", icon: User },
-  { id: "notifications", labelKey: "notificationsTab", icon: Bell },
-  { id: "security", labelKey: "securityTab", icon: Shield },
-  { id: "preferences", labelKey: "preferencesTab", icon: Globe },
-];
-
-const GOVERNORATES = [
-  "Tunis",
-  "Ariana",
-  "Ben Arous",
-  "Manouba",
-  "Nabeul",
-  "Zaghouan",
-  "Bizerte",
-  "Béja",
-  "Jendouba",
-  "Le Kef",
-  "Siliana",
-  "Sousse",
-  "Monastir",
-  "Mahdia",
-  "Sfax",
-  "Kairouan",
-  "Kasserine",
-  "Sidi Bouzid",
-  "Gabès",
-  "Médenine",
-  "Tataouine",
-  "Gafsa",
-  "Tozeur",
-  "Kébili",
-];
+import { type SettingsTab } from "./settingsConfig";
+import { useSettingsActions } from "./useSettingsActions";
+import SettingsTabsNav from "./SettingsTabsNav";
+import SettingsNotificationsTab from "./SettingsNotificationsTab";
+import SettingsSecurityTab from "./SettingsSecurityTab";
+import SettingsPreferencesTab from "./SettingsPreferencesTab";
 
 export default function SettingsPage() {
   const { user, updateUser } = useAuth();
@@ -161,120 +106,37 @@ export default function SettingsPage() {
   }, [fetchProfile]);
 
   // ─── Save profile to API ──────────────────────────────────────────────
-  const handleSaveProfile = async () => {
-    setSaving(true);
-    setSaveStatus("idle");
-    setErrorMessage("");
-
-    try {
-      const utilisateur = await updateProfile({
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        phone: phone.trim() || null,
-        profile: { address_summary: governorate },
-      });
-
-      // Update local auth context with new data
-      updateUser({
-        first_name: utilisateur.first_name,
-        last_name: utilisateur.last_name,
-        name: `${utilisateur.first_name} ${utilisateur.last_name}`,
-        phone: utilisateur.phone,
-      });
-
-      setSaveStatus("success");
-      setTimeout(() => setSaveStatus("idle"), 3000);
-    } catch (err) {
-      setSaveStatus("error");
-      if (err instanceof ApiError && err.body) {
-        const messages = Object.values(err.body).flat();
-        setErrorMessage(String(messages[0] || "Erreur lors de la sauvegarde."));
-      } else {
-        setErrorMessage("Erreur réseau. Veuillez réessayer.");
-      }
-      setTimeout(() => setSaveStatus("idle"), 5000);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // ─── Change Password (real API) ─────────────────────────────────────
-  const [pwSaving, setPwSaving] = useState(false);
-  const [pwStatus, setPwStatus] = useState<"idle" | "success" | "error">(
-    "idle",
-  );
-  const [pwError, setPwError] = useState("");
-
-  const handleChangePassword = async () => {
-    if (!currentPassword || !newPassword || newPassword !== confirmPassword)
-      return;
-    setPwSaving(true);
-    setPwStatus("idle");
-    setPwError("");
-
-    try {
-      await changePassword(currentPassword, newPassword);
-      setPwStatus("success");
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setTimeout(() => setPwStatus("idle"), 4000);
-    } catch (err) {
-      setPwStatus("error");
-      if (err instanceof ApiError && err.body) {
-        const msgs = Object.values(err.body).flat();
-        setPwError(String(msgs[0] || "Erreur lors du changement."));
-      } else {
-        setPwError("Erreur réseau. Veuillez réessayer.");
-      }
-      setTimeout(() => setPwStatus("idle"), 5000);
-    } finally {
-      setPwSaving(false);
-    }
-  };
-
-  // ─── Save notification preferences (real API) ────────────────────
-  const [notifSaving, setNotifSaving] = useState(false);
-  const handleSaveNotifications = async () => {
-    setNotifSaving(true);
-    setSaveStatus("idle");
-    try {
-      await updateNotificationPreferences({
-        email_enabled: notifEmail,
-        push_enabled: notifPush,
-        sms_enabled: notifSms,
-        notify_new_offer: notifNewOffer,
-        notify_offer_accepted: notifBooking,
-        notify_new_message: notifMessage,
-      });
-      setSaveStatus("success");
-      setTimeout(() => setSaveStatus("idle"), 3000);
-    } catch {
-      setSaveStatus("error");
-      setErrorMessage("Erreur lors de la sauvegarde des préférences.");
-      setTimeout(() => setSaveStatus("idle"), 4000);
-    } finally {
-      setNotifSaving(false);
-    }
-  };
-
-  // ─── Save language/currency preferences ───────────────────────────
-  const [prefsSaving, setPrefsSaving] = useState(false);
-  const handleSavePreferences = async () => {
-    setPrefsSaving(true);
-    setSaveStatus("idle");
-    try {
-      await updateLanguagePreference(language);
-      setSaveStatus("success");
-      setTimeout(() => setSaveStatus("idle"), 3000);
-    } catch {
-      setSaveStatus("error");
-      setErrorMessage("Erreur lors de la sauvegarde des préférences.");
-      setTimeout(() => setSaveStatus("idle"), 4000);
-    } finally {
-      setPrefsSaving(false);
-    }
-  };
+  const {
+    handleSaveNotifications,
+    pwStatus,
+    pwError,
+    handleChangePassword,
+    pwSaving,
+    handleSavePreferences,
+    prefsSaving,
+  } = useSettingsActions({
+    setSaving,
+    setSaveStatus,
+    setErrorMessage,
+    firstName,
+    lastName,
+    phone,
+    governorate,
+    updateUser,
+    currentPassword,
+    newPassword,
+    confirmPassword,
+    setCurrentPassword,
+    setNewPassword,
+    setConfirmPassword,
+    notifEmail,
+    notifPush,
+    notifSms,
+    notifNewOffer,
+    notifBooking,
+    notifMessage,
+    language,
+  });
 
   const Toggle = ({
     checked,
@@ -304,26 +166,11 @@ export default function SettingsPage() {
           le repeter en tete de page le disait trois fois de suite. */}
       <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
         {/* Sidebar Tabs */}
-        <div className="lg:w-56 flex-shrink-0">
-          <div className="flex lg:flex-col gap-1 bg-neutral-100 lg:bg-transparent rounded-xl lg:rounded-none p-1 lg:p-0 overflow-x-auto">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                  activeTab === tab.id
-                    ? "bg-white text-neutral-900 shadow-sm lg:bg-brand-600/5 lg:text-brand-600"
-                    : "text-neutral-500 hover:text-neutral-700 lg:hover:bg-neutral-50"
-                }`}
-              >
-                <tab.icon className="w-4 h-4" />
-                {(t.settings as unknown as Record<string, string>)[
-                  tab.labelKey
-                ] || tab.labelKey}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SettingsTabsNav
+          setActiveTab={setActiveTab}
+          activeTab={activeTab}
+          t={t}
+        />
 
         {/* Content */}
         <div className="flex-1">
@@ -424,256 +271,53 @@ export default function SettingsPage() {
           )}
 
           {/* Notifications Tab */}
-          {activeTab === "notifications" && (
-            <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-                Canaux de notification
-              </h2>
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      Email
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      Recevez les notifications par email
-                    </p>
-                  </div>
-                  <Toggle checked={notifEmail} onChange={setNotifEmail} />
-                </div>
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      Notifications push
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      Notifications dans le navigateur
-                    </p>
-                  </div>
-                  <Toggle checked={notifPush} onChange={setNotifPush} />
-                </div>
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">SMS</p>
-                    <p className="text-xs text-neutral-500">
-                      Alertes importantes par SMS
-                    </p>
-                  </div>
-                  <Toggle checked={notifSms} onChange={setNotifSms} />
-                </div>
-              </div>
-
-              <hr className="border-neutral-100" />
-
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-                Types de notification
-              </h2>
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      Nouvelles offres
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      Quand un transporteur soumet une offre
-                    </p>
-                  </div>
-                  <Toggle checked={notifNewOffer} onChange={setNotifNewOffer} />
-                </div>
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      Réservations
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      Confirmation et mises à jour
-                    </p>
-                  </div>
-                  <Toggle checked={notifBooking} onChange={setNotifBooking} />
-                </div>
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">
-                      Messages
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      Nouveaux messages reçus
-                    </p>
-                  </div>
-                  <Toggle checked={notifMessage} onChange={setNotifMessage} />
-                </div>
-              </div>
-
-              <button
-                onClick={handleSaveNotifications}
-                className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition-colors"
-              >
-                {saveStatus === "success" ? (
-                  <CheckCircle className="w-5 h-5" />
-                ) : (
-                  <Save className="w-5 h-5" />
-                )}
-                {saveStatus === "success"
-                  ? "Sauvegardé !"
-                  : "Sauvegarder les préférences"}
-              </button>
-            </div>
-          )}
+          <SettingsNotificationsTab
+            activeTab={activeTab}
+            Toggle={Toggle}
+            notifEmail={notifEmail}
+            setNotifEmail={setNotifEmail}
+            notifPush={notifPush}
+            setNotifPush={setNotifPush}
+            notifSms={notifSms}
+            setNotifSms={setNotifSms}
+            notifNewOffer={notifNewOffer}
+            setNotifNewOffer={setNotifNewOffer}
+            notifBooking={notifBooking}
+            setNotifBooking={setNotifBooking}
+            notifMessage={notifMessage}
+            setNotifMessage={setNotifMessage}
+            handleSaveNotifications={handleSaveNotifications}
+            saveStatus={saveStatus}
+          />
 
           {/* Security Tab */}
-          {activeTab === "security" && (
-            <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-                Changer le mot de passe
-              </h2>
-
-              <div>
-                <label className="label mb-[7px]">Mot de passe actuel</label>
-                <div className="relative">
-                  <input
-                    type={showPasswords ? "text" : "password"}
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="field pe-10 outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPasswords(!showPasswords)}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
-                  >
-                    {showPasswords ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label mb-[7px]">Nouveau mot de passe</label>
-                  <input
-                    type={showPasswords ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="field outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="label mb-[7px]">Confirmer</label>
-                  <input
-                    type={showPasswords ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="field outline-none"
-                  />
-                </div>
-              </div>
-
-              {newPassword &&
-                confirmPassword &&
-                newPassword !== confirmPassword && (
-                  <p className="text-sm text-error-500">
-                    Les mots de passe ne correspondent pas.
-                  </p>
-                )}
-
-              {/* Password status messages */}
-              {pwStatus === "success" && (
-                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-tile text-green-700 text-sm">
-                  <CheckCircle className="w-4 h-4 flex-shrink-0" />
-                  Mot de passe modifié avec succès !
-                </div>
-              )}
-              {pwStatus === "error" && (
-                <div className="flex items-center gap-2 p-3 bg-error-50 border border-error-200 rounded-xl text-error-700 text-sm">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  {pwError}
-                </div>
-              )}
-
-              <button
-                onClick={handleChangePassword}
-                disabled={
-                  pwSaving ||
-                  !currentPassword ||
-                  !newPassword ||
-                  newPassword !== confirmPassword
-                }
-                className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {pwSaving ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : pwStatus === "success" ? (
-                  <CheckCircle className="w-5 h-5" />
-                ) : (
-                  <Lock className="w-5 h-5" />
-                )}
-                {pwSaving
-                  ? "Mise à jour..."
-                  : pwStatus === "success"
-                    ? "Modifié !"
-                    : "Mettre à jour le mot de passe"}
-              </button>
-            </div>
-          )}
+          <SettingsSecurityTab
+            activeTab={activeTab}
+            showPasswords={showPasswords}
+            currentPassword={currentPassword}
+            setCurrentPassword={setCurrentPassword}
+            setShowPasswords={setShowPasswords}
+            newPassword={newPassword}
+            setNewPassword={setNewPassword}
+            confirmPassword={confirmPassword}
+            setConfirmPassword={setConfirmPassword}
+            pwStatus={pwStatus}
+            pwError={pwError}
+            handleChangePassword={handleChangePassword}
+            pwSaving={pwSaving}
+          />
 
           {/* Preferences Tab */}
-          {activeTab === "preferences" && (
-            <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-                Préférences
-              </h2>
-
-              <div>
-                <label className="label mb-[7px]">Langue</label>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="field outline-none"
-                >
-                  <option value="fr">Français</option>
-                  <option value="ar" disabled>
-                    العربية (Bientôt)
-                  </option>
-                  <option value="en" disabled>
-                    English (Coming soon)
-                  </option>
-                </select>
-              </div>
-
-              <div>
-                <label className="label mb-[7px]">Devise</label>
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="field outline-none"
-                >
-                  <option value="TND">Dinar Tunisien (TND)</option>
-                </select>
-              </div>
-
-              <button
-                onClick={handleSavePreferences}
-                disabled={prefsSaving}
-                className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {prefsSaving ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : saveStatus === "success" ? (
-                  <CheckCircle className="w-5 h-5" />
-                ) : (
-                  <Save className="w-5 h-5" />
-                )}
-                {prefsSaving
-                  ? "Sauvegarde..."
-                  : saveStatus === "success"
-                    ? "Sauvegardé !"
-                    : "Sauvegarder"}
-              </button>
-            </div>
-          )}
+          <SettingsPreferencesTab
+            activeTab={activeTab}
+            language={language}
+            setLanguage={setLanguage}
+            currency={currency}
+            setCurrency={setCurrency}
+            handleSavePreferences={handleSavePreferences}
+            prefsSaving={prefsSaving}
+            saveStatus={saveStatus}
+          />
         </div>
       </div>
     </div>

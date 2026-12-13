@@ -1,42 +1,24 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import {
-  ArrowUpRight,
-  Search,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  MessageSquare,
-  Ban,
-  RefreshCw,
-  X,
-  Loader2,
-  AlertTriangle,
-  Download,
-} from "lucide-react";
+
+import { ArrowUpDown, ArrowUp, ArrowDown, Download } from "lucide-react";
 import DataTable from "@/components/admin/DataTable";
 import Pagination from "@/components/admin/Pagination";
-import { JobStatusBadge } from "@/components/admin/StatusBadge";
-import { formatCurrency, formatDate } from "@/lib/format";
+
+import { formatDate } from "@/lib/format";
 import { type AdminJob } from "@/lib/services/types";
-import { cancelJob, forceJobStatus } from "@/lib/services/admin";
-import { getAdminJobsPage } from "@/lib/services/admin";
+
 import { useI18n } from "@/lib/i18n/useAppI18n";
-
-type StatusFilter =
-  | "ALL"
-  | "DRAFT"
-  | "PUBLISHED"
-  | "MATCHED"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "CANCELLED";
-
-type SortKey = "id" | "price" | "created_at" | "status";
-type SortDir = "asc" | "desc";
+import type { SortDir, SortKey, StatusFilter } from "./adminJobsTypes";
+import { useAdminJobsList } from "./useAdminJobsList";
+import { useAdminJobActions } from "./useAdminJobActions";
+import { useJobColumns } from "./useJobColumns";
+import JobsControlsBar from "./JobsControlsBar";
+import JobsStatsBar from "./JobsStatsBar";
+import JobCancelModal from "./JobCancelModal";
+import JobForceStatusModal from "./JobForceStatusModal";
 
 // Status tabs and options are now generated inside the component using translations
 
@@ -53,33 +35,14 @@ export default function AdminJobsPage() {
   const { t } = useI18n();
 
   // Server-side paginated fetch
-  const [allJobs, setAllJobs] = useState<AdminJob[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  const fetchJobs = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const page_ = await getAdminJobsPage<AdminJob>({
-        page,
-        pageSize: PAGE_SIZE,
-        status: filter !== "ALL" ? filter : undefined,
-        search: searchQuery.trim() || undefined,
-      });
-      setAllJobs(page_.items);
-      setTotalPages(page_.totalPages);
-      setTotalCount(page_.count);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Erreur de chargement"));
-    } finally {
-      setLoading(false);
-    }
-  }, [page, filter, searchQuery]);
-
-  useEffect(() => {
-    fetchJobs();
-  }, [fetchJobs]);
+  const { fetchJobs, allJobs, loading, error } = useAdminJobsList({
+    page,
+    PAGE_SIZE,
+    filter,
+    searchQuery,
+    setTotalPages,
+    setTotalCount,
+  });
 
   const refetch = fetchJobs;
 
@@ -187,210 +150,29 @@ export default function AdminJobsPage() {
   };
 
   /* ---- Action handlers ---- */
-  const openCancelModal = (job: AdminJob, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setTargetJob(job);
-    setActionReason("");
-    setShowCancelModal(true);
-  };
-
-  const openForceModal = (job: AdminJob, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setTargetJob(job);
-    setActionReason("");
-    setNewStatus("");
-    setShowForceModal(true);
-  };
-
-  const confirmCancel = async () => {
-    if (!targetJob || !actionReason.trim()) return;
-    setActionLoading(true);
-    try {
-      await cancelJob(targetJob.id, actionReason);
-      showFeedback("success", `Job #${targetJob.id} annulé avec succès.`);
-      setShowCancelModal(false);
-      refetch();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur inconnue";
-      showFeedback("error", `Échec: ${msg}`);
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const confirmForceStatus = async () => {
-    if (!targetJob || !actionReason.trim() || !newStatus) return;
-    setActionLoading(true);
-    try {
-      await forceJobStatus(targetJob.id, newStatus, actionReason);
-      showFeedback(
-        "success",
-        `Job #${targetJob.id} — statut changé en ${newStatus}.`,
-      );
-      setShowForceModal(false);
-      refetch();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur inconnue";
-      showFeedback("error", `Échec: ${msg}`);
-    } finally {
-      setActionLoading(false);
-    }
-  };
+  const { openCancelModal, openForceModal, confirmCancel, confirmForceStatus } =
+    useAdminJobActions({
+      setTargetJob,
+      setActionReason,
+      setShowCancelModal,
+      setNewStatus,
+      setShowForceModal,
+      targetJob,
+      actionReason,
+      setActionLoading,
+      showFeedback,
+      refetch,
+      newStatus,
+    });
 
   /* ---- Column definitions ---- */
-  const columns = [
-    {
-      key: "id",
-      header: "ID",
-      width: "w-16",
-      render: (job: AdminJob) => (
-        <span className="font-mono text-neutral-500 text-xs">#{job.id}</span>
-      ),
-    },
-    {
-      key: "title",
-      header: t.jobs.titleCol,
-      render: (job: AdminJob) => (
-        <div>
-          <p className="font-medium text-neutral-900 truncate max-w-[220px]">
-            {job.title || `Job #${job.id}`}
-          </p>
-          <p className="text-xs text-neutral-500">
-            {job.cityFrom || job.pickup?.split(",")[0] || "-"} →{" "}
-            {job.cityTo || job.delivery?.split(",")[0] || "-"}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "clientName",
-      header: t.jobs.client,
-      render: (job: AdminJob) => (
-        <div>
-          <p className="font-medium text-neutral-700">
-            {job.clientName || "-"}
-          </p>
-          <p className="text-xs text-neutral-400">{job.clientEmail || ""}</p>
-        </div>
-      ),
-    },
-    {
-      key: "transporterName",
-      header: t.jobs.transporter,
-      render: (job: AdminJob) =>
-        job.transporterName ? (
-          <div>
-            <p className="font-medium text-neutral-700">
-              {job.transporterName}
-            </p>
-            <p className="text-xs text-neutral-400">
-              {job.transporterEmail || ""}
-            </p>
-          </div>
-        ) : (
-          <span className="text-neutral-400 italic text-sm">
-            {t.jobs.unassigned}
-          </span>
-        ),
-    },
-    {
-      key: "status",
-      header: (
-        <button
-          onClick={() => handleSort("status")}
-          className="flex items-center cursor-pointer hover:text-brand-600 transition-colors"
-        >
-          {t.jobs.status} <SortIcon colKey="status" />
-        </button>
-      ),
-      render: (job: AdminJob) => <JobStatusBadge status={job.status} />,
-    },
-    {
-      key: "offersCount",
-      header: t.jobs.offers,
-      width: "w-20",
-      render: (job: AdminJob) => {
-        const count = job.offersCount ?? 0;
-        return (
-          <div className="flex items-center gap-1.5">
-            <MessageSquare className="w-3.5 h-3.5 text-neutral-400" />
-            <span
-              className={`font-medium text-sm ${count > 0 ? "text-brand-600" : "text-neutral-400"}`}
-            >
-              {count}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      key: "price",
-      header: (
-        <button
-          onClick={() => handleSort("price")}
-          className="flex items-center cursor-pointer hover:text-brand-600 transition-colors"
-        >
-          {t.jobs.amount} <SortIcon colKey="price" />
-        </button>
-      ),
-      render: (job: AdminJob) => (
-        <span className="font-semibold text-neutral-900">
-          {formatCurrency(job.price || 0)}
-        </span>
-      ),
-    },
-    {
-      key: "created_at",
-      header: (
-        <button
-          onClick={() => handleSort("created_at")}
-          className="flex items-center cursor-pointer hover:text-brand-600 transition-colors"
-        >
-          {t.jobs.date} <SortIcon colKey="created_at" />
-        </button>
-      ),
-      render: (job: AdminJob) => (
-        <span className="text-neutral-600 text-sm">
-          {formatDate(job.created_at)}
-        </span>
-      ),
-    },
-    {
-      key: "actions",
-      header: t.jobs.actions,
-      width: "w-32",
-      render: (job: AdminJob) => (
-        <div className="flex items-center gap-1">
-          {/* Cancel Button — only for non-cancelled, non-completed jobs */}
-          {job.status !== "CANCELLED" && job.status !== "COMPLETED" && (
-            <button
-              onClick={(e) => openCancelModal(job, e)}
-              title="Annuler ce job"
-              className="p-1.5 text-error-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"
-            >
-              <Ban className="w-4 h-4" />
-            </button>
-          )}
-          {/* Force Status Button */}
-          <button
-            onClick={(e) => openForceModal(job, e)}
-            title="Changer le statut"
-            className="p-1.5 text-warning-400 hover:text-warning-600 hover:bg-warning-50 rounded-lg transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-          {/* Detail Link */}
-          <Link
-            href={`/admin/jobs/${job.id}`}
-            className="p-1.5 text-neutral-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors inline-flex"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
-      ),
-    },
-  ];
+  const columns = useJobColumns({
+    t,
+    handleSort,
+    SortIcon,
+    openCancelModal,
+    openForceModal,
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -474,87 +256,19 @@ export default function AdminJobsPage() {
       {!loading && (
         <>
           {/* Controls: Status Tabs + Search */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            {/* Status Filter Tabs */}
-            <div className="flex flex-wrap gap-2">
-              {statusTabs.map((tab) => {
-                const isActive = filter === tab.value;
-                const count =
-                  tab.value === "ALL"
-                    ? totalCount
-                    : allJobs.filter((j) => j.status === tab.value).length;
-
-                return (
-                  <button
-                    key={tab.value}
-                    onClick={() => handleFilterChange(tab.value)}
-                    className={`
-                      px-4 py-2 rounded-lg text-sm font-medium transition-all
-                      ${
-                        isActive
-                          ? "bg-brand-600 text-white shadow-sm"
-                          : "bg-surface dark:bg-[#1e293b] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-600"
-                      }
-                    `}
-                  >
-                    {tab.label}
-                    <span
-                      className={`ms-2 px-1.5 py-0.5 rounded text-xs ${isActive ? "bg-white/20" : "bg-neutral-100 dark:bg-neutral-700"}`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Search Bar */}
-            <div className="relative">
-              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder={t.jobs.searchPlaceholder}
-                className="ps-9 pe-4 py-2 bg-surface dark:bg-[#1e293b] border border-neutral-200 dark:border-neutral-600 rounded-lg text-sm text-neutral-900 dark:text-neutral-200 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 w-full sm:w-80"
-              />
-            </div>
-          </div>
+          <JobsControlsBar
+            statusTabs={statusTabs}
+            filter={filter}
+            totalCount={totalCount}
+            allJobs={allJobs}
+            handleFilterChange={handleFilterChange}
+            searchQuery={searchQuery}
+            handleSearchChange={handleSearchChange}
+            t={t}
+          />
 
           {/* Stats Bar */}
-          <div className="bg-surface dark:bg-[#1e293b] rounded-xl border border-neutral-200 dark:border-neutral-700 p-4">
-            <div className="flex flex-wrap gap-6 text-sm">
-              <div>
-                <span className="text-neutral-500 dark:text-neutral-400">
-                  {t.jobs.totalDisplayed}:
-                </span>
-                <span className="ms-2 font-semibold text-neutral-900 dark:text-white">
-                  {filteredJobs.length} jobs
-                </span>
-              </div>
-              <div>
-                <span className="text-neutral-500 dark:text-neutral-400">
-                  {t.jobs.totalValue}:
-                </span>
-                <span className="ms-2 font-semibold text-neutral-900 dark:text-white">
-                  {formatCurrency(
-                    filteredJobs.reduce((sum, j) => sum + (j.price || 0), 0),
-                  )}
-                </span>
-              </div>
-              <div>
-                <span className="text-neutral-500 dark:text-neutral-400">
-                  {t.jobs.totalOffers}:
-                </span>
-                <span className="ms-2 font-semibold text-brand-600 dark:text-brand-400">
-                  {filteredJobs.reduce(
-                    (sum, j) => sum + (j.offersCount || 0),
-                    0,
-                  )}
-                </span>
-              </div>
-            </div>
-          </div>
+          <JobsStatsBar t={t} filteredJobs={filteredJobs} />
 
           {/* Jobs Table */}
           <DataTable
@@ -576,145 +290,31 @@ export default function AdminJobsPage() {
       )}
 
       {/* ---------- Cancel Modal ---------- */}
-      {showCancelModal && targetJob && (
-        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-error-100 flex items-center justify-center">
-                  <Ban className="w-5 h-5 text-error-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-neutral-900 dark:text-white">
-                    {t.jobs.cancelJob} #{targetJob.id}
-                  </h3>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    {targetJob.title || `Job #${targetJob.id}`} — Statut actuel:{" "}
-                    {targetJob.status}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowCancelModal(false)}
-                className="p-1 hover:bg-neutral-100 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-6 flex flex-col gap-4">
-              <div className="bg-error-50 border border-error-200 rounded-xl p-3 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-error-500 mt-0.5 flex-shrink-0" />
-                <p className="text-sm text-error-700">{t.jobs.cancelWarning}</p>
-              </div>
-              <div>
-                <label className="label mb-[7px]">
-                  {t.jobs.cancelReason} *
-                </label>
-                <textarea
-                  value={actionReason}
-                  onChange={(e) => setActionReason(e.target.value)}
-                  placeholder={t.jobs.cancelReasonPlaceholder}
-                  className="w-full border border-neutral-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 resize-none"
-                  rows={3}
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line dark:border-neutral-700 bg-neutral-50 dark:bg-[#0f172a]">
-              <button
-                onClick={() => setShowCancelModal(false)}
-                className="px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                onClick={confirmCancel}
-                disabled={!actionReason.trim() || actionLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-error-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
-              >
-                {actionLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {t.jobs.confirmCancel}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <JobCancelModal
+        showCancelModal={showCancelModal}
+        targetJob={targetJob}
+        t={t}
+        setShowCancelModal={setShowCancelModal}
+        actionReason={actionReason}
+        setActionReason={setActionReason}
+        confirmCancel={confirmCancel}
+        actionLoading={actionLoading}
+      />
 
       {/* ---------- Force Status Modal ---------- */}
-      {showForceModal && targetJob && (
-        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-warning-100 flex items-center justify-center">
-                  <RefreshCw className="w-5 h-5 text-warning-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-neutral-900 dark:text-white">
-                    {t.jobs.changeStatus} — Job #{targetJob.id}
-                  </h3>
-                  <p className="text-xs text-neutral-500">
-                    {t.jobs.currentStatus}:{" "}
-                    <span className="font-medium">{targetJob.status}</span>
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowForceModal(false)}
-                className="p-1 hover:bg-neutral-100 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-6 flex flex-col gap-4">
-              <div>
-                <label className="label mb-[7px]">{t.jobs.newStatus} *</label>
-                <select
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                  className="w-full border border-neutral-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
-                >
-                  <option value="">{t.jobs.selectStatus}</option>
-                  {STATUS_OPTIONS.filter(
-                    (s) => s.value !== targetJob.status,
-                  ).map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="label mb-[7px]">
-                  {t.jobs.justification} *
-                </label>
-                <textarea
-                  value={actionReason}
-                  onChange={(e) => setActionReason(e.target.value)}
-                  placeholder={t.jobs.justificationPlaceholder}
-                  className="w-full border border-neutral-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 resize-none"
-                  rows={3}
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line dark:border-neutral-700 bg-neutral-50 dark:bg-[#0f172a]">
-              <button
-                onClick={() => setShowForceModal(false)}
-                className="px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                onClick={confirmForceStatus}
-                disabled={!actionReason.trim() || !newStatus || actionLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
-              >
-                {actionLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {t.jobs.applyChange}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <JobForceStatusModal
+        showForceModal={showForceModal}
+        targetJob={targetJob}
+        t={t}
+        setShowForceModal={setShowForceModal}
+        newStatus={newStatus}
+        setNewStatus={setNewStatus}
+        STATUS_OPTIONS={STATUS_OPTIONS}
+        actionReason={actionReason}
+        setActionReason={setActionReason}
+        confirmForceStatus={confirmForceStatus}
+        actionLoading={actionLoading}
+      />
     </div>
   );
 }
