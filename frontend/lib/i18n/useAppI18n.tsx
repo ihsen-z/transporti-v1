@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import { fr, type AppLocale } from "./locales/fr";
 import { setCurrentLocale } from "./currentLocale";
 
@@ -8,6 +14,8 @@ export type { AppLocale };
 // Union of both dictionaries (the `ar` import is type-only — erased at build
 // time, so it does not defeat the code-splitting of the Arabic chunk).
 export type AppTranslationKeys = typeof fr | typeof import("./locales/ar").ar;
+/** Textes de la section administration, tels que `useI18n()` les rend. */
+export type AdminTranslationKeys = (typeof fr)["admin"];
 
 /* -------------------------------------------------------------------------- */
 /*  Context                                                                    */
@@ -87,7 +95,9 @@ export function AppI18nProvider({ children }: { children: React.ReactNode }) {
     } else {
       setDict(fr);
     }
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [locale]);
 
   // Apply dir/lang + sync the non-React locale (lib/format.ts) on every change.
@@ -101,13 +111,19 @@ export function AppI18nProvider({ children }: { children: React.ReactNode }) {
     setLocaleState(newLocale);
     try {
       localStorage.setItem(APP_LOCALE_KEY, newLocale);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   const toggleLocale = useCallback(() => {
     setLocaleState((prev) => {
       const next = prev === "fr" ? "ar" : "fr";
-      try { localStorage.setItem(APP_LOCALE_KEY, next); } catch { /* ignore */ }
+      try {
+        localStorage.setItem(APP_LOCALE_KEY, next);
+      } catch {
+        /* ignore */
+      }
       return next;
     });
   }, []);
@@ -116,7 +132,9 @@ export function AppI18nProvider({ children }: { children: React.ReactNode }) {
   const isRTL = dir === "rtl";
 
   return (
-    <AppI18nContext.Provider value={{ locale, t: dict, setLocale, toggleLocale, dir, isRTL }}>
+    <AppI18nContext.Provider
+      value={{ locale, t: dict, setLocale, toggleLocale, dir, isRTL }}
+    >
       {children}
     </AppI18nContext.Provider>
   );

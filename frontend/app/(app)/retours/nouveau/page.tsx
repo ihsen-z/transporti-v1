@@ -1,116 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import {
-  ApiError,
-  getApiErrorCode,
-  getApiErrorReason,
-  isKycRequired,
-} from "@/lib/api/client";
-import { publishReturnTrip } from "@/lib/services/returnTrips";
+
 import { useToast } from "@/components/ui/Toast";
-import {
-  RotateCcw,
-  MapPin,
-  ArrowRight,
-  Calendar,
-  Truck,
-  Package,
-  Send,
-  ChevronLeft,
-  Loader2,
-  CheckCircle,
-  Info,
-  Banknote,
-} from "lucide-react";
+import { RotateCcw, Truck, ChevronLeft, CheckCircle, Info } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { useVehiclePrefill, libelleCapacite } from "@/hooks/useVehiclePrefill";
 import { urlJob } from "@/lib/routes/jobs";
-
-/* ------------------------------------------------------------------ */
-/*  24 Gouvernorats de Tunisie                                         */
-/* ------------------------------------------------------------------ */
-const GOVERNORATES = [
-  "Tunis",
-  "Ariana",
-  "Ben Arous",
-  "Manouba",
-  "Nabeul",
-  "Zaghouan",
-  "Bizerte",
-  "Béja",
-  "Jendouba",
-  "Kef",
-  "Siliana",
-  "Sousse",
-  "Monastir",
-  "Mahdia",
-  "Sfax",
-  "Kairouan",
-  "Kasserine",
-  "Sidi Bouzid",
-  "Gabès",
-  "Medenine",
-  "Tataouine",
-  "Gafsa",
-  "Tozeur",
-  "Kebili",
-];
-
-/**
- * Retrouve un gouvernorat de la liste à partir d'une valeur externe.
- *
- * Le backend stocke `pickup_governorate` en texte libre : rien ne garantit que
- * « Gabès » y soit accentué, ni que la casse corresponde. Une comparaison
- * stricte échouerait **silencieusement** — le formulaire s'ouvrirait vide et
- * l'amorce de fin de mission (T4.4) perdrait tout son intérêt, sans erreur
- * visible pour le diagnostiquer.
- *
- * On compare donc sur une forme normalisée : accents retirés, casse ignorée.
- * Retourne la valeur canonique de la liste, ou null si rien ne correspond.
- */
-function resoudreGouvernorat(valeur: string | null): string | null {
-  if (!valeur) return null;
-  const cible = valeur.trim();
-  if (!cible) return null;
-  // `sensitivity: "base"` ignore à la fois la casse et les accents. Préféré à
-  // une normalisation NFD suivie d'un filtre de diacritiques : cette dernière
-  // s'écrit avec des caractères combinants invisibles dans le source, qu'une
-  // manipulation d'encodage casserait sans que rien ne le signale.
-  return (
-    GOVERNORATES.find(
-      (g) => g.localeCompare(cible, "fr", { sensitivity: "base" }) === 0,
-    ) ?? null
-  );
-}
-
-/**
- * Date de départ pour un choix rapide, au format de `<input datetime-local>`.
- *
- * `joursApres = 0` signifie « aujourd'hui », et vaut **maintenant + 3 heures**,
- * pas 8 h du matin.
- *
- * Défaut trouvé en recette le 27/08 : la première version posait 8 h 00, une
- * heure déjà passée pour quiconque publie après le petit matin. Le champ la
- * refusait (son `min` est maintenant + 2 h) et la publication échouait en
- * silence. Or c'est précisément le cas d'usage visé — un transporteur qui vient
- * de livrer et rentre maintenant, souvent en fin de journée.
- *
- * Les jours suivants partent à 8 h : là, le matin est bien à venir.
- */
-function dateDepartRapide(joursApres: number): string {
-  const d = new Date();
-  if (joursApres === 0) {
-    d.setHours(d.getHours() + 3, 0, 0, 0);
-  } else {
-    d.setDate(d.getDate() + joursApres);
-    d.setHours(8, 0, 0, 0);
-  }
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+import { dateDepartRapide, resoudreGouvernorat } from "./returnTripFormConfig";
+import { useReturnTripSubmit } from "./useReturnTripSubmit";
+import ReturnTripRouteSection from "./ReturnTripRouteSection";
+import ReturnTripDateSection from "./ReturnTripDateSection";
+import ReturnTripVehicleSection from "./ReturnTripVehicleSection";
+import ReturnTripCapacitySection from "./ReturnTripCapacitySection";
+import ReturnTripSubmitBar from "./ReturnTripSubmitBar";
 
 /* ------------------------------------------------------------------ */
 /*  Types de véhicules tunisiens                                       */
@@ -206,126 +111,28 @@ export default function ReturnTripPage() {
   // appliquée à la capacité du véhicule. Reste `null` quand le profil ne porte
   // pas la donnée — on n'invente jamais un chiffre, et le volume n'est jamais
   // déduit du poids.
-  const capaciteStructuree = (): {
-    kg: number | null;
-    m3: number | null;
-  } => {
-    if (partCapacite === null) return { kg: null, m3: null };
-    const facteur = partCapacite === "tout" ? 1 : 0.5;
-    return {
-      kg:
-        vehicule.capaciteKg !== null
-          ? Math.round(vehicule.capaciteKg * facteur * 10) / 10
-          : null,
-      m3:
-        vehicule.capaciteM3 !== null
-          ? Math.round(vehicule.capaciteM3 * facteur * 100) / 100
-          : null,
-    };
-  };
-
-  // Sprint 5 — reverse matching: open classic requests on the corridor,
-  // returned by the creation endpoint and shown on the success screen.
-  const [matchingRequests, setMatchingRequests] = useState<
-    {
-      id: number;
-      pickup_address: string;
-      dropoff_address: string;
-      scheduled_time?: string;
-      price_tnd_min?: string | number | null;
-      price_tnd_max?: string | number | null;
-    }[]
-  >([]);
-  const [matchingCount, setMatchingCount] = useState(0);
-
-  const update = (field: string, value: string) => {
-    setForm((p) => ({ ...p, [field]: value }));
-  };
-
-  // Minimum date = 2h from now (more flexible for return trips)
-  const minDate = new Date(Date.now() + 2 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 16);
-
-  const canSubmit =
-    form.pickup_governorate &&
-    form.dropoff_governorate &&
-    form.scheduled_time &&
-    form.vehicle_type &&
-    form.pickup_governorate !== form.dropoff_governorate;
-
-  const handleSubmit = async () => {
-    if (!canSubmit || submitting) return;
-    setSubmitting(true);
-
-    try {
-      const payload: Record<string, unknown> = {
-        job_type: "TRANSPORT",
-        pickup_address:
-          form.pickup_address || `Centre ${form.pickup_governorate}`,
-        pickup_governorate: form.pickup_governorate,
-        dropoff_address:
-          form.dropoff_address || `Centre ${form.dropoff_governorate}`,
-        dropoff_governorate: form.dropoff_governorate,
-        scheduled_time: new Date(form.scheduled_time).toISOString(),
-        available_capacity: `${VEHICLE_TYPES.find((v) => v.value === form.vehicle_type)?.label || form.vehicle_type} — ${form.available_capacity || "Capacité non précisée"}`,
-        specifications: { vehicle_type: form.vehicle_type },
-        description: form.description || "",
-        instant_booking: instantBooking,
-      };
-
-      // B-2 (lot 1) — capacité structurée, en plus du libellé texte ci-dessus
-      // qui reste la description lisible. Envoyée seulement quand elle est
-      // réellement connue : un 0 rendrait le trajet invisible au matching.
-      const { kg, m3 } = capaciteStructuree();
-      if (kg !== null) payload.available_capacity_kg = kg;
-      if (m3 !== null) payload.available_capacity_m3 = m3;
-
-      if (form.price_tnd_min)
-        payload.price_tnd_min = parseFloat(form.price_tnd_min);
-
-      const created =
-        await publishReturnTrip<(typeof matchingRequests)[number]>(payload);
-      setSuccess(true);
-      showToast("success", t.successMsg);
-
-      // Sprint 5 — reverse matching: show open requests on this corridor
-      const reqs = created?.matching_requests ?? [];
-      setMatchingRequests(reqs);
-      setMatchingCount(created?.matching_requests_count ?? reqs.length);
-      // Auto-redirect only when there is nothing to monetize right away.
-      // Destination : l'inventaire (T1.3), pour que le transporteur voie son
-      // trajet en ligne et puisse le gérer. Pointait vers /jobs tant que
-      // l'inventaire n'existait pas.
-      if (!reqs.length) {
-        setTimeout(() => router.push("/retours"), 2000);
-      }
-    } catch (e) {
-      if (e instanceof ApiError && e.body) {
-        // Refus à code stable (KYC_REQUIRED, COMMISSION_DEBT_LIMIT) : le motif
-        // lisible du serveur, pas la liste brute de tous les champs du corps.
-        // KYC manquant : lien direct vers la page des documents.
-        const msg = getApiErrorCode(e)
-          ? (getApiErrorReason(e) ?? t.errorPub)
-          : typeof e.body === "object"
-            ? Object.values(e.body as Record<string, string[]>)
-                .flat()
-                .join(", ")
-            : String(e.body);
-        showToast(
-          "error",
-          msg,
-          isKycRequired(e)
-            ? { label: allT.common.kycLink, href: "/documents" }
-            : undefined,
-        );
-      } else {
-        showToast("error", t.errorPub);
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const {
+    matchingRequests,
+    matchingCount,
+    update,
+    minDate,
+    handleSubmit,
+    canSubmit,
+  } = useReturnTripSubmit({
+    partCapacite,
+    vehicule,
+    setForm,
+    form,
+    submitting,
+    setSubmitting,
+    VEHICLE_TYPES,
+    instantBooking,
+    setSuccess,
+    showToast,
+    t,
+    router,
+    allT,
+  });
 
   /* ------------------------------------------------------------------ */
   /*  Success state                                                      */
@@ -446,273 +253,35 @@ export default function ReturnTripPage() {
         )}
 
         {/* ---------- Section 1: Itinéraire ---------- */}
-        <div className="p-6 border-b border-line">
-          <h3 className="text-[14px] font-bold text-ink-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-blue-600" />
-            {t.sectionRoute}
-          </h3>
-
-          <div className="flex items-center gap-3">
-            {/* Départ */}
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-neutral-500 mb-1.5">
-                {t.pickupGov}
-              </label>
-              <select
-                data-testid="retours-nouveau-depart"
-                value={form.pickup_governorate}
-                onChange={(e) => update("pickup_governorate", e.target.value)}
-                className="field focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none transition-all appearance-none cursor-pointer"
-              >
-                <option value="">{t.chooseGov}</option>
-                {GOVERNORATES.map((g) => (
-                  <option
-                    key={g}
-                    value={g}
-                    disabled={g === form.dropoff_governorate}
-                  >
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Arrow */}
-            <div className="pt-5 flex-shrink-0">
-              <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center">
-                <ArrowRight className="w-4 h-4 text-blue-700 rtl:-scale-x-100" />
-              </div>
-            </div>
-
-            {/* Destination */}
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-neutral-500 mb-1.5">
-                {t.dropoffGov}
-              </label>
-              <select
-                data-testid="retours-nouveau-arrivee"
-                value={form.dropoff_governorate}
-                onChange={(e) => update("dropoff_governorate", e.target.value)}
-                className="field focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none transition-all appearance-none cursor-pointer"
-              >
-                <option value="">{t.chooseGov}</option>
-                {GOVERNORATES.map((g) => (
-                  <option
-                    key={g}
-                    value={g}
-                    disabled={g === form.pickup_governorate}
-                  >
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Same governorate error */}
-          {form.pickup_governorate &&
-            form.dropoff_governorate &&
-            form.pickup_governorate === form.dropoff_governorate && (
-              <p className="text-xs text-error-500 mt-2 flex items-center gap-1">
-                <Info className="w-3 h-3" /> {t.sameGovError}
-              </p>
-            )}
-
-          {/* Optional address details */}
-          <div className="grid grid-cols-2 gap-3 mt-3">
-            <input
-              type="text"
-              value={form.pickup_address}
-              onChange={(e) => update("pickup_address", e.target.value)}
-              placeholder={t.pickupAddr}
-              className="px-3 py-2 border border-neutral-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none"
-            />
-            <input
-              type="text"
-              value={form.dropoff_address}
-              onChange={(e) => update("dropoff_address", e.target.value)}
-              placeholder={t.dropoffAddr}
-              className="px-3 py-2 border border-neutral-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none"
-            />
-          </div>
-        </div>
+        <ReturnTripRouteSection t={t} form={form} update={update} />
 
         {/* ---------- Section 2: Date ---------- */}
-        <div className="p-6 border-b border-line">
-          <h3 className="text-[14px] font-bold text-ink-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-blue-600" />
-            {t.sectionWhen}
-          </h3>
-          {/* T1.2 — saisie 3 : choix tactile plutôt que calendrier. Un
-              calendrier pour « je rentre aujourd'hui » est une friction pure. */}
-          <div className="flex gap-2 mb-3">
-            {(
-              [
-                { cle: "aujourdhui", label: "Aujourd'hui", jours: 0 },
-                { cle: "demain", label: "Demain", jours: 1 },
-              ] as const
-            ).map((choix) => (
-              <button
-                key={choix.cle}
-                type="button"
-                data-testid={`retours-nouveau-date-${choix.cle}`}
-                onClick={() =>
-                  update("scheduled_time", dateDepartRapide(choix.jours))
-                }
-                className="flex-1 px-3 py-2.5 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-700 hover:border-blue-500 hover:bg-blue-50 focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
-              >
-                {choix.label}
-              </button>
-            ))}
-          </div>
-          <input
-            type="datetime-local"
-            data-testid="retours-nouveau-date-autre"
-            value={form.scheduled_time}
-            min={minDate}
-            onChange={(e) => update("scheduled_time", e.target.value)}
-            className="field focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none transition-all"
-          />
-          <p className="text-xs text-neutral-400 mt-1.5">{t.whenHint}</p>
-        </div>
+        <ReturnTripDateSection
+          t={t}
+          update={update}
+          form={form}
+          minDate={minDate}
+        />
 
         {/* ---------- Section 3: Véhicule ---------- */}
-        <div className="p-6 border-b border-line">
-          <h3 className="text-[14px] font-bold text-ink-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Truck className="w-4 h-4 text-blue-600" />
-            {t.sectionVehicle}
-          </h3>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {VEHICLE_TYPES.map((vt) => (
-              <button
-                key={vt.value}
-                type="button"
-                onClick={() => update("vehicle_type", vt.value)}
-                className={`text-start px-3.5 py-3 rounded-xl border-2 transition-all duration-200 ${
-                  form.vehicle_type === vt.value
-                    ? "border-blue-600 bg-blue-50 shadow-sm shadow-blue-100"
-                    : "border-neutral-100 hover:border-neutral-200 hover:bg-neutral-50"
-                }`}
-              >
-                <div
-                  className={`text-sm font-semibold ${form.vehicle_type === vt.value ? "text-blue-700" : "text-neutral-700"}`}
-                >
-                  {vt.label}
-                </div>
-                <div className="text-[11px] text-neutral-400 mt-0.5">
-                  {vt.desc}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+        <ReturnTripVehicleSection
+          t={t}
+          VEHICLE_TYPES={VEHICLE_TYPES}
+          update={update}
+          form={form}
+        />
 
         {/* ---------- Section 4: Capacité & Prix ---------- */}
-        <div className="p-6 border-b border-line">
-          <h3 className="text-[14px] font-bold text-ink-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Package className="w-4 h-4 text-blue-600" />
-            {t.sectionCapacity}
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-neutral-500 mb-1.5">
-                {t.capacityLabel}
-              </label>
-              {/* T1.2 — saisie 4 : la place restante par choix tactile. Les
-                  parts sont appliquées à la capacité du profil, ce qui évite au
-                  transporteur de calculer un tonnage restant de tête. Le champ
-                  texte reste disponible pour préciser librement. */}
-              {vehicule.disponible && (
-                <div className="flex gap-2 mb-2">
-                  {(
-                    [
-                      { cle: "tout", label: "Tout le camion" },
-                      { cle: "moitie", label: "La moitié" },
-                    ] as const
-                  ).map((choix) => (
-                    <button
-                      key={choix.cle}
-                      type="button"
-                      data-testid={`retours-nouveau-capacite-${choix.cle}`}
-                      onClick={() => {
-                        setPartCapacite(choix.cle);
-                        const facteur = choix.cle === "tout" ? 1 : 0.5;
-                        const morceaux: string[] = [];
-                        if (vehicule.capaciteKg !== null) {
-                          morceaux.push(
-                            `${Math.round(vehicule.capaciteKg * facteur * 10) / 10} kg`,
-                          );
-                        }
-                        if (vehicule.capaciteM3 !== null) {
-                          morceaux.push(
-                            `${Math.round(vehicule.capaciteM3 * facteur * 100) / 100} m³`,
-                          );
-                        }
-                        update(
-                          "available_capacity",
-                          morceaux.join(" · ") || choix.label,
-                        );
-                      }}
-                      className={`flex-1 px-3 py-2.5 rounded-xl border text-sm font-medium transition-all focus:ring-2 focus:ring-blue-600/20 outline-none ${
-                        partCapacite === choix.cle
-                          ? "border-blue-500 bg-blue-50 text-blue-700"
-                          : "border-neutral-200 text-neutral-700 hover:border-blue-500 hover:bg-blue-50"
-                      }`}
-                    >
-                      {choix.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <input
-                type="text"
-                data-testid="retours-nouveau-capacite-preciser"
-                value={form.available_capacity}
-                onChange={(e) => {
-                  // Une saisie libre reprend la main : on cesse de déduire la
-                  // capacité structurée d'une part, faute de savoir la lire.
-                  setPartCapacite(null);
-                  update("available_capacity", e.target.value);
-                }}
-                placeholder={t.capacityPlaceholder}
-                className="field focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-neutral-500 mb-1.5 flex items-center gap-1">
-                <Banknote className="w-3.5 h-3.5" />
-                {t.priceLabel}
-              </label>
-              <input
-                type="number"
-                value={form.price_tnd_min}
-                onChange={(e) => update("price_tnd_min", e.target.value)}
-                placeholder={t.pricePlaceholder}
-                className="field focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 outline-none"
-              />
-            </div>
-          </div>
-
-          {/* D11 — instant booking opt-in */}
-          <label className="mt-4 flex items-start gap-3 p-3 bg-warning-50 rounded-tile cursor-pointer">
-            <input
-              type="checkbox"
-              checked={instantBooking}
-              onChange={(e) => setInstantBooking(e.target.checked)}
-              className="mt-0.5 rounded"
-            />
-            <span className="text-sm text-neutral-700">
-              <span className="font-semibold block">
-                {t.instantBookingLabel}
-              </span>
-              <span className="text-xs text-neutral-500">
-                {t.instantBookingHint}
-              </span>
-            </span>
-          </label>
-        </div>
+        <ReturnTripCapacitySection
+          t={t}
+          vehicule={vehicule}
+          setPartCapacite={setPartCapacite}
+          update={update}
+          partCapacite={partCapacite}
+          form={form}
+          instantBooking={instantBooking}
+          setInstantBooking={setInstantBooking}
+        />
 
         {/* ---------- Section 5: Note (optional) ---------- */}
         <div className="p-6">
@@ -731,33 +300,12 @@ export default function ReturnTripPage() {
       </div>
 
       {/* ============ SUBMIT ============ */}
-      <div className="mt-6 flex items-center justify-between">
-        <Link
-          href="/jobs"
-          className="text-sm text-neutral-400 hover:text-neutral-600 transition-colors"
-        >
-          {t.btnCancel}
-        </Link>
-
-        <button
-          data-testid="retours-nouveau-submit"
-          onClick={handleSubmit}
-          disabled={!canSubmit || submitting}
-          className="relative inline-flex items-center gap-2 px-8 py-3.5 bg-blue-700 text-white rounded-xl font-semibold text-sm shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0"
-        >
-          {submitting ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {t.btnPublishing}
-            </>
-          ) : (
-            <>
-              <Send className="w-4 h-4" />
-              {t.btnPublish}
-            </>
-          )}
-        </button>
-      </div>
+      <ReturnTripSubmitBar
+        t={t}
+        handleSubmit={handleSubmit}
+        canSubmit={canSubmit}
+        submitting={submitting}
+      />
 
       {/* Missing fields helper */}
       {!canSubmit && form.pickup_governorate && (
