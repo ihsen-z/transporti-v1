@@ -94,7 +94,7 @@ Aucun n'est bloquant pour le lancement. Classés par rendement.
 | # | Chantier | Constat |
 | --- | --- | --- |
 | ~~T1~~ | Découper les gros fichiers du site | Fait du 12 au 13/12 : les dix-sept pages de plus de 600 lignes sont découpées en composants et en fonctions voisines. Plus aucune page ne dépasse 330 lignes, hors `JobDetailScreen.tsx` (475) et `UserDetailDrawer.tsx` (433). Les deux dictionnaires de traduction (2 400 à 2 600 lignes) sont des données et restent entiers |
-| ~~T2~~ | Découper les gros fichiers du serveur | Fait le 11/12 : `logistics/serializers`, `analytics/services`, `payments/services` et `logistics/views/jobs` sont des paquets de fichiers de moins de 200 lignes. Restent au-dessus de 600 : `transporti_core/views_admin.py`, `settings.py`, `trust/models.py`, `payments/views.py`, `users/views.py` |
+| ~~T2~~ | Découper les gros fichiers du serveur | Fait le 11/12 : `logistics/serializers`, `analytics/services`, `payments/services` et `logistics/views/jobs` sont des paquets de fichiers de moins de 200 lignes. `transporti_core/views_admin`, `payments/views`, `users/views` et `trust/models` ont suivi le 14/12. Seul `settings.py` (801 lignes) reste entier, par choix : ses instructions dépendent de leur ordre et gardent la production, le découper ferait courir un risque sans gain de lecture |
 | ~~T3~~ | Tests de l'application `analytics` | Fait le 11/12 : 33 tests. Correctif au passage : le jour était calculé en UTC au lieu de l'heure de Tunis |
 | ~~T4~~ | Retirer le temps réel fantôme | Fait le 11/12 : `realtime_api` et `channels` retirés |
 | T5 | Traduire ce qui reste en français seul | Notifications push, e-mails, canal classique fermé |
