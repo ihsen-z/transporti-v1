@@ -139,11 +139,31 @@ export function isExpired(trajet: ReturnTrip): boolean {
   return new Date(trajet.scheduled_time).getTime() < Date.now();
 }
 
-/** Jours restants avant expiration. Négatif si déjà expiré. */
-export function daysUntilExpiry(trajet: ReturnTrip): number {
+/**
+ * Jours de calendrier avant le départ : 0 = aujourd'hui, 1 = demain.
+ * Négatif si le jour est passé.
+ *
+ * On compare des JOURS, pas des durées : arrondir un écart en heures faisait
+ * dire « expire aujourd'hui » d'un trajet qui part demain matin.
+ */
+export function daysUntilExpiry(
+  trajet: ReturnTrip,
+  maintenant: Date = new Date(),
+): number {
   const millisecondesParJour = 24 * 60 * 60 * 1000;
-  const ecart = new Date(trajet.scheduled_time).getTime() - Date.now();
-  return Math.ceil(ecart / millisecondesParJour);
+  const depart = new Date(trajet.scheduled_time);
+  // Minuit local de chaque jour ; l'arrondi absorbe l'heure d'été éventuelle.
+  const jourDepart = new Date(
+    depart.getFullYear(),
+    depart.getMonth(),
+    depart.getDate(),
+  ).getTime();
+  const jourCourant = new Date(
+    maintenant.getFullYear(),
+    maintenant.getMonth(),
+    maintenant.getDate(),
+  ).getTime();
+  return Math.round((jourDepart - jourCourant) / millisecondesParJour);
 }
 
 /**

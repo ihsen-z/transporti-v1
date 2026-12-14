@@ -6,7 +6,7 @@ import { getMediaUrl } from "@/lib/imageUtils";
 import { useAuth } from "@/hooks/useAuth";
 
 import { getNotificationPreferences, getProfile } from "@/lib/services/account";
-import { MapPin, Loader2, Pencil } from "lucide-react";
+import { AlertCircle, MapPin, Loader2, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { type SettingsTab } from "./settingsConfig";
@@ -17,7 +17,7 @@ import SettingsSecurityTab from "./SettingsSecurityTab";
 import SettingsPreferencesTab from "./SettingsPreferencesTab";
 
 export default function SettingsPage() {
-  const { user, updateUser } = useAuth();
+  const { user } = useAuth();
   const { t } = useAppI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
 
@@ -31,7 +31,6 @@ export default function SettingsPage() {
 
   // Status indicators
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">(
     "idle",
   );
@@ -115,14 +114,8 @@ export default function SettingsPage() {
     handleSavePreferences,
     prefsSaving,
   } = useSettingsActions({
-    setSaving,
     setSaveStatus,
     setErrorMessage,
-    firstName,
-    lastName,
-    phone,
-    governorate,
-    updateUser,
     currentPassword,
     newPassword,
     confirmPassword,
@@ -174,6 +167,17 @@ export default function SettingsPage() {
 
         {/* Content */}
         <div className="flex-1">
+          {/* Un enregistrement refusé doit se voir : sans ce bandeau, le
+              bouton revenait à son état de repos sans rien dire. */}
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2 bg-error-50 rounded-tile p-3 text-sm text-error-700"
+            >
+              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
           {activeTab === "profile" && (
             <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
               <div className="flex items-center justify-between">

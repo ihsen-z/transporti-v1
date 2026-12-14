@@ -2098,6 +2098,8 @@ export const fr = {
     empty:
       "Aucun retour en ligne. Publiez le trajet que vous faites déjà : les clients du corridor le verront.",
     expiresIn: "expire dans {n} j",
+    expiresToday: "expire aujourd'hui",
+    expiresTomorrow: "expire demain",
     manageOne: "Gérer mon retour",
     manageMany: "Gérer mes {n} retours",
   },

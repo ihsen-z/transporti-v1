@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Cairo } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
@@ -7,10 +7,16 @@ import { ToastProvider } from "@/components/ui/Toast";
 
 import { AppI18nProvider } from "@/lib/i18n/useAppI18n";
 
-const inter = Inter({ subsets: ["latin"] });
-const cairo = Cairo({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+// Polices servies depuis le dépôt (app/fonts) : le build ne télécharge plus
+// rien chez Google Fonts, dont une panne faisait échouer la construction.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  display: "swap",
+});
+const cairo = localFont({
+  src: "./fonts/cairo-arabic-wght-normal.woff2",
+  weight: "200 1000",
   display: "swap",
   variable: "--font-cairo",
 });

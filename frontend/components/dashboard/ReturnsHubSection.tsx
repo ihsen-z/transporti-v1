@@ -44,6 +44,16 @@ interface Props {
   tauxRemplissage?: number | null;
 }
 
+/** « aujourd'hui », « demain », puis un nombre de jours : jamais « dans 0 j ». */
+function libelleExpiration(
+  jours: number,
+  h: { expiresIn: string; expiresToday: string; expiresTomorrow: string },
+): string {
+  if (jours <= 0) return h.expiresToday;
+  if (jours === 1) return h.expiresTomorrow;
+  return interpolate(h.expiresIn, { n: jours });
+}
+
 export default function ReturnsHubSection({
   kmValorises,
   tauxRemplissage,
@@ -181,7 +191,7 @@ export default function ReturnsHubSection({
                   <span className="route-dot route-dot--end" aria-hidden />
                 </span>
                 <span className="text-[13px] text-ink-500 tabular-nums">
-                  {interpolate(h.expiresIn, { n: daysUntilExpiry(trajet) })}
+                  {libelleExpiration(daysUntilExpiry(trajet), h)}
                 </span>
               </li>
             ))}
