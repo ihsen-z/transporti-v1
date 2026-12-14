@@ -75,10 +75,19 @@ export default function TransporterVehicleCard({
                 </label>
               )}
             </div>
+          ) : !editing ? (
+            // Hors modification, personne ne peut ajouter de photo ici : on
+            // le dit simplement, sans inviter à cliquer.
+            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+              <Camera className="w-8 h-8 text-neutral-300 mb-2" />
+              <p className="text-sm font-medium text-neutral-500">
+                {t_i18n.profile.noVehiclePhoto}
+              </p>
+            </div>
           ) : (
             <div
               className="w-full h-full flex flex-col items-center justify-center p-6 text-center group cursor-pointer hover:bg-neutral-50 transition-colors"
-              onClick={() => editing && vehicleInputRef.current?.click()}
+              onClick={() => vehicleInputRef.current?.click()}
             >
               <Camera className="w-8 h-8 text-neutral-300 mb-2 group-hover:text-brand-500 transition-colors" />
               <p className="text-sm font-medium text-neutral-500 group-hover:text-brand-600">

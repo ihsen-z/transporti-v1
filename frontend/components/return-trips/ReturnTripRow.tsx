@@ -38,7 +38,8 @@ function libelleExpiration(trajet: ReturnTrip): {
     return { texte: "Expiré — invisible dans la recherche", ton: "expire" };
   }
   const jours = daysUntilExpiry(trajet);
-  if (jours <= 1) return { texte: "Expire aujourd'hui", ton: "urgent" };
+  if (jours <= 0) return { texte: "Expire aujourd'hui", ton: "urgent" };
+  if (jours === 1) return { texte: "Expire demain", ton: "urgent" };
   if (jours <= 3) return { texte: `Expire dans ${jours} jours`, ton: "urgent" };
   return { texte: `Expire dans ${jours} jours`, ton: "normal" };
 }

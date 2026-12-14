@@ -99,6 +99,8 @@ Aucun n'est bloquant pour le lancement. Classés par rendement.
 | ~~T4~~ | Retirer le temps réel fantôme | Fait le 11/12 : `realtime_api` et `channels` retirés |
 | T5 | Traduire ce qui reste en français seul | Notifications push, e-mails, canal classique fermé |
 | T6 | Défauts d'écran connus | Compteur de résultats bleu sur bandeau bleu pendant le défilement de la recherche |
+| ~~T9~~ | Polices embarquées dans le dépôt | Fait le 14/12 : Inter et Cairo sont servies depuis `frontend/app/fonts`, le build ne dépend plus de Google Fonts |
+| ~~T10~~ | Défauts relevés en recette du site | Fait le 14/12 : un trajet du lendemain n'est plus annoncé « expire aujourd'hui » ; la carte véhicule n'invite plus un visiteur à ajouter une photo ; une erreur d'enregistrement des paramètres s'affiche enfin ; code mort retiré des paramètres |
 | T7 | Parcours jamais recettés à l'écran | Soumission réelle d'un litige, suppression de compte, portefeuille et favoris du client |
 | T8 | Ménage du dépôt | Branches fusionnées supprimées le 11/12 ; reste à sortir `.agents/` (2 783 fichiers d'outillage) du dépôt ; passer le site à Next.js 15 |
 

@@ -1,4 +1,3 @@
-import type { AuthUser } from "@/lib/auth";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { useState } from "react";
@@ -7,18 +6,11 @@ import {
   changePassword,
   updateLanguagePreference,
   updateNotificationPreferences,
-  updateProfile,
 } from "@/lib/services/account";
 
 interface useSettingsActionsOptions {
-  setSaving: Dispatch<SetStateAction<boolean>>;
   setSaveStatus: Dispatch<SetStateAction<"idle" | "success" | "error">>;
   setErrorMessage: Dispatch<SetStateAction<string>>;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  governorate: string;
-  updateUser: (updates: Partial<AuthUser>) => void;
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
@@ -36,14 +28,8 @@ interface useSettingsActionsOptions {
 
 /** Enregistrement du profil, du mot de passe, des notifications et des préférences. */
 export function useSettingsActions({
-  setSaving,
   setSaveStatus,
   setErrorMessage,
-  firstName,
-  lastName,
-  phone,
-  governorate,
-  updateUser,
   currentPassword,
   newPassword,
   confirmPassword,
@@ -58,44 +44,6 @@ export function useSettingsActions({
   notifMessage,
   language,
 }: useSettingsActionsOptions) {
-  // ─── Save profile to API ──────────────────────────────────────────────
-  const handleSaveProfile = async () => {
-    setSaving(true);
-    setSaveStatus("idle");
-    setErrorMessage("");
-
-    try {
-      const utilisateur = await updateProfile({
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        phone: phone.trim() || null,
-        profile: { address_summary: governorate },
-      });
-
-      // Update local auth context with new data
-      updateUser({
-        first_name: utilisateur.first_name,
-        last_name: utilisateur.last_name,
-        name: `${utilisateur.first_name} ${utilisateur.last_name}`,
-        phone: utilisateur.phone,
-      });
-
-      setSaveStatus("success");
-      setTimeout(() => setSaveStatus("idle"), 3000);
-    } catch (err) {
-      setSaveStatus("error");
-      if (err instanceof ApiError && err.body) {
-        const messages = Object.values(err.body).flat();
-        setErrorMessage(String(messages[0] || "Erreur lors de la sauvegarde."));
-      } else {
-        setErrorMessage("Erreur réseau. Veuillez réessayer.");
-      }
-      setTimeout(() => setSaveStatus("idle"), 5000);
-    } finally {
-      setSaving(false);
-    }
-  };
-
   // ─── Change Password (real API) ─────────────────────────────────────
   const [pwSaving, setPwSaving] = useState(false);
   const [pwStatus, setPwStatus] = useState<"idle" | "success" | "error">(
@@ -132,10 +80,11 @@ export function useSettingsActions({
   };
 
   // ─── Save notification preferences (real API) ────────────────────
-  const [notifSaving, setNotifSaving] = useState(false);
+  const [, setNotifSaving] = useState(false);
   const handleSaveNotifications = async () => {
     setNotifSaving(true);
     setSaveStatus("idle");
+    setErrorMessage(""); // l'essai précédent ne doit pas rester affiché
     try {
       await updateNotificationPreferences({
         email_enabled: notifEmail,
@@ -161,6 +110,7 @@ export function useSettingsActions({
   const handleSavePreferences = async () => {
     setPrefsSaving(true);
     setSaveStatus("idle");
+    setErrorMessage("");
     try {
       await updateLanguagePreference(language);
       setSaveStatus("success");
