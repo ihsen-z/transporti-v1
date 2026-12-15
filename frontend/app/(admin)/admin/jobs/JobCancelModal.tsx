@@ -71,6 +71,9 @@ export default function JobCancelModal({
                   className="w-full border border-neutral-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 resize-none"
                   rows={3}
                 />
+                <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                  {t.jobs.cancelReasonShared}
+                </p>
               </div>
             </div>
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line dark:border-neutral-700 bg-neutral-50 dark:bg-[#0f172a]">

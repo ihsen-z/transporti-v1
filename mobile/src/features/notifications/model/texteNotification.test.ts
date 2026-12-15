@@ -42,6 +42,25 @@ describe('texteNotification', () => {
     expect(corps).toBe('Le transporteur a refusé votre demande. Motif : Camion plein');
   });
 
+  it('annonce une annulation par l équipe avec son motif', () => {
+    const { titre, corps } = texteNotification(
+      {
+        title: 'x',
+        message: 'x',
+        metadata: {
+          i18n: 'JOB_CANCELLED_BY_ADMIN',
+          from: 'Sfax',
+          to: 'Tunis',
+          note: 'Véhicule en panne',
+        },
+      },
+      t,
+    );
+    expect(titre).toBe('Transport annulé');
+    expect(corps).toContain("Sfax → Tunis a été annulé par l'équipe Transporti.");
+    expect(corps).toContain('Motif : Véhicule en panne');
+  });
+
   it('garde le texte reçu comme corps d un nouveau message', () => {
     const { titre, corps } = texteNotification(
       {

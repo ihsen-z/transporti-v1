@@ -1201,6 +1201,18 @@
     "CORRIDOR_TRIP_PUBLISHED": {
       "title": "رحلة جديدة على المسار متاعك",
       "body": "ناقل نشر رحلة {{from}} ← {{to}}. احجز قبل ما يمشي."
+    },
+    "JOB_CANCELLED_BY_ADMIN": {
+      "title": "النقل تلغى",
+      "body": "فريق Transporti ألغى النقل {{from}} ← {{to}}."
+    },
+    "TRIP_CANCELLED_BY_ADMIN": {
+      "title": "الرحلة تلغات",
+      "body": "فريق Transporti ألغى رحلة العودة اللي بعثت عليها طلب."
+    },
+    "JOB_CANCELLED_BY_ADMIN_NUMBER": {
+      "title": "النقل تلغى",
+      "body": "فريق Transporti ألغى النقل رقم {{job}}."
     }
   }
 }

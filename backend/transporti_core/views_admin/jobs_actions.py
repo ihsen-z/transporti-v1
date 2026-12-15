@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from users.permissions import RequireRole
+from logistics.cancellation import annoncer_annulation_admin
 from logistics.models import TransportJob
 from payments.models import EscrowTransaction
 
@@ -63,6 +64,8 @@ class AdminJobCancelView(APIView):
             )
         except Exception as e:
             logger.warning(f"Audit log failed for job cancel #{job.id}: {e}")
+
+        annoncer_annulation_admin(job, reason)
 
         return Response({
             'message': f'Job #{job.id} annulé avec succès.',
@@ -162,6 +165,10 @@ class AdminJobForceStatusView(APIView):
             )
         except Exception as e:
             logger.warning(f"Audit log failed for force status #{job.id}: {e}")
+
+        # Forcer « annulé » est une annulation comme une autre pour les parties.
+        if new_status == 'CANCELLED':
+            annoncer_annulation_admin(job, reason)
 
         response_data = {
             'message': f'Job #{job.id} mis à jour : {old_status} → {new_status}.',

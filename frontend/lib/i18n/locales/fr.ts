@@ -2265,7 +2265,9 @@ export const fr = {
       cancelWarning:
         "Cette action est irréversible. Le client et le transporteur seront notifiés.",
       cancelReason: "Raison de l'annulation",
-      cancelReasonPlaceholder: "Ex: Fraude détectée, demande du client...",
+      cancelReasonPlaceholder: "Ex: Demande du client, véhicule en panne...",
+      cancelReasonShared:
+        "Ce motif sera envoyé tel quel au client et au transporteur.",
       confirmCancel: "Confirmer l'annulation",
       changeStatus: "Changer le statut",
       currentStatus: "Statut actuel",
