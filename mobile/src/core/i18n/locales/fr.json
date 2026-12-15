@@ -1167,6 +1167,18 @@
     "CORRIDOR_TRIP_PUBLISHED": {
       "title": "Nouveau trajet sur votre corridor",
       "body": "Un transporteur a publié un trajet {{from}} → {{to}}. Réservez avant son départ."
+    },
+    "JOB_CANCELLED_BY_ADMIN": {
+      "title": "Transport annulé",
+      "body": "Le transport {{from}} → {{to}} a été annulé par l'équipe Transporti."
+    },
+    "TRIP_CANCELLED_BY_ADMIN": {
+      "title": "Trajet annulé",
+      "body": "Le trajet retour sur lequel vous aviez une demande a été annulé par l'équipe Transporti."
+    },
+    "JOB_CANCELLED_BY_ADMIN_NUMBER": {
+      "title": "Transport annulé",
+      "body": "Le transport n° {{job}} a été annulé par l'équipe Transporti."
     }
   }
 }

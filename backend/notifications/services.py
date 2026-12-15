@@ -482,6 +482,37 @@ def notify_job_cancelled(job):
     return None
 
 
+def notify_job_cancelled_by_admin(job, reason: str):
+    """
+    Prévient le client ET le transporteur qu'un administrateur a annulé.
+
+    C'est ce que la fenêtre d'annulation promet à l'administrateur ; pendant
+    des mois rien ne partait.
+    """
+    # Les gouvernorats sont facultatifs sur une mission : sans eux, on la
+    # désigne par son numéro plutôt que d'écrire « Le transport → ».
+    if job.pickup_governorate and job.dropoff_governorate:
+        trajet = f"{job.pickup_governorate} → {job.dropoff_governorate}"
+        cle = 'JOB_CANCELLED_BY_ADMIN'
+    else:
+        trajet = f"n° {job.id}"
+        cle = 'JOB_CANCELLED_BY_ADMIN_NUMBER'
+    return [
+        _safe_notify(
+            user=partie,
+            notification_type=NotificationType.JOB_CANCELLED,
+            title="Transport annulé",
+            message=f"Le transport {trajet} a été annulé par l'équipe Transporti. Motif : {reason}",
+            metadata={
+                'job_id': job.id, 'i18n': cle,
+                'from': job.pickup_governorate, 'to': job.dropoff_governorate,
+                'note': reason,
+            },
+        )
+        for partie in _job_parties(job) if partie is not None
+    ]
+
+
 def notify_transporter_cancelled(job, transporter, reason: str = ""):
     """Notify the client that the assigned transporter cancelled the mission.
 

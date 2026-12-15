@@ -13,6 +13,7 @@ from ..serializers import (
 )
 from users.permissions import RequireRole
 from ..acceptance_messages import client_next_step
+from ..cancellation import refuser_demandes_en_attente
 from payments.online import (
     PAIEMENT_EN_LIGNE_INDISPONIBLE,
     default_payment_method,
@@ -300,24 +301,13 @@ class ReturnTripManageView(APIView):
             return error
 
         # Reject and notify pending structured requests
-        from ..models import ReturnTripRequest
-        pending = list(job.trip_requests.filter(status__in=['PENDING', 'COUNTERED']))
-        job.trip_requests.filter(id__in=[p.id for p in pending]).update(
-            status=ReturnTripRequest.Status.REJECTED,
+        refuser_demandes_en_attente(
+            job,
             response_message='Le transporteur a retiré ce trajet.',
+            title='Trajet retiré',
+            message='Le transporteur a retiré le trajet retour sur lequel vous aviez une demande.',
+            i18n='TRIP_WITHDRAWN',
         )
-        try:
-            from notifications.services import notify
-            for p in pending:
-                notify(
-                    user=p.client,
-                    notification_type='TRIP_REQUEST_REJECTED',
-                    title='Trajet retiré',
-                    message='Le transporteur a retiré le trajet retour sur lequel vous aviez une demande.',
-                    metadata={'job_id': job.id, 'request_id': p.id, 'i18n': 'TRIP_WITHDRAWN'},
-                )
-        except Exception:
-            pass
 
         job.status = TransportJob.Status.CANCELLED
         job.save()
