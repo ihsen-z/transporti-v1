@@ -1,0 +1,142 @@
+{
+  "gouvernorats": {
+    "Tunis": "تونس",
+    "Ariana": "أريانة",
+    "Ben Arous": "بن عروس",
+    "Manouba": "منوبة",
+    "Nabeul": "نابل",
+    "Zaghouan": "زغوان",
+    "Bizerte": "بنزرت",
+    "Béja": "باجة",
+    "Jendouba": "جندوبة",
+    "Le Kef": "الكاف",
+    "Siliana": "سليانة",
+    "Sousse": "سوسة",
+    "Monastir": "المنستير",
+    "Mahdia": "المهدية",
+    "Sfax": "صفاقس",
+    "Kairouan": "القيروان",
+    "Kasserine": "القصرين",
+    "Sidi Bouzid": "سيدي بوزيد",
+    "Gabès": "قابس",
+    "Médenine": "مدنين",
+    "Tataouine": "تطاوين",
+    "Gafsa": "قفصة",
+    "Tozeur": "توزر",
+    "Kébili": "قبلي"
+  },
+  "notif_texts": {
+    "note": "السبب: {{note}}",
+    "REQUEST_RECEIVED": {
+      "title": "طلب جديد على رحلة العودة متاعك",
+      "body": "{{name}} يعرض {{amount}} د.ت على رحلتك {{from}} ← {{to}}."
+    },
+    "REQUEST_TAKEN": {
+      "title": "الرحلة ما عادش متوفّرة",
+      "body": "حريف آخر حجز رحلة العودة."
+    },
+    "REQUEST_REJECTED": {
+      "title": "الطلب ترفض",
+      "body": "الناقل رفض الطلب متاعك."
+    },
+    "REQUEST_COUNTERED": {
+      "title": "عرض مقابل من الناقل",
+      "body": "الناقل يعرض {{amount}} د.ت."
+    },
+    "REQUEST_ACCEPTED_COD": {
+      "title": "الطلب تقبل",
+      "body": "الناقل قبل الطلب متاعك ({{amount}} د.ت). تخلّص بالكاش عند التسليم."
+    },
+    "REQUEST_ACCEPTED_DIGITAL": {
+      "title": "الطلب تقبل",
+      "body": "الناقل قبل الطلب متاعك ({{amount}} د.ت). خلّص رقميا باش تبدا المهمة."
+    },
+    "COUNTER_ACCEPTED": {
+      "title": "العرض المقابل تقبل",
+      "body": "الحريف قبل العرض المقابل متاعك ({{amount}} د.ت)."
+    },
+    "TRIP_WITHDRAWN": {
+      "title": "الرحلة تسحبت",
+      "body": "الناقل سحب رحلة العودة اللي بعثت عليها طلب."
+    },
+    "JOB_STARTED_COD": {
+      "title": "المهمة بدات",
+      "body": "الناقل أكّد انطلاق المهمة. الخلاص بالكاش عند التسليم."
+    },
+    "JOB_CANCELLED_BY_CLIENT": {
+      "title": "الحريف ألغى المهمة",
+      "body": "المهمة تلغات."
+    },
+    "JOB_CANCELLED_BY_TRANSPORTER": {
+      "title": "الناقل ألغى",
+      "body": "{{name}} ألغى المهمة."
+    },
+    "TRACKING_ARRIVED_PICKUP": {
+      "title": "تتبّع المهمة متاعك",
+      "body": "الناقل وصل لبلاصة الرفع."
+    },
+    "TRACKING_LOADED": {
+      "title": "تتبّع المهمة متاعك",
+      "body": "السلعة تحمّلت: الناقل في الطريق."
+    },
+    "VERIFICATION_APPROVED": {
+      "title": "الحساب موثّق",
+      "body": "الحساب متاعك توثّق. كل الخدمات مفتوحة ليك."
+    },
+    "VERIFICATION_REJECTED": {
+      "title": "التوثيق ترفض",
+      "body": "التوثيق متاعك ما تقبلش."
+    },
+    "JOB_COMPLETED_CLIENT": {
+      "title": "المهمة انتهات",
+      "body": "السلعة متاعك تسلّمت. ما تنساش تخلّي رأيك."
+    },
+    "JOB_COMPLETED_TRANSPORTER": {
+      "title": "المهمة انتهات",
+      "body": "تسجّل التسليم. يعطيك الصحة!"
+    },
+    "REVIEW_RECEIVED": {
+      "title": "وصلك رأي جديد",
+      "body": "وصلك رأي على المهمة رقم {{job}}."
+    },
+    "MESSAGE_RECEIVED": {
+      "title": "رسالة جديدة من {{name}}"
+    },
+    "CORRIDOR_TRIP_PUBLISHED": {
+      "title": "رحلة جديدة على المسار متاعك",
+      "body": "ناقل نشر رحلة {{from}} ← {{to}}. احجز قبل ما يمشي."
+    },
+    "JOB_CANCELLED_BY_ADMIN": {
+      "title": "النقل تلغى",
+      "body": "فريق Transporti ألغى النقل {{from}} ← {{to}}."
+    },
+    "TRIP_CANCELLED_BY_ADMIN": {
+      "title": "الرحلة تلغات",
+      "body": "فريق Transporti ألغى رحلة العودة اللي بعثت عليها طلب."
+    },
+    "JOB_CANCELLED_BY_ADMIN_NUMBER": {
+      "title": "النقل تلغى",
+      "body": "فريق Transporti ألغى النقل رقم {{job}}."
+    },
+    "DISPUTE_OPENED": {
+      "title": "شكوى جديدة",
+      "body": "فمّا شكوى جديدة على مهمة النقل متاعك."
+    },
+    "DISPUTE_RESOLVED": {
+      "title": "القرار في الشكوى",
+      "body": "الشكوى تسوّات. القرار: {{resolution}}"
+    },
+    "DELIVERY_PIN_LOCKED": {
+      "title": "كود التسليم تسكّر",
+      "body": "تكتبو 5 أكواد غالطة للمهمة رقم {{job}}. الكود تسكّر 15 دقيقة. ما تعطي الكود متاعك كان وقت تستلم السلعة."
+    },
+    "DELIVERY_PIN_LOCKED_SUPPORT": {
+      "title": "كود التسليم تسكّر",
+      "body": "تكتبو برشا أكواد غالطة للمهمة رقم {{job}}. الكود تسكّر: اتصل بالدعم. ما تعطي الكود متاعك كان وقت تستلم السلعة."
+    },
+    "ADMIN_WARNING": {
+      "title": "تنبيه",
+      "body": "فريق Transporti يوجّهلك تنبيه."
+    }
+  }
+}

@@ -65,11 +65,16 @@ const APP_LOCALE_KEY = "transporti-app-locale";
 // en async dans l'effet ci-dessous, donc aucun rendu ne dépend de `locale`
 // seul → pas de mismatch d'hydratation.
 function readSavedLocale(): AppLocale {
+  return getSavedLocale() ?? "fr";
+}
+
+/** Langue choisie sur cet appareil, ou `null` si personne n'a encore choisi. */
+export function getSavedLocale(): AppLocale | null {
   try {
     const saved = localStorage.getItem(APP_LOCALE_KEY);
-    return saved === "ar" ? "ar" : "fr";
+    return saved === "ar" || saved === "fr" ? saved : null;
   } catch {
-    return "fr";
+    return null;
   }
 }
 

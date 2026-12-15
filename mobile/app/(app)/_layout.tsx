@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/core/auth/authStore';
 import { useProfile } from '@/features/auth/api/useProfile';
 import { usePushNotifications } from '@/core/push/usePushNotifications';
+import { useSyncLanguage } from '@/features/auth/api/useSyncLanguage';
 import { FloatingTabBar } from '@/shared/ui/FloatingTabBar';
 import { colors } from '@/shared/theme';
 
@@ -43,6 +44,8 @@ export default function AppLayout() {
   // authentifiée) et non à la racine : un device token est toujours lié à un
   // `request.user`, l'enregistrement n'a donc de sens qu'une fois connecté.
   usePushNotifications();
+  // Langue des push et des e-mails.
+  useSyncLanguage();
 
   if (status === 'unauthenticated') {
     return <Redirect href="/login" />;

@@ -18,7 +18,7 @@ import SettingsPreferencesTab from "./SettingsPreferencesTab";
 
 export default function SettingsPage() {
   const { user } = useAuth();
-  const { t } = useAppI18n();
+  const { t, locale, setLocale } = useAppI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
 
   // Profile form state
@@ -51,7 +51,9 @@ export default function SettingsPage() {
   const [notifMessage, setNotifMessage] = useState(true);
 
   // Preferences
-  const [language, setLanguage] = useState("fr");
+  // La langue de l'écran fait foi ; le choix s'applique à l'enregistrement.
+  const [language, setLanguage] = useState<string>(locale);
+  useEffect(() => setLanguage(locale), [locale]);
   const [currency, setCurrency] = useState("TND");
 
   // ─── Fetch profile from API on mount ──────────────────────────────────
@@ -70,9 +72,6 @@ export default function SettingsPage() {
       // Load profile fields
       if (u.address_summary) {
         setGovernorate(u.address_summary);
-      }
-      if (u.language_pref) {
-        setLanguage(u.language_pref);
       }
     } catch (err) {
       // Fallback: use auth context data
@@ -129,6 +128,7 @@ export default function SettingsPage() {
     notifBooking,
     notifMessage,
     language,
+    setLocale,
   });
 
   const Toggle = ({

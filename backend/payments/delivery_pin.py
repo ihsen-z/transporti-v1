@@ -73,7 +73,10 @@ def _notify_client_locked(booking: Booking, permanent: bool = False) -> None:
             notification_type='SYSTEM_ALERT',
             title='Code de livraison bloqué',
             message=message,
-            metadata={'job_id': booking.job_id, 'event': PIN_LOCKED, 'permanent': permanent},
+            metadata={
+                'job_id': booking.job_id, 'event': PIN_LOCKED, 'permanent': permanent,
+                'i18n': 'DELIVERY_PIN_LOCKED_SUPPORT' if permanent else 'DELIVERY_PIN_LOCKED',
+            },
         )
     except Exception:
         pass  # La notification ne doit jamais casser la vérification

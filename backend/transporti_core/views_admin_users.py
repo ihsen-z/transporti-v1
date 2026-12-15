@@ -294,7 +294,7 @@ class AdminUserWarnView(APIView):
                 notification_type='SYSTEM_ALERT',
                 title='Avertissement administratif',
                 message=f'Vous avez reçu un avertissement : {reason}',
-                metadata={'event': 'ADMIN_WARNING'},
+                metadata={'event': 'ADMIN_WARNING', 'i18n': 'ADMIN_WARNING', 'note': reason},
             )
             notification_sent = True
         except Exception as e:

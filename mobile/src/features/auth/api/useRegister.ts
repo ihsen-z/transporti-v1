@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/core/api/client';
 import { useAuthStore } from '@/core/auth/authStore';
+import i18n from '@/core/i18n';
+import { langueActuelle } from '@/core/i18n/langStorage';
 import type { RegisterRequestDto, RegisterResponseDto } from './dto';
 import { mapUserDto } from './mapper';
 
@@ -35,7 +37,11 @@ function mapValidation(data: unknown): RegisterErrorKind {
 // requis (Django APPEND_SLASH). 201 = inscription réussie (auto-login).
 async function postRegister(body: RegisterRequestDto): Promise<RegisterResponseDto> {
   try {
-    const res = await apiClient.post<RegisterResponseDto>('auth/register/', body);
+    // Langue de l'écran : l'e-mail de bienvenue part aussitôt.
+    const res = await apiClient.post<RegisterResponseDto>('auth/register/', {
+      ...body,
+      language_pref: langueActuelle(i18n.language),
+    });
     return res.data;
   } catch (err) {
     if (isAxiosError(err)) {

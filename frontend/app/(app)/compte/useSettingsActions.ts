@@ -1,3 +1,4 @@
+import type { AppLocale } from "@/lib/i18n/useAppI18n";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { useState } from "react";
@@ -24,6 +25,7 @@ interface useSettingsActionsOptions {
   notifBooking: boolean;
   notifMessage: boolean;
   language: string;
+  setLocale: (locale: AppLocale) => void;
 }
 
 /** Enregistrement du profil, du mot de passe, des notifications et des préférences. */
@@ -43,6 +45,7 @@ export function useSettingsActions({
   notifBooking,
   notifMessage,
   language,
+  setLocale,
 }: useSettingsActionsOptions) {
   // ─── Change Password (real API) ─────────────────────────────────────
   const [pwSaving, setPwSaving] = useState(false);
@@ -113,6 +116,7 @@ export function useSettingsActions({
     setErrorMessage("");
     try {
       await updateLanguagePreference(language);
+      setLocale(language === "ar" ? "ar" : "fr");
       setSaveStatus("success");
       setTimeout(() => setSaveStatus("idle"), 3000);
     } catch {

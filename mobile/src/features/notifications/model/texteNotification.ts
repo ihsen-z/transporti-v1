@@ -48,6 +48,7 @@ export function texteNotification(
     from: nomVille(texte(meta.from)),
     to: nomVille(texte(meta.to)),
     job: texte(meta.job_id),
+    resolution: texte(meta.resolution),
   };
   const titre = ancrerSensLecture(t(`notif_texts.${cle}.title`, valeurs));
   // Pas de corps traduit : le corps EST une donnée (le texte d'un message reçu).

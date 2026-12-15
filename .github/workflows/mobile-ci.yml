@@ -18,6 +18,8 @@ on:
       # de la mobile. Une retouche côté web doit donc relancer cette CI.
       - 'frontend/tailwind.config.ts'
       - 'frontend/app/globals.css'
+      # Textes arabes des push, copiés côté serveur (texteNotificationServeur.test.ts).
+      - 'backend/notifications/textes_ar.json'
       - '.github/workflows/mobile-ci.yml'
   pull_request:
     branches: [ "master" ]
@@ -27,6 +29,8 @@ on:
       # de la mobile. Une retouche côté web doit donc relancer cette CI.
       - 'frontend/tailwind.config.ts'
       - 'frontend/app/globals.css'
+      # Textes arabes des push, copiés côté serveur (texteNotificationServeur.test.ts).
+      - 'backend/notifications/textes_ar.json'
       - '.github/workflows/mobile-ci.yml'
 
 concurrency:

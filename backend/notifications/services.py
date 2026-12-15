@@ -78,10 +78,12 @@ def notify(
     # Trigger push notification (fail-safe — never blocks DB notification)
     try:
         from .push_service import send_push_notification
+        from .traduction import texte_du_push
+        titre_push, corps_push = texte_du_push(user, title, message, metadata)
         send_push_notification(
             user=user,
-            title=title[:200],
-            body=message[:500],
+            title=titre_push[:200],
+            body=corps_push[:500],
             data={
                 'notification_id': str(notification.id),
                 'type': notification_type,
@@ -354,7 +356,8 @@ def notify_dispute_opened(dispute):
             metadata={
                 'job_id': job.id,
                 'dispute_id': dispute.id,
-                'category': dispute.category
+                'category': dispute.category,
+                'i18n': 'DISPUTE_OPENED',
             }
         ))
     
@@ -376,7 +379,8 @@ def notify_dispute_resolved(dispute, resolution: str):
                 metadata={
                     'job_id': job.id,
                     'dispute_id': dispute.id,
-                    'resolution': resolution
+                    'resolution': resolution,
+                    'i18n': 'DISPUTE_RESOLVED',
                 }
             ))
     

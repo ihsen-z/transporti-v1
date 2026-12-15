@@ -40,6 +40,11 @@ function migrateLegacyLang(): AppLang | null {
   return legacy;
 }
 
+/** Ramène le code i18n (« ar », « ar-TN », « fr-FR ») aux deux langues gérées. */
+export function langueActuelle(code: string): AppLang {
+  return code.startsWith('ar') ? 'ar' : 'fr';
+}
+
 export function getStoredLang(): AppLang | null {
   const stored = toAppLang(appStorage.getString(LANG_KEY));
   return stored ?? migrateLegacyLang();

@@ -43,12 +43,7 @@ export default function SettingsPreferencesTab({
               className="field outline-none"
             >
               <option value="fr">Français</option>
-              <option value="ar" disabled>
-                العربية (Bientôt)
-              </option>
-              <option value="en" disabled>
-                English (Coming soon)
-              </option>
+              <option value="ar">العربية</option>
             </select>
           </div>
 
