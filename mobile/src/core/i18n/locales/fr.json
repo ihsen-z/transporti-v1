@@ -286,7 +286,16 @@
       "publish_first": "Publier mon premier retour",
       "see_mine": "Voir mes retours publiés",
       "expires_in": "Expire dans {{count}} jour",
-      "expires_in_plural": "Expire dans {{count}} jours"
+      "expires_in_plural": "Expire dans {{count}} jours",
+      "expires_today": "Expire aujourd'hui",
+      "expires_tomorrow": "Expire demain",
+      "status": {
+        "MATCHED": "Réservé",
+        "IN_PROGRESS": "En cours",
+        "COMPLETED": "Terminé",
+        "DISPUTED": "En litige",
+        "CANCELLED": "Annulé — retiré de la recherche"
+      }
     },
     "prompt": {
       "title": "Vous rentrez à {{vers}} à vide ?",
@@ -299,9 +308,7 @@
       "km_valued": "{{km}} km de retour à vide valorisés",
       "fill_rate": "{{rate}} % de vos retours trouvent un client",
       "none_online": "Aucun retour en ligne. Publiez le trajet que vous faites déjà.",
-      "manage": "Gérer mes retours",
-      "expires_in_days": "expire dans {{count}} j",
-      "expires_in_days_plural": "expire dans {{count}} j"
+      "manage": "Gérer mes retours"
     },
     "address_optional": "Adresse (facultatif)",
     "address_hint": "Le gouvernorat suffit : un retour se cherche par corridor."

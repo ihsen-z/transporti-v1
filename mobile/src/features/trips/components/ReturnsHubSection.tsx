@@ -5,11 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { colors, spacing, fontSize, radii, TOUCH_TARGET } from '@/shared/theme';
 import { useTransporterStats } from '@/features/stats/api/useTransporterStats';
-import {
-  useMyReturnTrips,
-  daysUntilExpiry,
-  isExpired,
-} from '../api/useMyReturnTrips';
+import { useMyReturnTrips } from '../api/useMyReturnTrips';
+import { etatTrajet, isExpired } from '../model/etatTrajet';
 import type { ReturnTripDto } from '../api/dto';
 
 /**
@@ -77,9 +74,7 @@ export function ReturnsHubSection() {
                   {libelleTrajet(trajet.pickup_governorate, trajet.dropoff_governorate)}
                 </Txt>
                 <Txt style={s.expiration}>
-                  {t('trips.hub.expires_in_days', {
-                    count: daysUntilExpiry(trajet),
-                  })}
+                  {t(etatTrajet(trajet).cle, { count: etatTrajet(trajet).count })}
                 </Txt>
               </View>
             ))}

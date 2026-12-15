@@ -294,7 +294,16 @@
       "expires_in_2": "تنتهي خلال {{count}} أيام",
       "expires_in_3": "تنتهي خلال {{count}} أيام",
       "expires_in_4": "تنتهي خلال {{count}} أيام",
-      "expires_in_5": "تنتهي خلال {{count}} أيام"
+      "expires_in_5": "تنتهي خلال {{count}} أيام",
+      "expires_today": "تنتهي اليوم",
+      "expires_tomorrow": "تنتهي غدا",
+      "status": {
+        "MATCHED": "محجوزة",
+        "IN_PROGRESS": "جارية",
+        "COMPLETED": "مكتملة",
+        "DISPUTED": "في نزاع",
+        "CANCELLED": "ملغاة — أزيلت من البحث"
+      }
     },
     "prompt": {
       "title": "هل تعود إلى {{vers}} فارغا؟",
@@ -307,13 +316,7 @@
       "km_valued": "{{km}} كلم من العودة الفارغة تم استثمارها",
       "fill_rate": "{{rate}} ٪ من رحلات عودتك تجد عميلا",
       "none_online": "لا توجد رحلة عودة منشورة. انشر الرحلة التي تقوم بها أصلا.",
-      "manage": "إدارة رحلات عودتي",
-      "expires_in_days_0": "تنتهي خلال {{count}} أيام",
-      "expires_in_days_1": "تنتهي خلال {{count}} يوم",
-      "expires_in_days_2": "تنتهي خلال {{count}} أيام",
-      "expires_in_days_3": "تنتهي خلال {{count}} أيام",
-      "expires_in_days_4": "تنتهي خلال {{count}} أيام",
-      "expires_in_days_5": "تنتهي خلال {{count}} أيام"
+      "manage": "إدارة رحلات عودتي"
     },
     "address_optional": "العنوان (اختياري)",
     "address_hint": "الولاية تكفي: العودة تتلوّج بالمسار."

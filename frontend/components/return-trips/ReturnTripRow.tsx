@@ -3,6 +3,7 @@
 import { Calendar, Copy, Clock, Pencil, Package, Trash2 } from "lucide-react";
 import {
   daysUntilExpiry,
+  isEditable,
   isExpired,
   type ReturnTrip,
 } from "@/lib/services/returnTrips";
@@ -18,6 +19,9 @@ import {
  * L'expiration est affichée en clair et non déduite par le lecteur : un trajet
  * qui expire sans que le transporteur s'en aperçoive disparaît silencieusement
  * de la recherche.
+ *
+ * Le STATUT passe avant la date : un trajet annulé ou réservé n'« expire » pas.
+ * Il ne garde que « Dupliquer », seule action que le serveur accepte encore.
  */
 
 interface Props {
@@ -30,10 +34,25 @@ interface Props {
   enCours?: boolean;
 }
 
-function libelleExpiration(trajet: ReturnTrip): {
+/** Ce qu'on dit d'un trajet qui n'est plus en ligne, selon son statut. */
+const LIBELLES_HORS_LIGNE: Record<
+  Exclude<ReturnTrip["status"], "PUBLISHED">,
+  string
+> = {
+  MATCHED: "Réservé",
+  IN_PROGRESS: "En cours",
+  COMPLETED: "Terminé",
+  DISPUTED: "En litige",
+  CANCELLED: "Annulé — retiré de la recherche",
+};
+
+function libelleEtat(trajet: ReturnTrip): {
   texte: string;
   ton: "normal" | "urgent" | "expire";
 } {
+  if (trajet.status !== "PUBLISHED") {
+    return { texte: LIBELLES_HORS_LIGNE[trajet.status], ton: "normal" };
+  }
   if (isExpired(trajet)) {
     return { texte: "Expiré — invisible dans la recherche", ton: "expire" };
   }
@@ -58,7 +77,8 @@ export default function ReturnTripRow({
   onDepublier,
   enCours = false,
 }: Props) {
-  const expiration = libelleExpiration(trajet);
+  const etat = libelleEtat(trajet);
+  const modifiable = isEditable(trajet);
   const date = new Date(trajet.scheduled_time).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
@@ -92,34 +112,38 @@ export default function ReturnTripRow({
 
         <p
           data-testid="retours-ligne-expiration"
-          className={`text-sm ${TONS_EXPIRATION[expiration.ton]}`}
+          className={`text-sm ${TONS_EXPIRATION[etat.ton]}`}
         >
-          {expiration.texte}
+          {etat.texte}
         </p>
       </div>
 
       <div className="mt-3 pt-3 border-t border-line flex flex-wrap gap-2">
-        <button
-          type="button"
-          data-testid="retours-ligne-editer"
-          onClick={() => onEditer(trajet)}
-          disabled={enCours}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
-        >
-          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-          Éditer
-        </button>
+        {modifiable && (
+          <>
+            <button
+              type="button"
+              data-testid="retours-ligne-editer"
+              onClick={() => onEditer(trajet)}
+              disabled={enCours}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              Éditer
+            </button>
 
-        <button
-          type="button"
-          data-testid="retours-ligne-prolonger"
-          onClick={() => onProlonger(trajet)}
-          disabled={enCours}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
-        >
-          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-          Prolonger d&apos;une semaine
-        </button>
+            <button
+              type="button"
+              data-testid="retours-ligne-prolonger"
+              onClick={() => onProlonger(trajet)}
+              disabled={enCours}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              Prolonger d&apos;une semaine
+            </button>
+          </>
+        )}
 
         <button
           type="button"
@@ -134,16 +158,18 @@ export default function ReturnTripRow({
 
         {/* Dépublier est destructif et notifie les demandes en attente : traité
             en dernier, en texte seul, jamais au même poids que les autres. */}
-        <button
-          type="button"
-          data-testid="retours-ligne-depublier"
-          onClick={() => onDepublier(trajet)}
-          disabled={enCours}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg text-error-dark hover:bg-error-light/40 focus-visible:ring-2 focus-visible:ring-error/30 outline-none disabled:opacity-50 ms-auto"
-        >
-          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          Dépublier
-        </button>
+        {modifiable && (
+          <button
+            type="button"
+            data-testid="retours-ligne-depublier"
+            onClick={() => onDepublier(trajet)}
+            disabled={enCours}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg text-error-dark hover:bg-error-light/40 focus-visible:ring-2 focus-visible:ring-error/30 outline-none disabled:opacity-50 ms-auto"
+          >
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Dépublier
+          </button>
+        )}
       </div>
     </article>
   );
