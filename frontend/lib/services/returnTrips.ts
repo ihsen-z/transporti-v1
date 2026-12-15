@@ -50,7 +50,23 @@ export async function getMyReturnTrips(): Promise<ReturnTrip[]> {
   const liste = Array.isArray(reponse) ? reponse : (reponse.results ?? []);
   // L'endpoint renvoie l'union quand le paramètre est ignoré : on se protège
   // d'un retour trop large plutôt que d'afficher des missions dans l'inventaire.
-  return liste.filter((trajet) => trajet.is_return_trip);
+  return publiesDabord(liste.filter((trajet) => trajet.is_return_trip));
+}
+
+/**
+ * Un trajet n'est modifiable que tant qu'il est publié : le backend refuse
+ * l'édition, la prolongation et le retrait dans tout autre statut.
+ */
+export function isEditable(trajet: ReturnTrip): boolean {
+  return trajet.status === "PUBLISHED";
+}
+
+/** Les trajets publiés en tête ; l'ordre du serveur est gardé dans chaque groupe. */
+function publiesDabord(liste: ReturnTrip[]): ReturnTrip[] {
+  return [
+    ...liste.filter(isEditable),
+    ...liste.filter((trajet) => !isEditable(trajet)),
+  ];
 }
 
 /** Édition d'un trajet publié. Le backend refuse tout autre statut. */

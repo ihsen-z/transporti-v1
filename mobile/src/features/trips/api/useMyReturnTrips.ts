@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/core/api/client';
 import { fetchAllPages } from '@/core/api/fetchAllPages';
 import type { ReturnTripDto } from './dto';
+import { publiesDabord } from '../model/etatTrajet';
 
 // T1.3 (lot 1) — l'inventaire des trajets retour du transporteur.
 //
@@ -24,7 +25,7 @@ async function fetchMyReturnTrips(): Promise<ReturnTripDto[]> {
   const resultats = await fetchAllPages<ReturnTripDto>('jobs/transporter/', {
     type: 'owned',
   });
-  return resultats.filter((trajet) => trajet.is_return_trip);
+  return publiesDabord(resultats.filter((trajet) => trajet.is_return_trip));
 }
 
 // Le parametre de type est explicite : sans lui, l'inference de useQuery
@@ -128,17 +129,4 @@ export function useUnpublishReturnTrip() {
     },
     onSuccess: invalider,
   });
-}
-
-/** Un trajet dont la date est passée n'est plus visible dans la recherche. */
-export function isExpired(trajet: ReturnTripDto): boolean {
-  return new Date(trajet.scheduled_time).getTime() < Date.now();
-}
-
-/** Jours restants avant expiration. Négatif si déjà expiré. */
-export function daysUntilExpiry(trajet: ReturnTripDto): number {
-  const parJour = 24 * 60 * 60 * 1000;
-  return Math.ceil(
-    (new Date(trajet.scheduled_time).getTime() - Date.now()) / parJour,
-  );
 }

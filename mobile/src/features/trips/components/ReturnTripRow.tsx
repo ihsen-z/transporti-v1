@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { TOUCH_TARGET, colors, fontSize, radii, spacing } from '@/shared/theme';
-import { daysUntilExpiry, isExpired } from '../api/useMyReturnTrips';
+import { etatTrajet, isEditable } from '../model/etatTrajet';
 import type { ReturnTripDto } from '../api/dto';
 
 // T1.3 — une ligne de l'inventaire. Pendant mobile de
@@ -21,24 +21,6 @@ interface Props {
   enCours?: boolean;
 }
 
-function useExpiration(trajet: ReturnTripDto) {
-  const { t } = useTranslation();
-  if (isExpired(trajet)) {
-    return { texte: t('trips.inventory.expired'), style: s.expire };
-  }
-  const jours = daysUntilExpiry(trajet);
-  if (jours <= 3) {
-    return {
-      texte: t('trips.inventory.expires_in', { count: jours }),
-      style: s.urgent,
-    };
-  }
-  return {
-    texte: t('trips.inventory.expires_in', { count: jours }),
-    style: s.normal,
-  };
-}
-
 export function ReturnTripRow({
   trajet,
   onProlonger,
@@ -47,7 +29,9 @@ export function ReturnTripRow({
   enCours = false,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const expiration = useExpiration(trajet);
+  const etat = etatTrajet(trajet);
+  // Hors publication, le serveur refuse tout sauf la duplication.
+  const modifiable = isEditable(trajet);
   const date = new Date(trajet.scheduled_time).toLocaleDateString(
     i18n.language === 'ar' ? 'ar-TN' : 'fr-FR',
     { day: 'numeric', month: 'long' },
@@ -66,11 +50,12 @@ export function ReturnTripRow({
         ) : null}
       </View>
 
-      <Txt style={[s.expiration, expiration.style]} testID="retours-ligne-expiration">
-        {expiration.texte}
+      <Txt style={[s.expiration, s[etat.ton]]} testID="retours-ligne-expiration">
+        {t(etat.cle, { count: etat.count })}
       </Txt>
 
       <View style={s.actions}>
+        {modifiable ? (
         <Pressable
           testID="retours-ligne-prolonger"
           disabled={enCours}
@@ -81,6 +66,7 @@ export function ReturnTripRow({
             {t('trips.inventory.extend')}
           </Txt>
         </Pressable>
+        ) : null}
 
         <Pressable
           testID="retours-ligne-dupliquer"
@@ -95,6 +81,7 @@ export function ReturnTripRow({
 
         {/* Dépublier est destructif et notifie les demandes en attente :
             présenté en dernier, sans bordure, jamais au même poids visuel. */}
+        {modifiable ? (
         <Pressable
           testID="retours-ligne-depublier"
           disabled={enCours}
@@ -106,6 +93,7 @@ export function ReturnTripRow({
             {t('trips.inventory.unpublish')}
           </Txt>
         </Pressable>
+        ) : null}
       </View>
     </View>
   );
