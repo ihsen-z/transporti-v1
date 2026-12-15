@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
+from .langue import LANGUES
+
 User = get_user_model()
 
 
@@ -25,10 +27,14 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         choices=[('CLIENT', 'Client'), ('TRANSPORTER', 'Transporter')],
         required=True
     )
+    # Langue de l'écran d'inscription : l'e-mail de bienvenue part aussitôt.
+    language_pref = serializers.ChoiceField(
+        choices=LANGUES, required=False, write_only=True)
 
     class Meta:
         model = User
-        fields = ['email', 'phone', 'password', 'password_confirm', 'role', 'first_name', 'last_name']
+        fields = ['email', 'phone', 'password', 'password_confirm', 'role',
+                  'first_name', 'last_name', 'language_pref']
         extra_kwargs = {
             'first_name': {'required': True},
             'last_name': {'required': True},
@@ -58,6 +64,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop('password_confirm')
         password = validated_data.pop('password')
+        langue = validated_data.pop('language_pref', None)
 
         # I1 (contre-audit L5) — génère un username UNIQUE.
         # `username` hérité d'AbstractUser est unique : deux emails de même
@@ -74,7 +81,11 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         user = User(**validated_data)
         user.set_password(password)
         user.save()
-        
+
+        if langue:
+            from .models import Profile
+            Profile.objects.update_or_create(user=user, defaults={'language_pref': langue})
+
         # Auto-create TrustProfile for transporters
         if validated_data['role'] == 'TRANSPORTER':
             from trust.models import TrustProfile

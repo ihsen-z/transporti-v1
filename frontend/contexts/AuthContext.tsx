@@ -1,5 +1,6 @@
 "use client";
 
+import { getSavedLocale } from "@/lib/i18n/useAppI18n";
 import {
   createContext,
   useContext,
@@ -265,7 +266,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const data = await apiClient.post<AuthApiResponse>(
           "/api/auth/register/",
-          payload,
+          // Langue de l'écran : l'e-mail de bienvenue part aussitôt.
+          { ...payload, language_pref: getSavedLocale() ?? "fr" },
           { skipAuth: true },
         );
 

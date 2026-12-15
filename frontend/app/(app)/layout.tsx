@@ -7,6 +7,7 @@ import TrustFooter from "@/components/layout/TrustFooter";
 import AuthGuard from "@/components/auth/AuthGuard";
 import DocumentTitle from "@/components/layout/DocumentTitle";
 import ForceLightTheme from "@/components/layout/ForceLightTheme";
+import { useSyncLanguage } from "@/hooks/useSyncLanguage";
 import {
   ActionBarProvider,
   useActionBarPresente,
@@ -90,6 +91,7 @@ function Coquille({ children }: { children: React.ReactNode }) {
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  useSyncLanguage();
   return (
     <AuthGuard allowedRoles={["client", "transporter", "admin"]}>
       <ForceLightTheme />

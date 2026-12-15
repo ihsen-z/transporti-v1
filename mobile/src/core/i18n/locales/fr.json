@@ -1179,6 +1179,26 @@
     "JOB_CANCELLED_BY_ADMIN_NUMBER": {
       "title": "Transport annulé",
       "body": "Le transport n° {{job}} a été annulé par l'équipe Transporti."
+    },
+    "DISPUTE_OPENED": {
+      "title": "Litige ouvert",
+      "body": "Un litige a été ouvert sur votre mission de transport."
+    },
+    "DISPUTE_RESOLVED": {
+      "title": "Litige résolu",
+      "body": "Le litige a été résolu. Résolution : {{resolution}}"
+    },
+    "DELIVERY_PIN_LOCKED": {
+      "title": "Code de livraison bloqué",
+      "body": "5 codes de livraison faux ont été saisis pour la mission n° {{job}}. La saisie est bloquée 15 minutes. Ne donnez votre code qu'à la réception de vos biens."
+    },
+    "DELIVERY_PIN_LOCKED_SUPPORT": {
+      "title": "Code de livraison bloqué",
+      "body": "Trop de codes de livraison faux ont été saisis pour la mission n° {{job}}. La saisie est bloquée : contactez le support. Ne donnez votre code qu'à la réception de vos biens."
+    },
+    "ADMIN_WARNING": {
+      "title": "Avertissement",
+      "body": "L'équipe Transporti vous adresse un avertissement."
     }
   }
 }
