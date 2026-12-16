@@ -196,7 +196,7 @@ test.describe("P4 — page publique « Devenir transporteur »", () => {
     await page.goto("/devenir-transporteur");
 
     const avant = await page.locator("main").innerText();
-    await page.getByRole("button", { name: "Switch language" }).click();
+    await page.getByTestId("changer-langue").click();
 
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("main")).not.toHaveText(avant);
@@ -280,7 +280,7 @@ test.describe("P3 — page publique « Confiance et securite »", () => {
     await page.goto("/confiance");
     const avant = await page.locator("main").innerText();
 
-    await page.getByRole("button", { name: "Switch language" }).click();
+    await page.getByTestId("changer-langue").click();
 
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("main")).not.toHaveText(avant);
@@ -425,7 +425,7 @@ test.describe("En-tete public — tenue a toutes les largeurs", () => {
     // Le selecteur de langue aussi : sans lui, un arabophone sur telephone ne
     // peut changer de langue nulle part sur le site public.
     await expect(
-      page.getByRole("button", { name: "Switch language" }),
+      page.getByTestId("changer-langue").filter({ visible: true }),
     ).toBeVisible();
   });
 

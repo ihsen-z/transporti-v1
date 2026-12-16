@@ -14,6 +14,9 @@ import {
   unpublishReturnTrip,
   type ReturnTrip,
 } from "@/lib/services/returnTrips";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { useVilles } from "@/lib/i18n/textesServeur";
+import { interpolate } from "@/lib/i18n/interpolate";
 
 /**
  * T1.3 — Mes trajets publiés, l'inventaire du transporteur.
@@ -26,8 +29,10 @@ import {
  * `lib/services/returnTrips.ts` (CLAUDE.md §4).
  */
 export default function MesRetoursPage() {
+  const { t } = useAppI18n();
   const router = useRouter();
   const { showToast } = useToast();
+  const { trajet: nomTrajet } = useVilles();
 
   const [trajets, setTrajets] = useState<ReturnTrip[] | null>(null);
   const [erreur, setErreur] = useState(false);
@@ -59,7 +64,7 @@ export default function MesRetoursPage() {
       showToast("success", succes);
       await charger();
     } catch {
-      showToast("error", "L'action n'a pas abouti. Réessayez.");
+      showToast("error", t.ecrans.commun.actionEchouee);
     } finally {
       setEnCours(null);
     }
@@ -69,18 +74,10 @@ export default function MesRetoursPage() {
     router.push(`/retours/nouveau?edit=${trajet.id}`);
 
   const onProlonger = (trajet: ReturnTrip) =>
-    agir(
-      trajet,
-      () => extendReturnTrip(trajet),
-      "Trajet prolongé d'une semaine.",
-    );
+    agir(trajet, () => extendReturnTrip(trajet), t.ecrans.retours.prolonge);
 
   const onDupliquer = (trajet: ReturnTrip) =>
-    agir(
-      trajet,
-      () => duplicateReturnTrip(trajet),
-      "Trajet dupliqué à la semaine suivante.",
-    );
+    agir(trajet, () => duplicateReturnTrip(trajet), t.ecrans.retours.duplique);
 
   const confirmerDepublication = async () => {
     if (!aDepublier) return;
@@ -89,7 +86,7 @@ export default function MesRetoursPage() {
     await agir(
       trajet,
       () => unpublishReturnTrip(trajet.id),
-      "Trajet dépublié.",
+      t.ecrans.retours.depublie,
     );
   };
 
@@ -99,10 +96,10 @@ export default function MesRetoursPage() {
         <div>
           <h2 className="text-[21px] font-extrabold tracking-heading text-ink-900 flex items-center gap-2">
             <RotateCcw className="w-6 h-6 text-brand-600" aria-hidden="true" />
-            Mes retours publiés
+            {t.ecrans.retours.titre}
           </h2>
           <p className="text-sm text-neutral-500 mt-1">
-            Un trajet expiré disparaît de la recherche client.
+            {t.ecrans.retours.sousTitre}
           </p>
         </div>
         <Link
@@ -110,7 +107,7 @@ export default function MesRetoursPage() {
           className="cta btn-base min-h-[48px] px-5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
         >
           <PlusCircle className="w-4 h-4" aria-hidden="true" />
-          Publier un retour
+          {t.ecrans.retours.publier}
         </Link>
       </header>
 
@@ -125,14 +122,14 @@ export default function MesRetoursPage() {
       {erreur && (
         <div className="border border-neutral-200 rounded-xl p-6 text-center">
           <p className="text-neutral-700">
-            Impossible de charger vos trajets pour le moment.
+            {t.ecrans.retours.chargementImpossible}
           </p>
           <button
             type="button"
             onClick={() => void charger()}
             className="mt-3 px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none"
           >
-            Réessayer
+            {t.common.retry}
           </button>
         </div>
       )}
@@ -145,18 +142,17 @@ export default function MesRetoursPage() {
           className="border border-neutral-200 rounded-xl p-8 text-center"
         >
           <p className="font-semibold text-neutral-900">
-            Vous n&apos;avez aucun retour en ligne.
+            {t.ecrans.retours.vide}
           </p>
           <p className="text-sm text-neutral-500 mt-1 mb-5">
-            Publiez le trajet que vous faites déjà : les clients du corridor le
-            verront.
+            {t.ecrans.retours.videDetail}
           </p>
           <Link
             href="/retours/nouveau"
             className="btn-base min-h-[44px] rounded-cta bg-blue-700 px-4 text-[14.5px] text-white shadow-blue transition-colors duration-120 hover:bg-blue-800 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
             <PlusCircle className="w-4 h-4" aria-hidden="true" />
-            Publier mon premier retour
+            {t.ecrans.retours.publierPremier}
           </Link>
         </div>
       )}
@@ -184,14 +180,19 @@ export default function MesRetoursPage() {
           est annoncée avant, pas découverte après. */}
       <ConfirmModal
         open={aDepublier !== null}
-        title="Dépublier ce trajet ?"
+        title={t.ecrans.retours.depublierTitre}
         message={
           aDepublier
-            ? `${aDepublier.pickup_governorate} → ${aDepublier.dropoff_governorate} ne sera plus visible dans la recherche. Les demandes en attente sur ce trajet seront refusées et leurs clients prévenus.`
+            ? interpolate(t.ecrans.retours.depublierMessage, {
+                trajet: nomTrajet(
+                  aDepublier.pickup_governorate,
+                  aDepublier.dropoff_governorate,
+                ),
+              })
             : ""
         }
-        confirmLabel="Dépublier"
-        cancelLabel="Annuler"
+        confirmLabel={t.ecrans.retours.depublier}
+        cancelLabel={t.common.cancel}
         confirmColor="red"
         onConfirm={() => void confirmerDepublication()}
         onCancel={() => setADepublier(null)}

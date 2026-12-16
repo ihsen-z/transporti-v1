@@ -22,6 +22,7 @@ import {
   type Fidelite,
   type RevenuParCorridor,
 } from "@/lib/services/stats";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /**
  * T5.4 — Performance par corridor.
@@ -38,6 +39,7 @@ import {
  * un transporteur vient de `get_transporter_stats()`.
  */
 export default function PerformancePage() {
+  const { trajet } = useVilles();
   const { t } = useAppI18n();
   const { user } = useAuth();
   // T0.1 — quand il n'y a AUCUNE opportunite, la cause la plus frequente est
@@ -160,8 +162,10 @@ export default function PerformancePage() {
                     className="border-b border-line last:border-0"
                   >
                     <td className="py-3 pe-4 font-medium text-neutral-900">
-                      {ligne.pickup_governorate} &rarr;{" "}
-                      {ligne.dropoff_governorate}
+                      {trajet(
+                        ligne.pickup_governorate,
+                        ligne.dropoff_governorate,
+                      )}
                     </td>
                     <td className="py-3 pe-4 tabular-nums">{ligne.missions}</td>
                     <td className="py-3 pe-4 tabular-nums">
@@ -214,8 +218,10 @@ export default function PerformancePage() {
                       className="w-4 h-4 text-neutral-400"
                       aria-hidden="true"
                     />
-                    {corridor.pickup_governorate} &rarr;{" "}
-                    {corridor.dropoff_governorate}
+                    {trajet(
+                      corridor.pickup_governorate,
+                      corridor.dropoff_governorate,
+                    )}
                   </p>
                   <p className="text-sm text-neutral-500">
                     {interpolate(t.performance.underservedCount, {

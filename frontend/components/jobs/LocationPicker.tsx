@@ -22,6 +22,7 @@ import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import type { JobFormData } from "@/lib/types/jobs";
 
 import { SavedAddressPicker } from "@/components/addresses/SavedAddressPicker";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface LocationPickerProps {
   data: JobFormData;
@@ -35,6 +36,7 @@ interface GpsState {
 }
 
 export function LocationPicker({ data, onChange }: LocationPickerProps) {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
 
   /* -------------- Hint suggestion chips -------------- */
@@ -297,7 +299,7 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
                 <option value="">{t.jobsComponents.location.chooseGov}</option>
                 {GOVERNORATES.map((g) => (
                   <option key={g} value={g}>
-                    {g}
+                    {ville(g)}
                   </option>
                 ))}
               </select>

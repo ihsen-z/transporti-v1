@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { canAccess, type UserRole } from "@/lib/auth";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -16,6 +17,7 @@ export default function AuthGuard({
   allowedRoles,
   redirectTo = "/access-denied",
 }: AuthGuardProps) {
+  const { t } = useAppI18n();
   const { role, isAuthenticated } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,7 +54,9 @@ export default function AuthGuard({
       <div className="min-h-screen flex items-center justify-center bg-neutral-50">
         <div className="flex flex-col items-center gap-4">
           <div className="w-8 h-8 border-3 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm text-neutral-500">Vérification des accès...</p>
+          <p className="text-sm text-neutral-500">
+            {t.ecrans.commun.verificationAcces}
+          </p>
         </div>
       </div>
     );

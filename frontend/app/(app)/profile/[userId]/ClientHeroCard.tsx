@@ -13,6 +13,8 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import type { ClientData } from "./clientProfileTypes";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface ClientHeroCardProps {
   avatarSrc: string | null | undefined;
@@ -50,6 +52,8 @@ export default function ClientHeroCard({
   formErrors,
   joinDate,
 }: ClientHeroCardProps) {
+  const { t } = useAppI18n();
+  const { ville } = useVilles();
   return (
     <>
       <div className="relative rounded-2xl overflow-hidden shadow-xl">
@@ -96,14 +100,14 @@ export default function ClientHeroCard({
                     type="text"
                     value={editFirstName}
                     onChange={(e) => setEditFirstName(e.target.value)}
-                    placeholder="Prénom"
+                    placeholder={t.profile.firstName}
                     className="flex-1 px-3 py-2 rounded-lg bg-white/20 text-white placeholder-white/60 border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 text-lg font-bold"
                   />
                   <input
                     type="text"
                     value={editLastName}
                     onChange={(e) => setEditLastName(e.target.value)}
-                    placeholder="Nom"
+                    placeholder={t.profile.lastName}
                     className="flex-1 px-3 py-2 rounded-lg bg-white/20 text-white placeholder-white/60 border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 text-lg font-bold"
                   />
                 </div>
@@ -113,7 +117,7 @@ export default function ClientHeroCard({
 
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-sm font-medium mb-3">
                 <UserIcon className="w-3.5 h-3.5" />
-                Client
+                {t.ecrans.commun.client}
               </span>
 
               {/* Contact Info */}
@@ -124,7 +128,7 @@ export default function ClientHeroCard({
                       <Mail className="w-4 h-4 flex-shrink-0" />
                       <span className="text-sm text-white/70">{c.email}</span>
                       <span className="text-[10px] bg-white/15 px-1.5 py-0.5 rounded text-white/50">
-                        Non modifiable
+                        {t.profile.unmodifiable}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -154,7 +158,7 @@ export default function ClientHeroCard({
                     {c.phone && (
                       <span className="flex items-center gap-1.5">
                         <Phone className="w-4 h-4" />
-                        {c.phone}
+                        <bdi dir="ltr">{c.phone}</bdi>
                       </span>
                     )}
                   </>
@@ -164,12 +168,12 @@ export default function ClientHeroCard({
               <div className="flex items-center gap-4 text-sm text-white/70 mt-2">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4" />
-                  Membre depuis {joinDate}
+                  {t.profile.memberSince} {joinDate}
                 </span>
                 {c.address_summary && !editing && (
                   <span className="flex items-center gap-1.5">
                     <MapPin className="w-4 h-4" />
-                    {c.address_summary}
+                    {ville(c.address_summary)}
                   </span>
                 )}
               </div>

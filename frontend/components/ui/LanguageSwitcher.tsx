@@ -13,7 +13,7 @@ export default function LanguageSwitcher({
   /** `on-blue` = verre sur le bandeau bleu ; `light` = fond clair. */
   surface?: "light" | "on-blue";
 }) {
-  const { locale, toggleLocale, t } = useAppI18n();
+  const { toggleLocale, t } = useAppI18n();
 
   const surfaceClasses =
     surface === "on-blue"
@@ -22,10 +22,11 @@ export default function LanguageSwitcher({
 
   return (
     <button
+      data-testid="changer-langue"
       onClick={toggleLocale}
       className={`flex h-10 items-center gap-1.5 rounded-chip px-3 text-[13px] font-semibold transition-colors duration-120 active:translate-y-px ${surfaceClasses}`}
-      title={locale === "fr" ? "Passer à l'arabe" : "التبديل إلى الفرنسية"}
-      aria-label="Switch language"
+      title={t.ecrans.commun.changerLangue}
+      aria-label={t.ecrans.commun.changerLangue}
     >
       <Globe className="h-4 w-4" strokeWidth={2} />
       <span>{t.switchFlag}</span>

@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import { formatDate } from "@/lib/format";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 /* -------------------------------------------------------------------------- */
 /*  Shared ReviewCard — used by both Client & Transporter profiles (SCALE-T2) */
@@ -18,12 +19,6 @@ export interface ReviewData {
   created_at: string;
 }
 
-const ASPECT_LABELS: Record<string, string> = {
-  punctuality: "Ponctualité",
-  care: "Soin",
-  communication: "Communication",
-};
-
 interface ReviewCardProps {
   review: ReviewData;
   /** Use 'brand' for transporter profiles, 'amber' for client profiles */
@@ -34,6 +29,8 @@ export default function ReviewCard({
   review,
   variant = "brand",
 }: ReviewCardProps) {
+  const { t } = useAppI18n();
+  const criteres: Record<string, string> = t.ecrans.avis.criteres;
   const r = review;
   const initials = r.reviewer_name
     .split(" ")
@@ -112,7 +109,7 @@ export default function ReviewCard({
                 key={key}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 ${pillBg} rounded-lg text-xs font-semibold`}
               >
-                {ASPECT_LABELS[key] || key}: {value}/5
+                {criteres[key] || key}: {value}/5
               </span>
             );
           })}

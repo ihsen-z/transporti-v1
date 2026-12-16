@@ -3,6 +3,7 @@
 import type { JobDetail } from "@/lib/types/jobs";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 import { MapPin, Route } from "lucide-react";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface RouteEstimationCardProps {
   job: JobDetail;
@@ -14,6 +15,7 @@ export default function RouteEstimationCard({
   job,
   t,
 }: RouteEstimationCardProps) {
+  const { ville } = useVilles();
   return (
     <>
       {job.pickup_governorate && job.dropoff_governorate && (
@@ -25,12 +27,12 @@ export default function RouteEstimationCard({
           <div className="flex items-center gap-4 text-sm">
             <div className="flex items-center gap-1 text-neutral-600">
               <MapPin className="w-3.5 h-3.5 text-orange-500" />
-              {job.pickup_governorate}
+              {ville(job.pickup_governorate)}
             </div>
-            <span className="text-neutral-400">→</span>
+            <span className="text-neutral-400 rtl:-scale-x-100">→</span>
             <div className="flex items-center gap-1 text-neutral-600">
               <MapPin className="w-3.5 h-3.5 text-green-500" />
-              {job.dropoff_governorate}
+              {ville(job.dropoff_governorate)}
             </div>
           </div>
           {/* Avant accord, le serveur masque l'adresse : on le dit plutôt

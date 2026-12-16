@@ -11,6 +11,7 @@ import {
 } from "@/lib/services/wallet";
 import { urlJob } from "@/lib/routes/jobs";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /**
  * C5.1 — le portefeuille du CLIENT.
@@ -26,7 +27,9 @@ import { usePlatformConfig } from "@/hooks/usePlatformConfig";
  * comptable. Le backend ne renvoie d'ailleurs aucun total.
  */
 export function ClientWalletView() {
+  const { trajet } = useVilles();
   const { t } = useAppI18n();
+  const statuts: Record<string, string> = t.ecrans.paiements;
   const { online_payment_enabled } = usePlatformConfig();
   const [donnees, setDonnees] = useState<PortefeuilleClient | null>(null);
   const [chargement, setChargement] = useState(true);
@@ -170,8 +173,10 @@ export function ClientWalletView() {
                     href={urlJob(ligne.job_id, ligne.is_return_trip)}
                     className="font-medium text-neutral-900 hover:underline"
                   >
-                    {ligne.pickup_governorate} &rarr;{" "}
-                    {ligne.dropoff_governorate}
+                    {trajet(
+                      ligne.pickup_governorate,
+                      ligne.dropoff_governorate,
+                    )}
                   </Link>
                   <p className="text-sm text-neutral-500">
                     {formatDateTime(ligne.date)}
@@ -181,10 +186,11 @@ export function ClientWalletView() {
                   <p className="font-semibold tabular-nums text-neutral-900">
                     {formatTND(ligne.amount)}
                   </p>
-                  {/* Le statut vient du serveur tel quel : le traduire en
-                      « payé » ou « en attente » ici inventerait une lecture
-                      que la machine à états de l'escrow ne garantit pas. */}
-                  <p className="text-xs text-neutral-500">{ligne.status}</p>
+                  {/* Un libellé par état du serveur, sans en déduire autre
+                      chose ; un état inconnu reste affiché tel quel. */}
+                  <p className="text-xs text-neutral-500">
+                    {statuts[ligne.status] ?? ligne.status}
+                  </p>
                 </div>
               </li>
             ))}

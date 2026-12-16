@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { uploadVerificationDocument } from "@/lib/services/trust";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { interpolate } from "@/lib/i18n/interpolate";
 
 /* -------------------------------------------------------------------------- */
 /*  Types                                                                      */
@@ -70,6 +72,7 @@ function SideUpload({
   expiresAt,
   requiresExpiry = false,
 }: SideUploadProps) {
+  const { t } = useAppI18n();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -80,7 +83,7 @@ function SideUpload({
       const selectedFile = e.target.files[0];
 
       if (selectedFile.size > 5 * 1024 * 1024) {
-        setError("Fichier trop volumineux. Maximum autorisé : 5MB.");
+        setError(t.ecrans.documents.tropGros);
         return;
       }
 
@@ -95,7 +98,7 @@ function SideUpload({
     // WS-H — bloque l'envoi tant que la date d'expiration requise est absente,
     // pour éviter un aller-retour serveur voué à échouer (400).
     if (requiresExpiry && !expiresAt) {
-      setError("Renseignez d'abord la date d'expiration ci-dessus.");
+      setError(t.ecrans.documents.dateManquante);
       return;
     }
     setUploading(true);
@@ -119,9 +122,7 @@ function SideUpload({
         const body = err.body as Record<string, unknown> | undefined;
 
         if (err.status === 403) {
-          setError(
-            "Accès refusé. Vérifiez que vous êtes connecté en tant que transporteur.",
-          );
+          setError(t.ecrans.documents.accesRefuse);
         } else if (err.status === 400 && body) {
           const messages: string[] = [];
           for (const [, val] of Object.entries(body)) {
@@ -131,12 +132,14 @@ function SideUpload({
               messages.push(val);
             }
           }
-          setError(messages.join(" ") || "Erreur de validation du document.");
+          setError(messages.join(" ") || t.ecrans.documents.invalide);
         } else {
-          setError(`Erreur serveur (${err.status}). Veuillez réessayer.`);
+          setError(
+            interpolate(t.ecrans.documents.erreurServeur, { code: err.status }),
+          );
         }
       } else {
-        setError("Erreur réseau. Vérifiez votre connexion.");
+        setError(t.ecrans.commun.erreurReseau);
       }
     } finally {
       setUploading(false);
@@ -158,11 +161,13 @@ function SideUpload({
       {success ? (
         <div className="flex items-center gap-2 p-3 bg-green-50 rounded-tile">
           <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-          <span className="text-sm text-green-700 font-medium">Envoyé ✓</span>
+          <span className="text-sm text-green-700 font-medium">
+            {t.ecrans.documents.envoye}
+          </span>
           <button
             onClick={handleReset}
             className="ms-auto p-1 rounded text-neutral-400 hover:text-neutral-600 transition-colors"
-            title="Remplacer"
+            title={t.ecrans.documents.remplacer}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -181,7 +186,7 @@ function SideUpload({
                 className={`w-5 h-5 mx-auto mb-1.5 ${file ? "text-brand-600" : "text-neutral-300"}`}
               />
               <p className="text-xs text-neutral-500">
-                {file ? file.name : "Cliquer pour sélectionner"}
+                {file ? file.name : t.ecrans.documents.selectionner}
               </p>
               {file && (
                 <p className="text-[10px] text-neutral-400 mt-0.5">
@@ -207,12 +212,12 @@ function SideUpload({
               {uploading ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Envoi...
+                  {t.ecrans.commun.envoi}
                 </>
               ) : (
                 <>
                   <Upload className="w-3.5 h-3.5" />
-                  Envoyer
+                  {t.ecrans.commun.envoyer}
                 </>
               )}
             </button>
@@ -239,6 +244,7 @@ export function VerificationUpload({
   label,
   onUploadSuccess,
 }: VerificationUploadProps) {
+  const { t } = useAppI18n();
   const mapping = CATEGORY_TO_BACKEND[category];
   const requiresExpiry = EXPIRING_CATEGORIES.has(category);
   // Date d'expiration partagée par le recto et le verso (même document).
@@ -258,7 +264,7 @@ export function VerificationUpload({
       {requiresExpiry && (
         <div className="mb-4">
           <label className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">
-            Date d&apos;expiration
+            {t.ecrans.documents.dateExpiration}
           </label>
           <input
             type="date"
@@ -272,7 +278,7 @@ export function VerificationUpload({
 
       <div className="flex gap-3">
         <SideUpload
-          sideLabel="Recto (face avant)"
+          sideLabel={t.ecrans.documents.recto}
           backendType={mapping.front}
           onUploadSuccess={onUploadSuccess}
           expiresAt={requiresExpiry ? expiresAt : undefined}
@@ -280,7 +286,7 @@ export function VerificationUpload({
         />
         <div className="w-px bg-neutral-200 flex-shrink-0" />
         <SideUpload
-          sideLabel="Verso (face arrière)"
+          sideLabel={t.ecrans.documents.verso}
           backendType={mapping.back}
           onUploadSuccess={onUploadSuccess}
           expiresAt={requiresExpiry ? expiresAt : undefined}

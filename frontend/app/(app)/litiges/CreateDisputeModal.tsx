@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { Plus, Scale, Loader2, X, MapPin } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { getJobTypeLabels, getReasonLabels } from "./disputeLabels";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* -------------------------------------------------------------------------- */
 /*  Create Dispute Modal — Premium + Connected                                */
@@ -25,6 +26,7 @@ export function CreateDisputeModal({
   onCreated: () => void;
   userRole: string;
 }) {
+  const { ville } = useVilles();
   const { t: allT } = useAppI18n();
   const t = allT.disputes;
   const { showToast } = useToast();
@@ -145,10 +147,10 @@ export function CreateDisputeModal({
                   <option key={job.id} value={job.id}>
                     #{job.id} ·{" "}
                     {getJobTypeLabels(t)[job.job_type] || job.job_type} ·{" "}
-                    {job.pickup_governorate ||
+                    {ville(job.pickup_governorate) ||
                       job.pickup_address?.split(",")[0]}{" "}
                     →{" "}
-                    {job.dropoff_governorate ||
+                    {ville(job.dropoff_governorate) ||
                       job.dropoff_address?.split(",")[0]}
                   </option>
                 ))}
@@ -161,13 +163,13 @@ export function CreateDisputeModal({
                 <div className="flex items-center gap-2 text-xs text-neutral-600">
                   <MapPin className="w-3.5 h-3.5 text-brand-600" />
                   <span className="font-medium">
-                    {selectedJob.pickup_address}
+                    {ville(selectedJob.pickup_address)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-neutral-600 mt-1">
                   <MapPin className="w-3.5 h-3.5 text-green-600" />
                   <span className="font-medium">
-                    {selectedJob.dropoff_address}
+                    {ville(selectedJob.dropoff_address)}
                   </span>
                 </div>
               </div>

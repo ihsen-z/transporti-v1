@@ -8,6 +8,7 @@ import {
   updateLanguagePreference,
   updateNotificationPreferences,
 } from "@/lib/services/account";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface useSettingsActionsOptions {
   setSaveStatus: Dispatch<SetStateAction<"idle" | "success" | "error">>;
@@ -47,6 +48,7 @@ export function useSettingsActions({
   language,
   setLocale,
 }: useSettingsActionsOptions) {
+  const { t } = useAppI18n();
   // ─── Change Password (real API) ─────────────────────────────────────
   const [pwSaving, setPwSaving] = useState(false);
   const [pwStatus, setPwStatus] = useState<"idle" | "success" | "error">(
@@ -72,9 +74,9 @@ export function useSettingsActions({
       setPwStatus("error");
       if (err instanceof ApiError && err.body) {
         const msgs = Object.values(err.body).flat();
-        setPwError(String(msgs[0] || "Erreur lors du changement."));
+        setPwError(String(msgs[0] || t.ecrans.compte.motDePasseErreur));
       } else {
-        setPwError("Erreur réseau. Veuillez réessayer.");
+        setPwError(t.ecrans.compte.erreurReseau);
       }
       setTimeout(() => setPwStatus("idle"), 5000);
     } finally {
@@ -101,7 +103,7 @@ export function useSettingsActions({
       setTimeout(() => setSaveStatus("idle"), 3000);
     } catch {
       setSaveStatus("error");
-      setErrorMessage("Erreur lors de la sauvegarde des préférences.");
+      setErrorMessage(t.ecrans.compte.preferencesErreur);
       setTimeout(() => setSaveStatus("idle"), 4000);
     } finally {
       setNotifSaving(false);
@@ -121,7 +123,7 @@ export function useSettingsActions({
       setTimeout(() => setSaveStatus("idle"), 3000);
     } catch {
       setSaveStatus("error");
-      setErrorMessage("Erreur lors de la sauvegarde des préférences.");
+      setErrorMessage(t.ecrans.compte.preferencesErreur);
       setTimeout(() => setSaveStatus("idle"), 4000);
     } finally {
       setPrefsSaving(false);

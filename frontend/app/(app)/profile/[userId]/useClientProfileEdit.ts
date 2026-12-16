@@ -9,6 +9,7 @@ import {
 import { ApiError, getErrorMessage } from "@/lib/api/client";
 import { updateClientProfile, uploadAvatar } from "@/lib/services/profiles";
 import type { ClientData } from "./clientProfileTypes";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface Options {
   client: ClientData | null;
@@ -20,6 +21,7 @@ interface Options {
  * photo, validation et enregistrement.
  */
 export function useClientProfileEdit({ client, setClient }: Options) {
+  const { t } = useAppI18n();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{
@@ -75,12 +77,12 @@ export function useClientProfileEdit({ client, setClient }: Options) {
     setAvatarUploading(true);
     try {
       setEditAvatarUrl(await uploadAvatar(blob));
-      setSaveMsg({ type: "ok", text: "Photo de profil mise à jour !" });
+      setSaveMsg({ type: "ok", text: t.profile.avatarUpdated });
       setTimeout(() => setSaveMsg(null), 2500);
     } catch (err: unknown) {
       setSaveMsg({
         type: "err",
-        text: getErrorMessage(err) || "Erreur upload avatar.",
+        text: getErrorMessage(err) || t.profile.avatarError,
       });
     } finally {
       setAvatarUploading(false);
@@ -91,14 +93,14 @@ export function useClientProfileEdit({ client, setClient }: Options) {
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
     if (editFirstName.trim().length < 2)
-      errors.first_name = "Le prénom doit contenir au moins 2 caractères.";
+      errors.first_name = t.ecrans.profilClient.prenomCourt;
     if (editLastName.trim().length < 2)
-      errors.last_name = "Le nom doit contenir au moins 2 caractères.";
+      errors.last_name = t.ecrans.profilClient.nomCourt;
     if (editPhone.trim() && !/^\+?216?\d{8}$/.test(editPhone.trim())) {
-      errors.phone = "Format invalide. Exemple: +21612345678";
+      errors.phone = t.ecrans.profilClient.telephoneInvalide;
     }
     if (editBio.trim().length > 500)
-      errors.bio = "La bio ne doit pas dépasser 500 caractères.";
+      errors.bio = t.ecrans.profilClient.bioLongue;
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -118,7 +120,7 @@ export function useClientProfileEdit({ client, setClient }: Options) {
       };
       setClient(await updateClientProfile<ClientData>(payload));
       setEditing(false);
-      setSaveMsg({ type: "ok", text: "Profil enregistré avec succès !" });
+      setSaveMsg({ type: "ok", text: t.ecrans.profilClient.enregistre });
       setTimeout(() => setSaveMsg(null), 3000);
     } catch (err: unknown) {
       const errBody = err instanceof ApiError ? err.body : undefined;
@@ -126,10 +128,11 @@ export function useClientProfileEdit({ client, setClient }: Options) {
         const msgs = Object.values(errBody.errors).flat();
         setSaveMsg({
           type: "err",
-          text: String(msgs[0] || "Erreur de validation."),
+          text: String(msgs[0] || t.ecrans.profilClient.erreurValidation),
         });
       } else {
-        const msg = getErrorMessage(err) || "Erreur lors de la sauvegarde.";
+        const msg =
+          getErrorMessage(err) || t.ecrans.profilClient.erreurSauvegarde;
         setSaveMsg({ type: "err", text: msg });
       }
     } finally {

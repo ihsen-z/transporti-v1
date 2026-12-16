@@ -3,6 +3,7 @@
 import React, { useState, useCallback } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { X, ZoomIn, ZoomOut, Check, RotateCcw } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 /* -------------------------------------------------------------------------- */
 /*  Canvas util — crop pixels from image                                       */
@@ -79,10 +80,11 @@ export default function ImageCropper({
   imageSrc,
   aspect,
   cropShape = "rect",
-  title = "Recadrer l'image",
+  title,
   onCrop,
   onCancel,
 }: ImageCropperProps) {
+  const { t } = useAppI18n();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -115,7 +117,9 @@ export default function ImageCropper({
       <div className="relative z-10 bg-surface rounded-card shadow-2xl w-[95vw] max-w-lg overflow-hidden animate-dialog-in">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-neutral-50">
-          <h3 className="text-sm font-bold text-neutral-800">{title}</h3>
+          <h3 className="text-sm font-bold text-neutral-800">
+            {title ?? t.profile.cropProfilePhoto}
+          </h3>
           <button
             onClick={onCancel}
             className="w-8 h-8 rounded-lg hover:bg-neutral-200 flex items-center justify-center transition-colors"
@@ -168,7 +172,7 @@ export default function ImageCropper({
               className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-100 text-neutral-600 rounded-lg text-xs font-semibold hover:bg-neutral-200 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Pivoter
+              {t.ecrans.commun.pivoter}
             </button>
 
             <div className="flex items-center gap-2">
@@ -177,7 +181,7 @@ export default function ImageCropper({
                 onClick={onCancel}
                 className="px-4 py-2 text-neutral-600 text-sm font-semibold hover:bg-neutral-100 rounded-lg transition-colors"
               >
-                Annuler
+                {t.common.cancel}
               </button>
               <button
                 type="button"
@@ -186,7 +190,9 @@ export default function ImageCropper({
                 className="inline-flex items-center gap-2 px-5 py-2 bg-blue-700 text-white rounded-xl text-sm font-semibold hover:bg-blue-800 transition-colors shadow-md disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
-                {processing ? "Traitement..." : "Valider"}
+                {processing
+                  ? t.ecrans.commun.traitement
+                  : t.ecrans.commun.valider}
               </button>
             </div>
           </div>

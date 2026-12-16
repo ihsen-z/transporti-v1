@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { AlertTriangle, X, Loader2 } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 /* -------------------------------------------------------------------------- */
 /*  ConfirmModal — Accessible overlay dialog for destructive actions           */
@@ -26,13 +27,14 @@ export default function ConfirmModal({
   title,
   message,
   detail,
-  confirmLabel = "Confirmer",
-  cancelLabel = "Annuler",
+  confirmLabel,
+  cancelLabel,
   confirmColor = "red",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const { t } = useAppI18n();
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   // Focus cancel button on open (safe default for destructive actions)
@@ -135,7 +137,7 @@ export default function ConfirmModal({
               disabled={loading}
               className="flex-1 min-h-[48px] rounded-cta border border-line-strong bg-surface px-4 text-[15px] font-bold tracking-cta text-ink-900 transition-all duration-120 hover:bg-app active:translate-y-px disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
-              {cancelLabel}
+              {cancelLabel ?? t.common.cancel}
             </button>
             <button
               onClick={onConfirm}
@@ -143,7 +145,7 @@ export default function ConfirmModal({
               className={`inline-flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-cta px-4 text-[15px] font-bold tracking-cta text-white transition-all duration-120 active:translate-y-px disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${colors.btn}`}
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {loading ? "En cours…" : confirmLabel}
+              {loading ? t.common.loading : (confirmLabel ?? t.common.confirm)}
             </button>
           </div>
         </div>

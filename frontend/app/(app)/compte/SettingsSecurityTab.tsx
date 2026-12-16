@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { type SettingsTab } from "./settingsConfig";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface SettingsSecurityTabProps {
   activeTab: SettingsTab;
@@ -44,16 +45,19 @@ export default function SettingsSecurityTab({
   handleChangePassword,
   pwSaving,
 }: SettingsSecurityTabProps) {
+  const { t } = useAppI18n();
   return (
     <>
       {activeTab === "security" && (
         <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
           <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-            Changer le mot de passe
+            {t.settings.changePassword}
           </h2>
 
           <div>
-            <label className="label mb-[7px]">Mot de passe actuel</label>
+            <label className="label mb-[7px]">
+              {t.settings.currentPassword}
+            </label>
             <div className="relative">
               <input
                 type={showPasswords ? "text" : "password"}
@@ -77,7 +81,7 @@ export default function SettingsSecurityTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label mb-[7px]">Nouveau mot de passe</label>
+              <label className="label mb-[7px]">{t.settings.newPassword}</label>
               <input
                 type={showPasswords ? "text" : "password"}
                 value={newPassword}
@@ -86,7 +90,7 @@ export default function SettingsSecurityTab({
               />
             </div>
             <div>
-              <label className="label mb-[7px]">Confirmer</label>
+              <label className="label mb-[7px]">{t.common.confirm}</label>
               <input
                 type={showPasswords ? "text" : "password"}
                 value={confirmPassword}
@@ -100,7 +104,7 @@ export default function SettingsSecurityTab({
             confirmPassword &&
             newPassword !== confirmPassword && (
               <p className="text-sm text-error-500">
-                Les mots de passe ne correspondent pas.
+                {t.ecrans.compte.motsDePasseDifferents}
               </p>
             )}
 
@@ -108,7 +112,7 @@ export default function SettingsSecurityTab({
           {pwStatus === "success" && (
             <div className="flex items-center gap-2 p-3 bg-green-50 rounded-tile text-green-700 text-sm">
               <CheckCircle className="w-4 h-4 flex-shrink-0" />
-              Mot de passe modifié avec succès !
+              {t.settings.passwordChanged}
             </div>
           )}
           {pwStatus === "error" && (
@@ -136,10 +140,10 @@ export default function SettingsSecurityTab({
               <Lock className="w-5 h-5" />
             )}
             {pwSaving
-              ? "Mise à jour..."
+              ? t.ecrans.compte.miseAJour
               : pwStatus === "success"
-                ? "Modifié !"
-                : "Mettre à jour le mot de passe"}
+                ? t.ecrans.compte.modifie
+                : t.ecrans.compte.mettreAJourMotDePasse}
           </button>
         </div>
       )}

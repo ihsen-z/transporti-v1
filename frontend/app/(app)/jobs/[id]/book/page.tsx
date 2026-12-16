@@ -26,6 +26,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { urlJob } from "@/lib/routes/jobs";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* -------------------------------------------------------------------------- */
 /*  Types                                                                     */
@@ -59,6 +60,7 @@ interface OfferData {
 type BookingStep = "review" | "payment" | "confirm" | "success";
 
 export default function BookingPage() {
+  const { trajet: nomTrajet } = useVilles();
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -377,7 +379,7 @@ export default function BookingPage() {
                       {t.bookingPage.route}
                     </span>
                     <span className="text-neutral-900 font-medium text-end max-w-[60%]">
-                      {job.pickup_address} → {job.dropoff_address}
+                      {nomTrajet(job.pickup_address, job.dropoff_address)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm py-2 border-b border-neutral-50">

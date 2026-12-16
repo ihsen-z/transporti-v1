@@ -13,6 +13,7 @@ import {
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
 import { formatDate, formatTND } from "@/lib/format";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface OfferInfo {
   id: number;
@@ -39,6 +40,7 @@ interface Props {
 }
 
 export function BookingSummary({ job, offer }: Props) {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
   const commissionAmount = offer.total_price * (offer.commission_rate || 0.15);
   const netPrice = offer.total_price - commissionAmount;
@@ -88,7 +90,7 @@ export function BookingSummary({ job, offer }: Props) {
             <div>
               <p className="text-xs text-neutral-500">{t.booking.departure}</p>
               <p className="text-sm font-medium text-neutral-900">
-                {job.pickup_address}
+                {ville(job.pickup_address)}
               </p>
             </div>
           </div>
@@ -102,7 +104,7 @@ export function BookingSummary({ job, offer }: Props) {
                 {t.booking.destination}
               </p>
               <p className="text-sm font-medium text-neutral-900">
-                {job.dropoff_address}
+                {ville(job.dropoff_address)}
               </p>
             </div>
           </div>

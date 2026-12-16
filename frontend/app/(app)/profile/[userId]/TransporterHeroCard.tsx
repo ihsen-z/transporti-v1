@@ -10,6 +10,7 @@ import TransporterNameField from "./TransporterNameField";
 import TransporterContactEditor from "./TransporterContactEditor";
 import ServiceAreasEditor from "./ServiceAreasEditor";
 import SpecializationsTags from "./SpecializationsTags";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface TransporterHeroCardProps {
   t: TransporterData;
@@ -63,6 +64,7 @@ export default function TransporterHeroCard({
   newSpec,
   setNewSpec,
 }: TransporterHeroCardProps) {
+  const { ville } = useVilles();
   return (
     <>
       <div className="rounded-2xl overflow-hidden shadow-lg border border-line">
@@ -130,7 +132,7 @@ export default function TransporterHeroCard({
                   {t.phone && (
                     <span className="flex items-center gap-1">
                       <Phone className="w-3 h-3" />
-                      {t.phone}
+                      <bdi dir="ltr">{t.phone}</bdi>
                     </span>
                   )}
                 </div>
@@ -200,7 +202,7 @@ export default function TransporterHeroCard({
                     <div className="flex items-center gap-1 text-accent-300">
                       <MapPin className="w-3.5 h-3.5" />
                       <span className="font-medium">
-                        {t.service_areas.slice(0, 3).join(", ")}
+                        {t.service_areas.slice(0, 3).map(ville).join(", ")}
                         {t.service_areas.length > 3 &&
                           ` +${t.service_areas.length - 3}`}
                       </span>

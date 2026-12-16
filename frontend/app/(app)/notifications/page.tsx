@@ -25,7 +25,8 @@ import {
 import type { Notification } from "@/lib/services/types";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppI18n, type AppTranslationKeys } from "@/lib/i18n/useAppI18n";
-import { formatTND, formatDate } from "@/lib/format";
+import { formatDate, formatTND, formatTimeAgo } from "@/lib/format";
+import { useTexteNotification } from "@/lib/i18n/textesServeur";
 import { urlJob } from "@/lib/routes/jobs";
 
 type NotificationsT = AppTranslationKeys["notifications"];
@@ -74,19 +75,10 @@ function relativeTime(dateStr: string, t: NotificationsT): string {
     const d = new Date(dateStr);
     const now = new Date();
     const diffMs = now.getTime() - d.getTime();
-    const diffMin = Math.floor(diffMs / 60000);
-    const diffH = Math.floor(diffMs / 3600000);
     const diffD = Math.floor(diffMs / 86400000);
 
-    if (diffMin < 1) return t.now;
-    if (diffMin < 60) return `Il y a ${diffMin} ${t.minutesAgo}`;
-    if (diffH < 24) return `Il y a ${diffH}${t.hourAgo}`;
     if (diffD === 1) return t.yesterday;
-    if (diffD < 7) return `Il y a ${diffD}${t.daysAgo}`;
-    return formatDate(d.toISOString(), undefined, {
-      day: "numeric",
-      month: "short",
-    });
+    return formatTimeAgo(d.toISOString());
   } catch {
     return "";
   }
@@ -168,6 +160,9 @@ const NotificationItem = React.memo(function NotificationItemInner({
   t: NotificationsT;
   onMarkRead: (id: number) => void;
 }) {
+  // Le serveur écrit en français ; en arabe on récrit à partir de sa clé.
+  const texte = useTexteNotification()(notification);
+  const { t: allT } = useAppI18n();
   const Icon = categoryIcons[notification.category] || BellIcon;
   const colorClasses =
     categoryColors[notification.category] || categoryColors.SYSTEM;
@@ -201,7 +196,7 @@ const NotificationItem = React.memo(function NotificationItemInner({
                       : "text-neutral-700"
                   }`}
                 >
-                  {notification.title}
+                  {texte.titre}
                 </h3>
                 {!notification.is_read && (
                   <span className="flex-shrink-0 w-2.5 h-2.5 bg-blue-700 rounded-full" />
@@ -213,7 +208,7 @@ const NotificationItem = React.memo(function NotificationItemInner({
             </div>
 
             <p className="text-neutral-600 text-sm mb-3 leading-relaxed">
-              {notification.message}
+              {texte.corps}
             </p>
 
             {/* Metadata Badges */}
@@ -233,7 +228,8 @@ const NotificationItem = React.memo(function NotificationItemInner({
                       )}
                       className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700 hover:bg-brand-50 hover:text-brand-700 transition-colors border border-neutral-200"
                     >
-                      Mission #{notification.metadata.job_id}
+                      {allT.ecrans.commun.mission} #
+                      {notification.metadata.job_id}
                       <ExternalLink className="w-3 h-3 ms-1" />
                     </Link>
                   )}
@@ -301,6 +297,7 @@ export default function NotificationsPage() {
   const { isAuthenticated, user } = useAuth();
   const { t: allT } = useAppI18n();
   const t = allT.notifications;
+  const traduire = useTexteNotification();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -381,9 +378,9 @@ export default function NotificationsPage() {
     if (categoryFilter !== "ALL" && n.category !== categoryFilter) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      return (
-        n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q)
-      );
+      // On cherche dans ce qui est affiché, donc dans le texte traduit.
+      const { titre, corps } = traduire(n);
+      return titre.toLowerCase().includes(q) || corps.toLowerCase().includes(q);
     }
     return true;
   });

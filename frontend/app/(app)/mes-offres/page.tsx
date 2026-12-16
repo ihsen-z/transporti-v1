@@ -215,7 +215,7 @@ export default function MyOffersPage() {
       } catch (e: unknown) {
         console.error("Failed to fetch offers:", e);
         if (!silent) {
-          showToast("error", "Impossible de charger vos offres. Réessayez.");
+          showToast("error", t.ecrans.expeditions.offresIndisponibles);
         }
       } finally {
         setLoading(false);
@@ -262,12 +262,12 @@ export default function MyOffersPage() {
         if (e.body?.error) {
           msg = String(e.body.error);
         } else if (e.status === 400) {
-          msg = "Cette offre ne peut plus être retirée.";
+          msg = t.ecrans.expeditions.offreNonRetirable;
         } else if (e.status >= 500) {
-          msg = "Erreur serveur. Veuillez réessayer.";
+          msg = t.ecrans.commun.erreurServeur;
         }
       } else if (e instanceof TypeError) {
-        msg = "Erreur réseau. Vérifiez votre connexion.";
+        msg = t.ecrans.commun.erreurReseau;
       }
       showToast("error", msg);
     } finally {
@@ -308,7 +308,7 @@ export default function MyOffersPage() {
     return (
       <div className="p-6 lg:p-8 max-w-4xl mx-auto">
         <div className="mb-8">
-          <p className="text-[14px] text-ink-500">Chargement...</p>
+          <p className="text-[14px] text-ink-500">{t.common.loading}</p>
         </div>
         <div className="flex items-center justify-center py-20">
           <div className="w-16 h-16 bg-brand-600/5 rounded-2xl flex items-center justify-center">
@@ -378,7 +378,7 @@ export default function MyOffersPage() {
           onClick={() => fetchOffers()}
           disabled={refreshing}
           className="p-2.5 text-neutral-400 hover:text-brand-600 hover:bg-brand-600/5 rounded-xl transition-all disabled:opacity-50 group"
-          title="Rafraîchir"
+          title={t.ecrans.commun.rafraichir}
         >
           <RefreshCw
             className={`w-5 h-5 group-hover:rotate-180 transition-transform duration-500 ${refreshing ? "animate-spin" : ""}`}

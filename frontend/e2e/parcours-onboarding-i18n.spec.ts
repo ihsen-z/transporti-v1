@@ -34,7 +34,7 @@ test.describe("Guide de démarrage — i18n", () => {
     const texteFrancais = (await guide.innerText()).trim();
     expect(texteFrancais).toContain("Bienvenue sur Transporti");
 
-    await page.getByRole("button", { name: "Switch language" }).click();
+    await page.getByTestId("changer-langue").click();
 
     // Le document passe en RTL, et le guide doit avoir changé de langue avec
     // lui. Sans la correction, la mise en page basculait et le texte restait

@@ -16,6 +16,7 @@ import {
 } from "@/lib/services/missions";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /**
  * T1.1 — La section « Mes retours » du tableau de bord transporteur.
@@ -58,6 +59,7 @@ export default function ReturnsHubSection({
   kmValorises,
   tauxRemplissage,
 }: Props) {
+  const { trajet: nomTrajet } = useVilles();
   const { t } = useAppI18n();
   const h = t.returnsHub;
   const [trajets, setTrajets] = useState<ReturnTrip[] | null>(null);
@@ -187,7 +189,10 @@ export default function ReturnsHubSection({
               >
                 <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink-900">
                   <span className="route-dot route-dot--start" aria-hidden />
-                  {trajet.pickup_governorate} → {trajet.dropoff_governorate}
+                  {nomTrajet(
+                    trajet.pickup_governorate,
+                    trajet.dropoff_governorate,
+                  )}
                   <span className="route-dot route-dot--end" aria-hidden />
                 </span>
                 <span className="text-[13px] text-ink-500 tabular-nums">

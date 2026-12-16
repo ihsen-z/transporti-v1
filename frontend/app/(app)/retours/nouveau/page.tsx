@@ -16,6 +16,7 @@ import ReturnTripDateSection from "./ReturnTripDateSection";
 import ReturnTripVehicleSection from "./ReturnTripVehicleSection";
 import ReturnTripCapacitySection from "./ReturnTripCapacitySection";
 import ReturnTripSubmitBar from "./ReturnTripSubmitBar";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* ------------------------------------------------------------------ */
 /*  Types de véhicules tunisiens                                       */
@@ -27,8 +28,10 @@ import ReturnTripSubmitBar from "./ReturnTripSubmitBar";
 /* ------------------------------------------------------------------ */
 
 export default function ReturnTripPage() {
+  const { trajet: nomTrajet } = useVilles();
   const { t: allT } = useAppI18n();
   const t = allT.returnTrip;
+  const typesVehicule: Record<string, string> = allT.ecrans.typesVehicule;
 
   const VEHICLE_TYPES = [
     { value: "camion", label: "Camion", desc: t.vehicleHeavy },
@@ -168,7 +171,7 @@ export default function ReturnTripPage() {
                       className="block bg-surface rounded-tile p-3 border border-blue-100 hover:border-blue-300 transition-colors"
                     >
                       <p className="text-sm font-medium text-neutral-900 truncate">
-                        {r.pickup_address} → {r.dropoff_address}
+                        {nomTrajet(r.pickup_address, r.dropoff_address)}
                       </p>
                       <p className="text-xs text-neutral-500">
                         {r.price_tnd_min || r.price_tnd_max
@@ -246,8 +249,17 @@ export default function ReturnTripPage() {
           >
             <Truck className="w-4 h-4 text-brand-600 shrink-0" />
             <p className="text-sm text-brand-700">
-              <span className="font-semibold">{libelleCapacite(vehicule)}</span>
-              <span className="text-brand-600/70"> · depuis votre profil</span>
+              <span className="font-semibold">
+                {libelleCapacite({
+                  ...vehicule,
+                  libelle:
+                    typesVehicule[vehicule.libelle ?? ""] ?? vehicule.libelle,
+                })}
+              </span>
+              <span className="text-brand-600/70">
+                {" "}
+                {allT.ecrans.retours.depuisProfil}
+              </span>
             </p>
           </div>
         )}
@@ -310,9 +322,13 @@ export default function ReturnTripPage() {
       {/* Missing fields helper */}
       {!canSubmit && form.pickup_governorate && (
         <div className="mt-4 text-xs text-neutral-400 text-end">
-          {!form.dropoff_governorate && "→ Choisissez une destination · "}
-          {!form.scheduled_time && "→ Choisissez une date · "}
-          {!form.vehicle_type && "→ Choisissez un véhicule"}
+          {[
+            !form.dropoff_governorate && allT.ecrans.retours.choisirDestination,
+            !form.scheduled_time && allT.ecrans.retours.choisirDate,
+            !form.vehicle_type && allT.ecrans.retours.choisirVehicule,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </div>
       )}
     </div>

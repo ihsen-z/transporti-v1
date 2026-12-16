@@ -35,6 +35,7 @@ export default function TransporterVehicleCard({
   setEditCapacity,
   isInsured,
 }: TransporterVehicleCardProps) {
+  const typesVehicule: Record<string, string> = t_i18n.ecrans.typesVehicule;
   return (
     <>
       <div className="bg-surface rounded-card shadow-card overflow-hidden shadow-sm">
@@ -61,7 +62,7 @@ export default function TransporterVehicleCard({
             >
               <Image
                 src={getMediaUrl(photoUrl)}
-                alt="Véhicule"
+                alt={t_i18n.profile.vehicle}
                 fill
                 sizes="(max-width: 768px) 100vw, 640px"
                 className="object-cover"
@@ -127,13 +128,15 @@ export default function TransporterVehicleCard({
                   <option value="">{t_i18n.profile.select}</option>
                   {VEHICLE_TYPES.map((vt) => (
                     <option key={vt} value={vt}>
-                      {vt}
+                      {typesVehicule[vt] ?? vt}
                     </option>
                   ))}
                 </select>
               ) : (
                 <p className="text-[14px] font-bold text-ink-900">
-                  {t.vehicle_type || t_i18n.profile.notSpecified}
+                  {t.vehicle_type
+                    ? (typesVehicule[t.vehicle_type] ?? t.vehicle_type)
+                    : t_i18n.profile.notSpecified}
                 </p>
               )}
             </div>

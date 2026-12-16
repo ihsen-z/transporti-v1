@@ -59,42 +59,34 @@ export function shortAddr(addr: string, max = 35): string {
 }
 
 export function getStatusConfig(status: string) {
-  const map: Record<string, { label: string; color: string; bgColor: string }> =
-    {
-      PUBLISHED: {
-        label: "Publiée",
-        color: "text-warning-700",
-        bgColor: "bg-warning-50 border-warning-200",
-      },
-      MATCHED: {
-        label: "Attribuée",
-        color: "text-blue-700",
-        bgColor: "bg-blue-50 border-blue-200",
-      },
-      IN_PROGRESS: {
-        label: "En cours",
-        color: "text-brand-700",
-        bgColor: "bg-brand-600/5 border-brand-600/20",
-      },
-      COMPLETED: {
-        label: "Terminée",
-        color: "text-green-700",
-        bgColor: "bg-green-50 border-green-200",
-      },
-      CANCELLED: {
-        label: "Annulée",
-        color: "text-neutral-500",
-        bgColor: "bg-neutral-100 border-neutral-200",
-      },
-      DISPUTED: {
-        label: "Litige",
-        color: "text-error-700",
-        bgColor: "bg-error-50 border-error-200",
-      },
-    };
+  const map: Record<string, { color: string; bgColor: string }> = {
+    PUBLISHED: {
+      color: "text-warning-700",
+      bgColor: "bg-warning-50 border-warning-200",
+    },
+    MATCHED: {
+      color: "text-blue-700",
+      bgColor: "bg-blue-50 border-blue-200",
+    },
+    IN_PROGRESS: {
+      color: "text-brand-700",
+      bgColor: "bg-brand-600/5 border-brand-600/20",
+    },
+    COMPLETED: {
+      color: "text-green-700",
+      bgColor: "bg-green-50 border-green-200",
+    },
+    CANCELLED: {
+      color: "text-neutral-500",
+      bgColor: "bg-neutral-100 border-neutral-200",
+    },
+    DISPUTED: {
+      color: "text-error-700",
+      bgColor: "bg-error-50 border-error-200",
+    },
+  };
   return (
     map[status] || {
-      label: status,
       color: "text-neutral-600",
       bgColor: "bg-neutral-100 border-neutral-200",
     }

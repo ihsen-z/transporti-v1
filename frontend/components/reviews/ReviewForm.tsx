@@ -1,8 +1,11 @@
+"use client";
+
 import React, { useState } from "react";
 import { Star, Send, ShieldCheck } from "lucide-react";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
 import { submitReview } from "@/lib/services/reviews";
 import { useToast } from "@/components/ui/Toast";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ReviewFormProps {
   jobId: number;
@@ -10,6 +13,7 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
+  const { t } = useAppI18n();
   const { showToast } = useToast();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -23,7 +27,7 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (rating === 0) {
-      showToast("warning", "Veuillez donner une note globale.");
+      showToast("warning", t.ecrans.avis.noteManquante);
       return;
     }
 
@@ -33,7 +37,7 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
       await submitReview(jobId, rating, comment, aspects);
 
       onReviewSubmitted();
-      showToast("success", "Merci pour votre avis !");
+      showToast("success", t.ecrans.avis.merci);
     } catch (error: unknown) {
       console.error("Error submitting review:", error);
       const msg =
@@ -41,7 +45,7 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
           (error.body?.non_field_errors as string[] | undefined)?.[0]) ||
         (error instanceof ApiError && error.body?.detail) ||
         getErrorMessage(error) ||
-        "Erreur lors de l'envoi.";
+        t.ecrans.avis.erreur;
       showToast("error", msg);
     } finally {
       setLoading(false);
@@ -78,32 +82,33 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
   return (
     <div className="bg-white p-6 rounded-xl border shadow-sm">
       <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 mb-4">
-        Laisser un avis
+        {t.ecrans.avis.laisser}
       </h3>
 
       {/* P1-07: Double-aveugle confidentiality banner */}
       <div className="mb-5 p-3 bg-blue-50 rounded-tile flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
         <p className="text-xs text-blue-700 leading-relaxed">
-          <span className="font-semibold">Avis confidentiels</span> — Votre avis
-          restera masqué jusqu&apos;à ce que les deux parties aient noté. Cela
-          garantit des avis honnêtes et sans influence.
+          <span className="font-semibold">{t.ecrans.avis.confidentiels}</span>{" "}
+          {t.ecrans.avis.confidentielsDetail}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div>
-          <label className="label mb-[7px]">Note globale</label>
+          <label className="label mb-[7px]">{t.ecrans.avis.noteGlobale}</label>
           <StarRating value={rating} onChange={setRating} />
         </div>
 
         <div className="flex flex-col gap-3">
           <p className="text-sm font-medium text-neutral-700">
-            Détails (Optionnel)
+            {t.ecrans.avis.details}
           </p>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-neutral-600">Ponctualité</span>
+            <span className="text-sm text-neutral-600">
+              {t.ecrans.avis.criteres.punctuality}
+            </span>
             <StarRating
               value={aspects.punctuality}
               onChange={(v) => setAspects((p) => ({ ...p, punctuality: v }))}
@@ -112,7 +117,9 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-neutral-600">Soin & Attention</span>
+            <span className="text-sm text-neutral-600">
+              {t.ecrans.avis.soinAttention}
+            </span>
             <StarRating
               value={aspects.care}
               onChange={(v) => setAspects((p) => ({ ...p, care: v }))}
@@ -121,7 +128,9 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-neutral-600">Communication</span>
+            <span className="text-sm text-neutral-600">
+              {t.ecrans.avis.criteres.communication}
+            </span>
             <StarRating
               value={aspects.communication}
               onChange={(v) => setAspects((p) => ({ ...p, communication: v }))}
@@ -131,12 +140,12 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
         </div>
 
         <div>
-          <label className="label mb-[7px]">Commentaire</label>
+          <label className="label mb-[7px]">{t.ecrans.avis.commentaire}</label>
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             className="w-full p-3 border rounded-xl h-24 focus:ring-2 focus:ring-blue-700 focus:border-brand-600 outline-none"
-            placeholder="Partagez votre expérience..."
+            placeholder={t.ecrans.avis.placeholder}
           />
         </div>
 
@@ -146,10 +155,10 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
           className="w-full py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 transition-colors flex items-center justify-center gap-2"
         >
           {loading ? (
-            "Envoi..."
+            t.ecrans.commun.envoi
           ) : (
             <>
-              Envoyer l&apos;avis <Send className="w-4 h-4" />
+              {t.ecrans.avis.envoyer} <Send className="w-4 h-4" />
             </>
           )}
         </button>

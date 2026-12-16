@@ -63,13 +63,14 @@ export default function NotFound() {
             href="/aide"
             className="btn-base min-h-[48px] rounded-cta border border-line-strong bg-surface px-5 text-[15px] text-ink-900 transition-colors duration-120 hover:border-blue-700 hover:bg-app active:translate-y-px"
           >
-            {t.errors.helpCenter || "Centre d'aide"}
+            {t.errors.helpCenter}
           </Link>
         </div>
 
         {/* Footer */}
         <p className="mt-12 text-[12.5px] text-ink-300">
-          Transporti — Simple, rapide, fiable.
+          Transporti — {t.ecrans.connexion.accroche}{" "}
+          {t.ecrans.connexion.accrocheFin}
         </p>
       </div>
     </div>

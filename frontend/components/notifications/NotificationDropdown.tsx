@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import type { Notification } from "@/lib/services/types";
 import { formatTimeAgo, getCategoryColor } from "@/lib/format";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { interpolate } from "@/lib/i18n/interpolate";
+import { useTexteNotification } from "@/lib/i18n/textesServeur";
 
 interface NotificationDropdownProps {
   notifications: Notification[];
@@ -40,6 +43,8 @@ export default function NotificationDropdown({
   onMarkAsRead,
   onMarkAllAsRead,
 }: NotificationDropdownProps) {
+  const { t } = useAppI18n();
+  const traduire = useTexteNotification();
   if (!isOpen) return null;
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -55,11 +60,16 @@ export default function NotificationDropdown({
         <div className="flex items-center justify-between p-4 border-b border-neutral-200 bg-neutral-50">
           <div>
             <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-              Notifications
+              {t.ecrans.notifications.titre}
             </h3>
             {unreadCount > 0 && (
               <p className="text-sm text-neutral-600">
-                {unreadCount} non lue{unreadCount > 1 ? "s" : ""}
+                {interpolate(
+                  unreadCount > 1
+                    ? t.ecrans.notifications.nonLues
+                    : t.ecrans.notifications.nonLue,
+                  { n: unreadCount },
+                )}
               </p>
             )}
           </div>
@@ -68,16 +78,18 @@ export default function NotificationDropdown({
               <button
                 onClick={onMarkAllAsRead}
                 className="text-sm text-brand-600 hover:text-brand-700 font-medium flex items-center gap-1"
-                title="Tout marquer comme lu"
+                title={t.ecrans.notifications.toutMarquer}
               >
                 <CheckCheck className="w-4 h-4" />
-                <span className="hidden sm:inline">Tout lire</span>
+                <span className="hidden sm:inline">
+                  {t.ecrans.notifications.toutLire}
+                </span>
               </button>
             )}
             <button
               onClick={onClose}
               className="p-1 text-neutral-500 hover:text-neutral-700 hover:bg-neutral-200 rounded transition-colors"
-              aria-label="Fermer"
+              aria-label={t.common.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -92,16 +104,16 @@ export default function NotificationDropdown({
                 <BellIcon className="w-8 h-8 text-neutral-400" />
               </div>
               <h4 className="text-[17px] font-extrabold tracking-heading text-ink-900 mb-2">
-                Aucune notification
+                {t.ecrans.notifications.aucune}
               </h4>
               <p className="text-sm text-neutral-600 max-w-xs">
-                Vous n&apos;avez pas encore de notifications. Elles apparaîtront
-                ici.
+                {t.ecrans.notifications.aucuneDetail}
               </p>
             </div>
           ) : (
             <ul className="divide-y divide-line">
               {notifications.map((notification) => {
+                const texte = traduire(notification);
                 const Icon = categoryIcons[notification.category];
                 const colorClasses = getCategoryColor(notification.category);
 
@@ -130,14 +142,14 @@ export default function NotificationDropdown({
                                 : "text-neutral-700"
                             }`}
                           >
-                            {notification.title}
+                            {texte.titre}
                           </h4>
                           {!notification.is_read && (
                             <span className="flex-shrink-0 w-2 h-2 bg-blue-700 rounded-full mt-1.5" />
                           )}
                         </div>
                         <p className="text-sm text-neutral-600 mb-2 line-clamp-2">
-                          {notification.message}
+                          {texte.corps}
                         </p>
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-neutral-500">
@@ -149,7 +161,7 @@ export default function NotificationDropdown({
                               className="text-xs text-brand-600 hover:text-brand-700 font-medium flex items-center gap-1"
                             >
                               <Check className="w-3 h-3" />
-                              Marquer comme lu
+                              {t.ecrans.notifications.marquerLu}
                             </button>
                           )}
                         </div>
@@ -170,7 +182,7 @@ export default function NotificationDropdown({
               onClick={onClose}
               className="block text-center text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors"
             >
-              Voir toutes les notifications
+              {t.ecrans.notifications.voirToutes}
             </Link>
           </div>
         )}

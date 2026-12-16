@@ -12,6 +12,7 @@ import { interpolate } from "@/lib/i18n/interpolate";
 import type { JobDetail } from "@/lib/types/jobs";
 import type { MoyenDePaiement } from "@/lib/services/jobDetail";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface Props {
   ouvert: boolean;
@@ -51,6 +52,7 @@ export function TripRequestDialog({
   onFermer,
   onValider,
 }: Props) {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
   // Plafond espèces lu sur le serveur (il était écrit 300 en dur ici).
   const { cod_max_amount: codMax, online_payment_enabled } =
@@ -94,10 +96,10 @@ export function TripRequestDialog({
               </div>
               <div className="flex flex-col gap-2">
                 <p className="font-medium text-neutral-900">
-                  {job.pickup_address}
+                  {ville(job.pickup_address)}
                 </p>
                 <p className="font-medium text-neutral-900">
-                  {job.dropoff_address}
+                  {ville(job.dropoff_address)}
                 </p>
               </div>
             </div>

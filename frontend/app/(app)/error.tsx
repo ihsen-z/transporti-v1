@@ -54,7 +54,9 @@ export default function AppError({
           </a>
         </div>
         {error.digest && (
-          <p className="mt-4 text-xs text-neutral-400">Réf: {error.digest}</p>
+          <p className="mt-4 text-xs text-neutral-400">
+            {t.ecrans.commun.reference} {error.digest}
+          </p>
         )}
       </div>
     </div>

@@ -7,6 +7,7 @@ import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { Package, Banknote } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ReturnTripCapacitySectionProps {
   t: AppTranslationKeys["returnTrip"];
@@ -30,6 +31,7 @@ export default function ReturnTripCapacitySection({
   instantBooking,
   setInstantBooking,
 }: ReturnTripCapacitySectionProps) {
+  const { t: textes } = useAppI18n();
   return (
     <>
       <div className="p-6 border-b border-line">
@@ -51,8 +53,8 @@ export default function ReturnTripCapacitySection({
               <div className="flex gap-2 mb-2">
                 {(
                   [
-                    { cle: "tout", label: "Tout le camion" },
-                    { cle: "moitie", label: "La moitié" },
+                    { cle: "tout", label: textes.ecrans.retours.toutLeCamion },
+                    { cle: "moitie", label: textes.ecrans.retours.laMoitie },
                   ] as const
                 ).map((choix) => (
                   <button

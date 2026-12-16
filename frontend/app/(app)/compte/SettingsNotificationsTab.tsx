@@ -4,6 +4,7 @@ import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { Save, CheckCircle } from "lucide-react";
 import { type SettingsTab } from "./settingsConfig";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface SettingsNotificationsTabProps {
   activeTab: SettingsTab;
@@ -49,19 +50,22 @@ export default function SettingsNotificationsTab({
   handleSaveNotifications,
   saveStatus,
 }: SettingsNotificationsTabProps) {
+  const { t } = useAppI18n();
   return (
     <>
       {activeTab === "notifications" && (
         <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
           <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-            Canaux de notification
+            {t.ecrans.compte.canaux}
           </h2>
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between py-2">
               <div>
-                <p className="text-sm font-medium text-neutral-900">Email</p>
+                <p className="text-sm font-medium text-neutral-900">
+                  {t.settings.email}
+                </p>
                 <p className="text-xs text-neutral-500">
-                  Recevez les notifications par email
+                  {t.ecrans.compte.parEmail}
                 </p>
               </div>
               <Toggle checked={notifEmail} onChange={setNotifEmail} />
@@ -69,10 +73,10 @@ export default function SettingsNotificationsTab({
             <div className="flex items-center justify-between py-2">
               <div>
                 <p className="text-sm font-medium text-neutral-900">
-                  Notifications push
+                  {t.ecrans.compte.push}
                 </p>
                 <p className="text-xs text-neutral-500">
-                  Notifications dans le navigateur
+                  {t.ecrans.compte.pushDetail}
                 </p>
               </div>
               <Toggle checked={notifPush} onChange={setNotifPush} />
@@ -81,7 +85,7 @@ export default function SettingsNotificationsTab({
               <div>
                 <p className="text-sm font-medium text-neutral-900">SMS</p>
                 <p className="text-xs text-neutral-500">
-                  Alertes importantes par SMS
+                  {t.ecrans.compte.smsDetail}
                 </p>
               </div>
               <Toggle checked={notifSms} onChange={setNotifSms} />
@@ -91,16 +95,16 @@ export default function SettingsNotificationsTab({
           <hr className="border-neutral-100" />
 
           <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-            Types de notification
+            {t.ecrans.compte.types}
           </h2>
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between py-2">
               <div>
                 <p className="text-sm font-medium text-neutral-900">
-                  Nouvelles offres
+                  {t.ecrans.compte.nouvellesOffres}
                 </p>
                 <p className="text-xs text-neutral-500">
-                  Quand un transporteur soumet une offre
+                  {t.ecrans.compte.nouvellesOffresDetail}
                 </p>
               </div>
               <Toggle checked={notifNewOffer} onChange={setNotifNewOffer} />
@@ -108,19 +112,21 @@ export default function SettingsNotificationsTab({
             <div className="flex items-center justify-between py-2">
               <div>
                 <p className="text-sm font-medium text-neutral-900">
-                  Réservations
+                  {t.ecrans.compte.reservations}
                 </p>
                 <p className="text-xs text-neutral-500">
-                  Confirmation et mises à jour
+                  {t.ecrans.compte.reservationsDetail}
                 </p>
               </div>
               <Toggle checked={notifBooking} onChange={setNotifBooking} />
             </div>
             <div className="flex items-center justify-between py-2">
               <div>
-                <p className="text-sm font-medium text-neutral-900">Messages</p>
+                <p className="text-sm font-medium text-neutral-900">
+                  {t.ecrans.compte.messages}
+                </p>
                 <p className="text-xs text-neutral-500">
-                  Nouveaux messages reçus
+                  {t.ecrans.compte.messagesDetail}
                 </p>
               </div>
               <Toggle checked={notifMessage} onChange={setNotifMessage} />
@@ -137,8 +143,8 @@ export default function SettingsNotificationsTab({
               <Save className="w-5 h-5" />
             )}
             {saveStatus === "success"
-              ? "Sauvegardé !"
-              : "Sauvegarder les préférences"}
+              ? t.ecrans.compte.sauvegardeOk
+              : t.ecrans.compte.sauvegarderPreferences}
           </button>
         </div>
       )}

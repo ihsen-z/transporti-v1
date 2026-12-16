@@ -2,6 +2,9 @@
 
 import { MapPin, Calendar, Star } from "lucide-react";
 import type { ClientData } from "./clientProfileTypes";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { interpolate } from "@/lib/i18n/interpolate";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface ClientMemberCardProps {
   joinDate: string;
@@ -13,17 +16,21 @@ export default function ClientMemberCard({
   joinDate,
   c,
 }: ClientMemberCardProps) {
+  const { t } = useAppI18n();
+  const { ville } = useVilles();
   return (
     <>
       <div className="bg-surface rounded-card shadow-card p-6 shadow-sm">
         <h3 className="text-[15.5px] font-bold text-ink-900 mb-4">
-          Informations
+          {t.ecrans.profilClient.informations}
         </h3>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3 text-sm">
             <Calendar className="w-4 h-4 text-neutral-400" />
             <div>
-              <p className="text-neutral-500 text-xs">Membre depuis</p>
+              <p className="text-neutral-500 text-xs">
+                {t.profile.memberSince}
+              </p>
               <p className="font-medium text-neutral-800">{joinDate}</p>
             </div>
           </div>
@@ -31,9 +38,11 @@ export default function ClientMemberCard({
             <div className="flex items-center gap-3 text-sm">
               <MapPin className="w-4 h-4 text-neutral-400" />
               <div>
-                <p className="text-neutral-500 text-xs">Localisation</p>
+                <p className="text-neutral-500 text-xs">
+                  {t.ecrans.profilClient.localisation}
+                </p>
                 <p className="font-medium text-neutral-800">
-                  {c.address_summary}
+                  {ville(c.address_summary)}
                 </p>
               </div>
             </div>
@@ -41,11 +50,16 @@ export default function ClientMemberCard({
           <div className="flex items-center gap-3 text-sm">
             <Star className="w-4 h-4 text-neutral-400" />
             <div>
-              <p className="text-neutral-500 text-xs">Évaluations</p>
+              <p className="text-neutral-500 text-xs">
+                {t.ecrans.profilClient.evaluations}
+              </p>
               <p className="font-medium text-neutral-800">
                 {c.review_count > 0
-                  ? `${c.rating}/5 (${c.review_count} avis)`
-                  : "Aucun avis"}
+                  ? interpolate(t.ecrans.profilClient.noteAvis, {
+                      note: c.rating,
+                      n: c.review_count,
+                    })
+                  : t.ecrans.profilClient.aucunAvis}
               </p>
             </div>
           </div>
