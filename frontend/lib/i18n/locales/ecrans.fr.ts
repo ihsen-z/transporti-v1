@@ -169,6 +169,34 @@ export const ecransFr = {
     erreurReseau: "Erreur réseau. Veuillez réessayer.",
     preferencesErreur: "Erreur lors de la sauvegarde des préférences.",
   },
+  suppression: {
+    titre: "Supprimer mon compte",
+    definitif: "Cette action est définitive.",
+    consequences:
+      "Votre profil, vos coordonnées et vos adresses enregistrées seront effacés. Vos annonces, offres et demandes en attente seront retirées. Vous ne pourrez plus vous connecter avec cet e-mail.",
+    conserve:
+      "Vos missions terminées restent dans l'historique de la plateforme, sans votre nom : elles portent des paiements et des commissions qui doivent être conservés.",
+    motDePasse: "Confirmez votre mot de passe",
+    motDePasseRequis: "Entrez votre mot de passe pour confirmer.",
+    motDePasseFaux: "Mot de passe incorrect.",
+    bouton: "Supprimer définitivement",
+    confirmerTitre: "Supprimer votre compte ?",
+    confirmerMessage:
+      "Vous perdrez l'accès immédiatement. Cette action ne peut pas être annulée.",
+    erreurReseau: "Connexion au serveur impossible. Réessayez.",
+    erreur: "Suppression impossible pour le moment. Réessayez.",
+    // Motifs de refus du serveur (users/services_account_closure.py).
+    refus: {
+      MISSIONS_EN_COURS:
+        "Vous avez {valeur} mission(s) en cours. Terminez-les ou annulez-les avant de supprimer votre compte.",
+      LITIGE_OUVERT:
+        "Un litige est ouvert sur l'une de vos missions. Attendez la décision avant de supprimer votre compte.",
+      COMMISSION_DUE:
+        "Vous devez encore {valeur} TND de commission sur vos encaissements en espèces. Régularisez avant de supprimer votre compte.",
+      SOLDE_A_RETIRER:
+        "Votre solde retirable est de {valeur} TND. Demandez le retrait avant de supprimer votre compte.",
+    },
+  },
   profilClient: {
     historique: "Historique d'activité",
     totalAnnonces: "Total annonces publiées",

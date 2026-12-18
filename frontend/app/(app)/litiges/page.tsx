@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useAuth } from "@/hooks/useAuth";
 import { getMyDisputes, type Dispute } from "@/lib/services/disputes";
 import { formatDate as formatDateI18n } from "@/lib/format";
 import { AlertTriangle, Plus, Scale, ChevronRight } from "lucide-react";
@@ -16,7 +15,6 @@ import { getReasonLabels, getStatusConfig } from "./disputeLabels";
 /* -------------------------------------------------------------------------- */
 
 export default function DisputesPage() {
-  const { user } = useAuth();
   const { t: allT } = useAppI18n();
   const t = allT.disputes;
   const statusConfig = getStatusConfig(t);
@@ -24,7 +22,16 @@ export default function DisputesPage() {
   const [disputes, setDisputes] = useState<Dispute[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [missionInitiale, setMissionInitiale] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+
+  // Depuis le détail d'une mission : /litiges?job=12 ouvre le formulaire dessus.
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("job"));
+    if (!Number.isInteger(id) || id <= 0) return;
+    setMissionInitiale(id);
+    setShowModal(true);
+  }, []);
 
   const fetchDisputes = useCallback(async () => {
     setLoading(true);
@@ -282,7 +289,7 @@ export default function DisputesPage() {
         <CreateDisputeModal
           onClose={() => setShowModal(false)}
           onCreated={fetchDisputes}
-          userRole={user?.role || "CLIENT"}
+          missionInitiale={missionInitiale}
         />
       )}
     </div>

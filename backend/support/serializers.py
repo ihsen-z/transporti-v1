@@ -3,6 +3,7 @@ Dispute Serializers - Transporti V1
 Explicit serializers per action for clean API contracts.
 """
 from rest_framework import serializers
+from logistics.models import TransportJob
 from .models import Dispute
 
 
@@ -13,6 +14,19 @@ class DisputeCreateSerializer(serializers.Serializer):
     job_id = serializers.IntegerField(required=True)
     reason = serializers.ChoiceField(choices=Dispute.Reason.choices, required=True)
     description = serializers.CharField(min_length=20, max_length=2000, required=True)
+
+
+class DisputeEligibleJobSerializer(serializers.ModelSerializer):
+    """Une mission dans le sélecteur d'ouverture d'un litige."""
+
+    class Meta:
+        model = TransportJob
+        fields = [
+            'id', 'job_type', 'status', 'is_return_trip',
+            'pickup_address', 'dropoff_address',
+            'pickup_governorate', 'dropoff_governorate', 'created_at',
+        ]
+        read_only_fields = fields
 
 
 class DisputeListSerializer(serializers.ModelSerializer):

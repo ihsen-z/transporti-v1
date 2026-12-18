@@ -1679,7 +1679,7 @@ export const fr = {
     how1: "Ouvrez un litige en sélectionnant la mission et le motif.",
     how2: "Notre équipe examine chaque litige.",
     how3: "Vous serez notifié dès qu'une décision est prise.",
-    how4: "En cas de résolution favorable, le remboursement est traité sous 3-5 jours.",
+    how4: "La décision vous indique la suite donnée à votre demande.",
     // Create dispute modal
     openDisputeTitle: "Ouvrir un litige",
     openDisputeSubtitle: "Sélectionnez la mission concernée",

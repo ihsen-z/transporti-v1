@@ -9,11 +9,12 @@ import { getNotificationPreferences, getProfile } from "@/lib/services/account";
 import { AlertCircle, MapPin, Loader2, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
-import { type SettingsTab } from "./settingsConfig";
+import { TABS, type SettingsTab } from "./settingsConfig";
 import { useSettingsActions } from "./useSettingsActions";
 import SettingsTabsNav from "./SettingsTabsNav";
 import SettingsNotificationsTab from "./SettingsNotificationsTab";
 import SettingsSecurityTab from "./SettingsSecurityTab";
+import DeleteAccountCard from "./DeleteAccountCard";
 import SettingsPreferencesTab from "./SettingsPreferencesTab";
 import { useVilles } from "@/lib/i18n/textesServeur";
 
@@ -22,6 +23,13 @@ export default function SettingsPage() {
   const { user } = useAuth();
   const { t, locale, setLocale } = useAppI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+
+  // Lien direct depuis la page d'aide : /compte?onglet=security
+  useEffect(() => {
+    const onglet = new URLSearchParams(window.location.search).get("onglet");
+    const connu = TABS.find((tab) => tab.id === onglet);
+    if (connu) setActiveTab(connu.id);
+  }, []);
 
   // Profile form state
   const [firstName, setFirstName] = useState("");
@@ -315,6 +323,11 @@ export default function SettingsPage() {
             handleChangePassword={handleChangePassword}
             pwSaving={pwSaving}
           />
+          {activeTab === "security" && (
+            <div className="mt-4">
+              <DeleteAccountCard />
+            </div>
+          )}
 
           {/* Preferences Tab */}
           <SettingsPreferencesTab

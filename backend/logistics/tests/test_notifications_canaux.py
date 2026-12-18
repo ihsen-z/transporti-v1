@@ -130,17 +130,18 @@ class NotificationsServicesDeuxCanauxTests(CanauxMixin, TestCase):
 
     def test_litige_ouvert_par_le_client_previent_le_transporteur(self):
         from notifications.services import notify_dispute_opened
-
-        class _Litige:  # le service ne lit que ces attributs
-            id = 1
-            category = 'DAMAGE'
+        from support.models import Dispute
 
         for return_trip in (False, True):
             with self.subTest(trajet_retour=return_trip):
                 Notification.objects.all().delete()
-                litige = _Litige()
-                litige.job = self._mission(return_trip, 'COMPLETED')
-                litige.opened_by_id = self.client_user.id
+                # Un vrai litige : un faux objet portait un champ que le modele
+                # n'a pas, et cachait que personne n'etait prevenu.
+                litige = Dispute.objects.create(
+                    job=self._mission(return_trip, 'COMPLETED'),
+                    opened_by=self.client_user, reason='DAMAGED_ITEMS',
+                    description='Deux palettes cassees a la livraison.',
+                )
                 notify_dispute_opened(litige)
                 self.assertTrue(Notification.objects.filter(
                     user=self.transporter, type='DISPUTE_OPENED').exists())

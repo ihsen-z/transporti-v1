@@ -89,6 +89,9 @@ class DeleteAccountView(APIView):
             cloturer_compte(request.user)
         except ClotureImpossible as exc:
             # Le message porte la cause ET ce qu'il faut faire pour débloquer.
-            return Response({'error': exc.message}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': exc.message, 'code': exc.code, 'valeur': exc.valeur},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         return Response({'message': 'Votre compte a été supprimé.'})

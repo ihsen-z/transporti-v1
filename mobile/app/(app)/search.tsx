@@ -253,9 +253,11 @@ export default function SearchScreen() {
                 onLayout={revelerResultats}
               >
                 <ResultsMap trips={items} />
-                <Txt style={styles.count}>
-                  {t('search.results_count', { count: total })}
-                </Txt>
+                <View style={styles.compteur}>
+                  <Txt style={styles.count}>
+                    {t('search.results_count', { count: total })}
+                  </Txt>
+                </View>
               </View>
             ) : null}
           </View>
@@ -333,6 +335,14 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN_PADDING, paddingTop: spacing.lg, gap: spacing.md },
   formWrap: { gap: spacing.md, marginBottom: spacing.xs },
   resultats: { gap: spacing.md },
+  // Pastille claire : en défilant, ce texte passe sur le bas du bandeau bleu.
+  compteur: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.brand[50],
+    borderRadius: radii.chip,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   count: { fontSize: fontSize.sm, fontWeight: '700', color: colors.brand[600] },
   footer: { gap: spacing.sm, marginTop: spacing.sm },
   footerHint: { fontSize: fontSize.sm, color: colors.neutral[500], textAlign: 'center' },

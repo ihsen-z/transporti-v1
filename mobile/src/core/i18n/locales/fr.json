@@ -1085,6 +1085,7 @@
     "PAYMENT_SECURED": "Paiement sécurisé reçu : la mission peut démarrer.\nLa somme est retenue et sera versée après confirmation de la livraison.",
     "DISPUTE_OPENED": "Litige ouvert : {{reason}}\nLa conversation est verrouillée pendant l'examen par notre équipe.",
     "DISPUTE_RESOLVED": "Litige résolu : la conversation est rouverte.\nRésolution : {{resolution}}",
+    "DISPUTE_REJECTED": "Litige rejeté : la conversation est rouverte.\nDécision : {{resolution}}",
     "CONVERSATION_LOCKED": "La conversation est verrouillée. {{reason}}"
   },
   "notif_texts": {
@@ -1183,6 +1184,10 @@
     "DISPUTE_OPENED": {
       "title": "Litige ouvert",
       "body": "Un litige a été ouvert sur votre mission de transport."
+    },
+    "DISPUTE_REJECTED": {
+      "title": "Litige rejeté",
+      "body": "Le litige a été examiné puis rejeté. Décision : {{resolution}}"
     },
     "DISPUTE_RESOLVED": {
       "title": "Litige résolu",

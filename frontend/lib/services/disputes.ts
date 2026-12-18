@@ -11,13 +11,6 @@
 import { apiClient } from "@/lib/api/client";
 import type { PaginatedResponse } from "./types";
 
-/** Statuts d'un transport sur lesquels un litige peut être ouvert. */
-export const STATUTS_ELIGIBLES_AU_LITIGE = [
-  "IN_PROGRESS",
-  "COMPLETED",
-  "CONFIRMED",
-] as const;
-
 export interface Dispute {
   id: number;
   job: number;
@@ -65,24 +58,12 @@ export async function getMyDisputes(): Promise<Dispute[]> {
 }
 
 /**
- * Les transports sur lesquels l'utilisateur peut ouvrir un litige.
- *
- * L'endpoint dépend du rôle : un transporteur lit ses missions, un client ses
- * demandes. Le filtre sur les statuts éligibles est appliqué ici et non dans
- * l'écran — c'est une règle métier, pas une préférence d'affichage.
+ * Les transports sur lesquels l'utilisateur peut ouvrir un litige, des deux
+ * canaux. La règle vit côté serveur : calculée ici, elle oubliait le client
+ * d'un trajet retour, qui n'est pas propriétaire de l'annonce.
  */
-export async function getDisputableJobs(
-  estTransporteur: boolean,
-): Promise<TransportEligible[]> {
-  const endpoint = estTransporteur ? "/api/jobs/transporter/" : "/api/jobs/my/";
-  const transports = liste(
-    await apiClient.get<
-      PaginatedResponse<TransportEligible> | TransportEligible[]
-    >(endpoint),
-  );
-  return transports.filter((t) =>
-    (STATUTS_ELIGIBLES_AU_LITIGE as readonly string[]).includes(t.status),
-  );
+export function getDisputableJobs(): Promise<TransportEligible[]> {
+  return apiClient.get<TransportEligible[]>("/api/disputes/eligible-jobs/");
 }
 
 export function createDispute(
