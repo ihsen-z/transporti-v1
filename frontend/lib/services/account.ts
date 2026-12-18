@@ -111,3 +111,10 @@ export function updateNotificationPreferences(
 ): Promise<unknown> {
   return apiClient.put("/api/auth/notification-preferences/", preferences);
 }
+
+/** Ferme définitivement le compte. Le serveur redemande le mot de passe. */
+export function deleteAccount(motDePasse: string): Promise<unknown> {
+  return apiClient.delete("/api/auth/account/", undefined, {
+    password: motDePasse,
+  });
+}

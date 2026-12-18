@@ -1119,6 +1119,7 @@
     "PAYMENT_SECURED": "الخلاص وصل ومحجوز: المهمة تنجّم تبدا.\nالمبلغ يتسلّم للناقل بعد تأكيد التسليم.",
     "DISPUTE_OPENED": "تحلّ نزاع: {{reason}}\nالمحادثة مقفولة وقت ما الفريق متاعنا يدرس النزاع.",
     "DISPUTE_RESOLVED": "النزاع تحلّ: المحادثة رجعت مفتوحة.\nالقرار: {{resolution}}",
+    "DISPUTE_REJECTED": "النزاع ترفض: المحادثة رجعت مفتوحة.\nالقرار: {{resolution}}",
     "CONVERSATION_LOCKED": "المحادثة مقفولة. {{reason}}"
   },
   "notif_texts": {
@@ -1217,6 +1218,10 @@
     "DISPUTE_OPENED": {
       "title": "شكوى جديدة",
       "body": "فمّا شكوى جديدة على مهمة النقل متاعك."
+    },
+    "DISPUTE_REJECTED": {
+      "title": "الشكوى ترفضت",
+      "body": "درسنا الشكوى وترفضت. القرار: {{resolution}}"
     },
     "DISPUTE_RESOLVED": {
       "title": "القرار في الشكوى",

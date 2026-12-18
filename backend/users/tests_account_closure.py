@@ -18,7 +18,13 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from logistics.models import Offer, TransportJob
+from logistics.models import (
+    CorridorAlert, FavoriteTransporter, Offer, ReturnTripRequest, SavedAddress,
+    TransportJob,
+)
+from notifications.models import Notification
+from support.models import Dispute
+from users.models import Profile
 from users.services_account_closure import (
     ClotureImpossible,
     cloturer_compte,
@@ -130,6 +136,123 @@ class ClotureCompteServiceTests(TestCase):
         _job(self.client_user, 'CANCELLED')
         # Ne doit rien lever.
         verifier_cloture_possible(self.client_user)
+
+
+class ClotureCompteEngagementsTests(TestCase):
+    """Un compte ferme ne laisse ni engagement ouvert, ni donnee personnelle."""
+
+    def setUp(self):
+        self.client_user = User.objects.create_user(
+            username='part_client', email='part_client@test.tn', password=MDP,
+            role='CLIENT', first_name='Leila', last_name='Ben Amor',
+        )
+        self.transporteur = User.objects.create_user(
+            username='part_transporteur', email='part_t@test.tn', password=MDP,
+            role='TRANSPORTER', first_name='Mehdi', last_name='Khelifi',
+        )
+
+    def _demande(self, trajet, statut='PENDING'):
+        return ReturnTripRequest.objects.create(
+            job=trajet, client=self.client_user, description='Deux palettes',
+            proposed_price=Decimal('150.00'), status=statut,
+        )
+
+    def _offre(self, job):
+        return Offer.objects.create(
+            job=job, transporter=self.transporteur, status='PENDING',
+            price_net=Decimal('110.00'), commission_amount=Decimal('10.00'),
+            total_price=Decimal('120.00'),
+            valid_until=timezone.now() + timedelta(days=1),
+        )
+
+    def test_refuse_le_client_dont_le_trajet_retour_est_reserve(self):
+        trajet = _job(self.transporteur, 'MATCHED', is_return_trip=True)
+        self._demande(trajet, 'ACCEPTED')
+        with self.assertRaises(ClotureImpossible):
+            cloturer_compte(self.client_user)
+
+    def test_un_trajet_livre_ne_bloque_pas_le_client(self):
+        trajet = _job(self.transporteur, 'COMPLETED', is_return_trip=True)
+        self._demande(trajet, 'ACCEPTED')
+        cloturer_compte(self.client_user)
+
+    def test_refuse_les_deux_parties_tant_qu_un_litige_est_ouvert(self):
+        trajet = _job(self.transporteur, 'COMPLETED', is_return_trip=True)
+        self._demande(trajet, 'ACCEPTED')
+        litige = Dispute.objects.create(
+            job=trajet, opened_by=self.client_user, reason='DAMAGED_ITEMS',
+            description='Deux palettes cassees a la livraison.')
+        for partie in (self.client_user, self.transporteur):
+            with self.subTest(partie=partie.role):
+                with self.assertRaises(ClotureImpossible) as ctx:
+                    verifier_cloture_possible(partie)
+                self.assertEqual(ctx.exception.code, 'LITIGE_OUVERT')
+
+        Dispute.objects.filter(id=litige.id).update(status='REJECTED')
+        verifier_cloture_possible(self.client_user)
+
+    def test_retire_les_trajets_du_transporteur_et_previent_le_client(self):
+        trajet = _job(self.transporteur, 'PUBLISHED', is_return_trip=True)
+        demande = self._demande(trajet)
+        cloturer_compte(self.transporteur)
+
+        trajet.refresh_from_db()
+        demande.refresh_from_db()
+        self.assertEqual(trajet.status, 'CANCELLED')
+        self.assertEqual(demande.status, 'REJECTED')
+        self.assertTrue(Notification.objects.filter(
+            user=self.client_user, type='TRIP_REQUEST_REJECTED').exists())
+
+    def test_retire_les_annonces_du_client_et_previent_le_transporteur(self):
+        job = _job(self.client_user, 'PUBLISHED')
+        offre = self._offre(job)
+        cloturer_compte(self.client_user)
+
+        job.refresh_from_db()
+        offre.refresh_from_db()
+        self.assertEqual(job.status, 'CANCELLED')
+        self.assertEqual(offre.status, 'EXPIRED')
+        self.assertTrue(
+            Notification.objects.filter(user=self.transporteur).exists())
+
+    def test_retire_les_offres_et_les_demandes_envoyees(self):
+        autre_client = User.objects.create_user(
+            username='autre', email='autre@test.tn', password=MDP, role='CLIENT')
+        offre = self._offre(_job(autre_client, 'PUBLISHED'))
+        demande = self._demande(
+            _job(self.transporteur, 'PUBLISHED', is_return_trip=True), 'COUNTERED')
+        cloturer_compte(self.client_user)
+        demande.refresh_from_db()
+        self.assertEqual(demande.status, 'CANCELLED')
+
+        cloturer_compte(self.transporteur)
+        offre.refresh_from_db()
+        self.assertEqual(offre.status, 'WITHDRAWN')
+
+    def test_efface_le_profil_et_les_listes_personnelles(self):
+        profil = Profile.objects.create(user=self.client_user)
+        profil.full_name = 'Leila Ben Amor'
+        profil.bio = 'Je demenage a Sfax'
+        profil.address_summary = 'Rue de Palestine, Ariana'
+        profil.save()
+        SavedAddress.objects.create(
+            user=self.client_user, label='Maison', address='Rue de Palestine',
+            governorate='Ariana')
+        CorridorAlert.objects.create(
+            client=self.client_user, pickup_governorate='Sfax',
+            dropoff_governorate='Tunis')
+        FavoriteTransporter.objects.create(
+            client=self.client_user, transporter=self.transporteur)
+
+        cloturer_compte(self.client_user)
+
+        profil.refresh_from_db()
+        self.assertEqual(
+            (profil.full_name, profil.bio, profil.address_summary), ('', '', ''))
+        self.assertFalse(SavedAddress.objects.filter(user=self.client_user).exists())
+        self.assertFalse(CorridorAlert.objects.filter(client=self.client_user).exists())
+        self.assertFalse(
+            FavoriteTransporter.objects.filter(client=self.client_user).exists())
 
 
 class ClotureCompteEndpointTests(TestCase):

@@ -198,9 +198,13 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
     (job.status === "PUBLISHED" || job.status === "MATCHED");
   const isAssignedTransporter =
     isTransporter && job.accepted_transporter?.id === user?.id;
+  // Sur un trajet retour, l'annonce appartient au transporteur : le client
+  // engagé se reconnaît à sa demande acceptée, pas à la propriété.
+  const isEngagedClient =
+    isClient && (isOwner || job.my_trip_request?.status === "ACCEPTED");
   const showDisputeButton =
     (job.status === "IN_PROGRESS" || job.status === "COMPLETED") &&
-    (isOwner || isAssignedTransporter) &&
+    (isEngagedClient || isAssignedTransporter) &&
     (!job.completed_at ||
       Date.now() - new Date(job.completed_at as string).getTime() <
         15 * 86400000);

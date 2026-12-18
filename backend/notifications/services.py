@@ -356,7 +356,7 @@ def notify_dispute_opened(dispute):
             metadata={
                 'job_id': job.id,
                 'dispute_id': dispute.id,
-                'category': dispute.category,
+                'reason': dispute.reason,
                 'i18n': 'DISPUTE_OPENED',
             }
         ))
@@ -385,6 +385,25 @@ def notify_dispute_resolved(dispute, resolution: str):
             ))
     
     return notifications
+
+
+def notify_dispute_rejected(dispute, reason: str):
+    """Les deux parties apprennent que le litige est clos sans suite."""
+    return [
+        _safe_notify(
+            user=user,
+            notification_type=NotificationType.DISPUTE_RESOLVED,
+            title="Litige rejeté",
+            message=f"Le litige a été examiné puis rejeté. Décision : {reason}",
+            metadata={
+                'job_id': dispute.job.id,
+                'dispute_id': dispute.id,
+                'resolution': reason,
+                'i18n': 'DISPUTE_REJECTED',
+            }
+        )
+        for user in _job_parties(dispute.job) if user
+    ]
 
 
 # =============================================================================

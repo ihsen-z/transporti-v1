@@ -13,13 +13,14 @@ from django.core.exceptions import ValidationError, PermissionDenied
 
 from .models import Dispute
 from .serializers import (
-    DisputeCreateSerializer, DisputeListSerializer, 
+    DisputeCreateSerializer, DisputeEligibleJobSerializer, DisputeListSerializer,
     DisputeDetailSerializer, DisputeActionSerializer
 )
 from .services import (
     create_dispute, start_investigation, resolve_dispute, 
-    reject_dispute, get_active_disputes, get_user_disputes
+    reject_dispute, get_active_disputes, get_disputable_jobs, get_user_disputes
 )
+from .suites import annoncer_cloture, annoncer_ouverture
 from logistics.models import TransportJob
 from users.permissions import RequireRole
 from transporti_core.throttling import BookingRateThrottle
@@ -59,33 +60,8 @@ class DisputeCreateView(generics.CreateAPIView):
                 description=description
             )
             
-            # Auto-lock conversation during dispute (#7)
-            try:
-                from messaging.models import Conversation
-                from messaging.services import send_system_message
-                conv = Conversation.objects.filter(job=job).first()
-                if conv:
-                    conv.lock()
-                    send_system_message(
-                        job=job,
-                        content=(
-                            f"Litige ouvert — {reason}\n"
-                            "La conversation est temporairement verrouillée "
-                            "pendant l'examen du litige par notre équipe."
-                        ),
-                        code='DISPUTE_OPENED',
-                        params={'reason': str(reason)},
-                    )
-            except Exception:
-                pass
-            
-            # DB notification (P0 Fix)
-            try:
-                from notifications.services import notify_dispute_opened
-                notify_dispute_opened(dispute)
-            except Exception:
-                pass
-            
+            annoncer_ouverture(dispute)
+
             return Response({
                 'message': 'Dispute filed successfully.',
                 'dispute': DisputeDetailSerializer(dispute).data
@@ -111,6 +87,24 @@ class DisputeMyListView(generics.ListAPIView):
         return Dispute.objects.filter(
             opened_by=self.request.user
         ).select_related('job', 'opened_by').order_by('-created_at')
+
+
+class DisputeEligibleJobsView(generics.ListAPIView):
+    """
+    GET /api/disputes/eligible-jobs/
+    Missions sur lesquelles l'utilisateur peut ouvrir un litige : il y prend
+    part, elles sont en cours ou terminées, aucun litige n'y est actif.
+
+    La règle « qui prend part » vit côté serveur : calculée dans l'écran, elle
+    oubliait le client d'un trajet retour, qui n'est pas propriétaire de
+    l'annonce (voir logistics/participants.py).
+    """
+    permission_classes = [IsAuthenticated]
+    serializer_class = DisputeEligibleJobSerializer
+    pagination_class = None  # une liste déroulante : tout, en une fois
+
+    def get_queryset(self):
+        return get_disputable_jobs(self.request.user)
 
 
 # =============================================================================
@@ -210,32 +204,8 @@ class AdminDisputeResolveView(generics.GenericAPIView):
                 refund_amount=refund_amount,
             )
             
-            # Auto-unlock conversation after resolution (#7)
-            try:
-                from messaging.models import Conversation
-                from messaging.services import send_system_message
-                conv = Conversation.objects.filter(job=dispute.job).first()
-                if conv:
-                    conv.unlock()
-                    send_system_message(
-                        job=dispute.job,
-                        content=(
-                            "Litige résolu — La conversation est à nouveau ouverte.\n"
-                            f"Résolution : {resolution_notes[:100]}"
-                        ),
-                        code='DISPUTE_RESOLVED',
-                        params={'resolution': resolution_notes[:100]},
-                    )
-            except Exception:
-                pass
-            
-            # DB notification (P0 Fix)
-            try:
-                from notifications.services import notify_dispute_resolved
-                notify_dispute_resolved(dispute, resolution_notes)
-            except Exception:
-                pass
-            
+            annoncer_cloture(dispute, resolution_notes)
+
             return Response({
                 'message': 'Dispute resolved successfully.',
                 'dispute': DisputeDetailSerializer(dispute).data
@@ -279,6 +249,8 @@ class AdminDisputeRejectView(generics.GenericAPIView):
                 resolution_notes=resolution_notes
             )
             
+            annoncer_cloture(dispute, resolution_notes)
+
             return Response({
                 'message': 'Dispute rejected.',
                 'dispute': DisputeDetailSerializer(dispute).data

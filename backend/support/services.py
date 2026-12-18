@@ -110,6 +110,32 @@ def create_dispute(user, job: TransportJob, reason: str, description: str) -> Di
     return dispute
 
 
+def get_disputable_jobs(user):
+    """
+    Missions de ``user`` ouvertes à un litige, des deux canaux.
+
+    Même règle que ``is_job_participant``, écrite en requête : client ou
+    transporteur réellement engagé, jamais un simple candidat.
+    """
+    from django.db.models import Q
+
+    client = (
+        Q(is_return_trip=False, owner=user)
+        | Q(is_return_trip=True, trip_requests__client=user,
+            trip_requests__status='ACCEPTED')
+    )
+    transporteur = Q(offers__transporter=user, offers__status='ACCEPTED')
+    return (
+        TransportJob.objects.filter(client | transporteur)
+        .filter(status__in=[
+            TransportJob.Status.IN_PROGRESS, TransportJob.Status.COMPLETED,
+        ])
+        .exclude(disputes__status__in=Dispute.ACTIVE_STATUSES)
+        .distinct()
+        .order_by('-created_at')
+    )
+
+
 @transaction.atomic
 def start_investigation(dispute: Dispute, moderator) -> Dispute:
     """

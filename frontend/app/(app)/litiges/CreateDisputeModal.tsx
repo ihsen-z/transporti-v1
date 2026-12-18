@@ -20,17 +20,20 @@ import { useVilles } from "@/lib/i18n/textesServeur";
 export function CreateDisputeModal({
   onClose,
   onCreated,
-  userRole,
+  missionInitiale = null,
 }: {
   onClose: () => void;
   onCreated: () => void;
-  userRole: string;
+  /** Mission déjà choisie, quand on arrive depuis son détail. */
+  missionInitiale?: number | null;
 }) {
   const { ville } = useVilles();
   const { t: allT } = useAppI18n();
   const t = allT.disputes;
   const { showToast } = useToast();
-  const [selectedJobId, setSelectedJobId] = useState("");
+  const [selectedJobId, setSelectedJobId] = useState(
+    missionInitiale ? String(missionInitiale) : "",
+  );
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -42,11 +45,7 @@ export function CreateDisputeModal({
     const fetchUserJobs = async () => {
       setLoadingJobs(true);
       try {
-        // Le choix de l'endpoint selon le role et le filtre sur les statuts
-        // eligibles sont des regles metier : ils vivent dans le service.
-        setUserJobs(
-          await getDisputableJobs(userRole?.toUpperCase() === "TRANSPORTER"),
-        );
+        setUserJobs(await getDisputableJobs());
       } catch (err) {
         console.error("Failed to fetch jobs:", err);
       } finally {
@@ -54,7 +53,7 @@ export function CreateDisputeModal({
       }
     };
     fetchUserJobs();
-  }, [userRole]);
+  }, []);
 
   const selectedJob = userJobs.find((j) => j.id === parseInt(selectedJobId));
   const descriptionLength = description.trim().length;

@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import (
-    DisputeCreateView, DisputeMyListView,
+    DisputeCreateView, DisputeEligibleJobsView, DisputeMyListView,
     AdminDisputeListView, AdminDisputeDetailView,
     AdminDisputeInvestigateView, AdminDisputeResolveView, AdminDisputeRejectView
 )
@@ -9,6 +9,7 @@ urlpatterns = [
     # Client / Transporter endpoints
     path('disputes/', DisputeCreateView.as_view(), name='dispute_create'),
     path('disputes/my/', DisputeMyListView.as_view(), name='dispute_my_list'),
+    path('disputes/eligible-jobs/', DisputeEligibleJobsView.as_view(), name='dispute_eligible_jobs'),
     
     # Moderator / Admin endpoints
     path('admin/disputes/', AdminDisputeListView.as_view(), name='admin_dispute_list'),

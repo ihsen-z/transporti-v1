@@ -304,9 +304,21 @@ export default async function AidePage() {
         <div className="flex flex-col gap-5">
           <QR q="Comment supprimer mon compte ?">
             <p>
-              Profil, tout en bas. Vos nom, e-mail, téléphone, photo et carnet
-              d&apos;adresses sont effacés&nbsp;; vos missions passées sont
-              conservées mais détachées de votre identité, parce que
+              Dans l&apos;application&nbsp;: Profil, tout en bas. Sur le
+              site&nbsp;:{" "}
+              <Link
+                href="/compte?onglet=security"
+                className="font-semibold text-blue-700 underline"
+              >
+                Paramètres, onglet Sécurité
+              </Link>
+              .
+            </p>
+            <p>
+              Vos nom, e-mail, téléphone, photo, biographie, alertes, favoris et
+              carnet d&apos;adresses sont effacés. Vos annonces, offres et
+              demandes encore en attente sont retirées. Vos missions passées
+              sont conservées mais détachées de votre identité, parce que
               l&apos;autre partie a le droit de garder son propre historique et
               que nous avons des obligations comptables.
             </p>

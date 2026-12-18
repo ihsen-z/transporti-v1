@@ -282,15 +282,19 @@ export default function ConfidentialitePage() {
         titre="Fermer votre compte : ce qui disparaît, ce qui reste"
       >
         <p>
-          Vous pouvez fermer votre compte à tout moment depuis
-          l&apos;application, dans votre profil. La clôture est refusée tant
-          qu&apos;une mission est en cours ou qu&apos;un litige est ouvert.
+          Vous pouvez fermer votre compte à tout moment, depuis
+          l&apos;application (dans votre profil) ou depuis le site (Paramètres,
+          onglet Sécurité). La clôture est refusée tant qu&apos;une mission est
+          en cours ou qu&apos;un litige est ouvert.
         </p>
         <Encadre titre="Ce qui est effacé immédiatement">
           <Liste>
             <li>Vos nom, prénom, adresse e-mail et numéro de téléphone.</li>
-            <li>Votre photo de profil.</li>
-            <li>Votre carnet d&apos;adresses enregistrées.</li>
+            <li>Votre photo de profil et votre biographie.</li>
+            <li>
+              Votre carnet d&apos;adresses, vos alertes et vos transporteurs
+              favoris.
+            </li>
             <li>
               Les identifiants de notification de vos appareils — plus aucune
               notification ne vous est envoyée.

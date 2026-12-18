@@ -40,6 +40,12 @@ export function texteDuMessage(message: MessageTraduisible, t: TFunction): strin
         ...valeurs,
         // Le montant arrive brut (« 170.00 ») : même formateur que partout.
         amount: formatApiAmount(valeurs.amount as string | number | null | undefined),
+        // Le motif d'un litige arrive en code (« DAMAGED_ITEMS »).
+        ...(code === 'DISPUTE_OPENED' && {
+          reason: t(`disputes.reason.${String(valeurs.reason)}`, {
+            defaultValue: String(valeurs.reason),
+          }),
+        }),
       }),
     );
   }

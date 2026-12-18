@@ -6,13 +6,17 @@ Strictly additive: fills the empty tests.py stub.
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient
 from datetime import timedelta
 from decimal import Decimal
 
 from support.models import Dispute, AuditLog
 from support.services import resolve_dispute
-from logistics.models import TransportJob, Offer
+from logistics.models import ReturnTripRequest, TransportJob, Offer
+from messaging.services import get_or_create_conversation
+from notifications.models import Notification
 from payments.models import EscrowTransaction, RefundRequest
 
 User = get_user_model()
@@ -338,3 +342,109 @@ class ResolveDisputeOutcomeTests(SupportTestBase):
                 resolution_notes='Issue inconnue.',
                 resolution_outcome='BOGUS',
             )
+
+
+class DisputeEligibleJobsTests(SupportTestBase):
+    """Le selecteur de litige propose les missions des DEUX canaux."""
+
+    def setUp(self):
+        super().setUp()
+        self.transporter = User.objects.create_user(
+            username='elig_transporter', email='elig_t@test.tn',
+            password='SecurePass123!', role='TRANSPORTER',
+        )
+        # Trajet retour : le transporteur possede l'annonce, le client n'y est
+        # relie que par sa demande acceptee.
+        self.trip = TransportJob.objects.create(
+            owner=self.transporter, status='IN_PROGRESS', job_type='TRANSPORT',
+            is_return_trip=True, pickup_address='Centre Sfax',
+            dropoff_address='Centre Tunis', pickup_governorate='Sfax',
+            dropoff_governorate='Tunis',
+            scheduled_time=timezone.now() + timedelta(days=1),
+        )
+        self.demande = ReturnTripRequest.objects.create(
+            job=self.trip, client=self.client_user, description='Palettes',
+            proposed_price=Decimal('150.00'), status='ACCEPTED',
+        )
+
+    def _ids(self, user):
+        api = APIClient()
+        api.force_authenticate(user=user)
+        reponse = api.get(reverse('dispute_eligible_jobs'))
+        self.assertEqual(reponse.status_code, 200)
+        return {job['id'] for job in reponse.json()}
+
+    def test_le_client_d_un_trajet_retour_voit_sa_mission(self):
+        self.assertEqual(self._ids(self.client_user), {self.job.id, self.trip.id})
+
+    def test_une_demande_en_attente_ne_suffit_pas(self):
+        ReturnTripRequest.objects.filter(id=self.demande.id).update(status='PENDING')
+        self.assertEqual(self._ids(self.client_user), {self.job.id})
+
+    def test_le_transporteur_voit_la_mission_acceptee(self):
+        Offer.objects.create(
+            job=self.trip, transporter=self.transporter, status='ACCEPTED',
+            price_net=Decimal('120.00'), commission_amount=Decimal('30.00'),
+            total_price=Decimal('150.00'),
+            valid_until=timezone.now() + timedelta(days=3),
+        )
+        self.assertEqual(self._ids(self.transporter), {self.trip.id})
+
+    def test_exclut_une_mission_deja_contestee_ou_pas_commencee(self):
+        self._create_dispute()
+        TransportJob.objects.filter(id=self.trip.id).update(status='MATCHED')
+        self.assertEqual(self._ids(self.client_user), set())
+
+
+class DisputeSuitesTests(SupportTestBase):
+    """Ce que les deux parties apprennent, de l'ouverture a la decision."""
+
+    def setUp(self):
+        super().setUp()
+        self.transporter = User.objects.create_user(
+            username='suites_transporter', email='suites_t@test.tn',
+            password='SecurePass123!', role='TRANSPORTER',
+        )
+        Offer.objects.create(
+            job=self.job, transporter=self.transporter, status='ACCEPTED',
+            price_net=Decimal('80.00'), commission_amount=Decimal('20.00'),
+            total_price=Decimal('100.00'),
+            valid_until=timezone.now() + timedelta(days=3),
+        )
+        self.conversation = get_or_create_conversation(self.job)
+
+    def _post(self, user, nom, corps, **kwargs):
+        api = APIClient()
+        api.force_authenticate(user=user)
+        return api.post(reverse(nom, kwargs=kwargs), corps, format='json')
+
+    def _ouvrir(self):
+        reponse = self._post(self.client_user, 'dispute_create', {
+            'job_id': self.job.id, 'reason': 'DAMAGED_ITEMS',
+            'description': 'Deux palettes cassees a la livraison.',
+        })
+        self.assertEqual(reponse.status_code, 201)
+        return Dispute.objects.get(job=self.job)
+
+    def test_l_ouverture_previent_l_autre_partie_et_verrouille(self):
+        self._ouvrir()
+        self.assertTrue(Notification.objects.filter(
+            user=self.transporter, type='DISPUTE_OPENED').exists())
+        self.conversation.refresh_from_db()
+        self.assertTrue(self.conversation.is_locked)
+
+    def test_un_rejet_previent_les_deux_et_rouvre_la_conversation(self):
+        litige = self._ouvrir()
+        litige.start_investigation()
+        reponse = self._post(
+            self.admin_user, 'admin_dispute_reject',
+            {'resolution_notes': 'Photos insuffisantes pour conclure.'},
+            dispute_id=litige.id)
+        self.assertEqual(reponse.status_code, 200)
+        self.conversation.refresh_from_db()
+        self.assertFalse(self.conversation.is_locked)
+        for partie in (self.client_user, self.transporter):
+            with self.subTest(partie=partie.role):
+                notif = Notification.objects.get(
+                    user=partie, type='DISPUTE_RESOLVED')
+                self.assertEqual(notif.metadata['i18n'], 'DISPUTE_REJECTED')
