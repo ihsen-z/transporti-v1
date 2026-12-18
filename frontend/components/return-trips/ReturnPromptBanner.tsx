@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /**
  * T4.4 — L'amorce de retour à vide, à la fin d'une mission livrée.
@@ -66,6 +67,7 @@ function memoriserRefus(missionId: number): void {
 }
 
 export default function ReturnPromptBanner({ missionId, depuis, vers }: Props) {
+  const { ville } = useVilles();
   const router = useRouter();
   const { t } = useAppI18n();
   const libelles = t.returnPrompt;
@@ -123,7 +125,7 @@ export default function ReturnPromptBanner({ missionId, depuis, vers }: Props) {
             id="amorce-retour-titre"
             className="text-[17px] font-extrabold tracking-heading text-ink-900"
           >
-            {interpolate(libelles.title, { vers })}
+            {interpolate(libelles.title, { vers: ville(vers) })}
           </h3>
           <p className="mt-1 text-[14px] leading-[1.5] text-ink-500">
             {libelles.desc}
@@ -135,9 +137,9 @@ export default function ReturnPromptBanner({ missionId, depuis, vers }: Props) {
           partout ailleurs dans le produit (ligne d itineraire, charte §3). */}
       <p className="mt-4 inline-flex items-center gap-2 rounded-chip bg-surface px-3 py-2 text-[14px] font-bold text-ink-900">
         <span className="route-dot route-dot--start" aria-hidden />
-        {depuis}
+        {ville(depuis)}
         <ArrowRight className="h-3.5 w-3.5 text-ink-300" aria-hidden="true" />
-        {vers}
+        {ville(vers)}
         <span className="route-dot route-dot--end" aria-hidden />
       </p>
 

@@ -5,6 +5,7 @@ import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 
 import { MapPin, ArrowRight, Info } from "lucide-react";
 import { GOVERNORATES } from "./returnTripFormConfig";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface ReturnTripRouteSectionProps {
   t: AppTranslationKeys["returnTrip"];
@@ -18,6 +19,7 @@ export default function ReturnTripRouteSection({
   form,
   update,
 }: ReturnTripRouteSectionProps) {
+  const { ville } = useVilles();
   return (
     <>
       <div className="p-6 border-b border-line">
@@ -45,7 +47,7 @@ export default function ReturnTripRouteSection({
                   value={g}
                   disabled={g === form.dropoff_governorate}
                 >
-                  {g}
+                  {ville(g)}
                 </option>
               ))}
             </select>
@@ -76,7 +78,7 @@ export default function ReturnTripRouteSection({
                   value={g}
                   disabled={g === form.pickup_governorate}
                 >
-                  {g}
+                  {ville(g)}
                 </option>
               ))}
             </select>

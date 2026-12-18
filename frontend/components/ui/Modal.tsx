@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 /* -------------------------------------------------------------------------- */
 /*  Modal — dialogue générique accessible                                      */
@@ -39,6 +40,7 @@ export function Modal({
   closeDisabled = false,
   size = "md",
 }: ModalProps) {
+  const { t } = useAppI18n();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -119,7 +121,7 @@ export function Modal({
             <button
               onClick={onClose}
               disabled={closeDisabled}
-              aria-label="Fermer"
+              aria-label={t.common.close}
               className="grid h-9 w-9 place-items-center rounded-chip text-ink-300 transition-colors hover:bg-app hover:text-ink-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
               <X className="w-4 h-4" strokeWidth={2} />

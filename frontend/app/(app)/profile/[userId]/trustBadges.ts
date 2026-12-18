@@ -18,7 +18,7 @@ export function buildTrustBadges(
   if (t.rating >= 4.5) {
     trustBadges.push({
       icon: Star,
-      label: "Top noté",
+      label: t_i18n.ecrans.profilClient.topNote,
       color: "bg-warning-50 border-warning-200 text-warning-700",
     });
   }

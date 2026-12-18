@@ -47,7 +47,7 @@ export default function AppSidebar() {
     {
       href: `/profile/${user?.id || ""}`,
       icon: UserCircle,
-      label: t.nav.myProfile || "Mon Profil",
+      label: t.nav.myProfile,
     },
     {
       href: "/jobs",

@@ -3,6 +3,7 @@
 import React from "react";
 import { Filter, MapPin, Truck, Home } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 export interface JobFiltersValue {
   job_type: string;
@@ -16,6 +17,7 @@ interface JobFiltersProps {
 }
 
 export function JobFilters({ filters, onChange }: JobFiltersProps) {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
   const handleChange = (field: keyof JobFiltersValue, value: string) => {
     onChange({ ...filters, [field]: value });
@@ -84,14 +86,14 @@ export function JobFilters({ filters, onChange }: JobFiltersProps) {
             className="w-full p-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-700"
           >
             <option value="">{t.jobsComponents.filters.all}</option>
-            <option value="Tunis">Tunis</option>
-            <option value="Ariana">Ariana</option>
-            <option value="Ben Arous">Ben Arous</option>
-            <option value="Manouba">Manouba</option>
-            <option value="Sfax">Sfax</option>
-            <option value="Sousse">Sousse</option>
-            <option value="Monastir">Monastir</option>
-            <option value="Nabeul">Nabeul</option>
+            <option value="Tunis">{ville("Tunis")}</option>
+            <option value="Ariana">{ville("Ariana")}</option>
+            <option value="Ben Arous">{ville("Ben Arous")}</option>
+            <option value="Manouba">{ville("Manouba")}</option>
+            <option value="Sfax">{ville("Sfax")}</option>
+            <option value="Sousse">{ville("Sousse")}</option>
+            <option value="Monastir">{ville("Monastir")}</option>
+            <option value="Nabeul">{ville("Nabeul")}</option>
             {/* Add others as needed */}
           </select>
         </div>

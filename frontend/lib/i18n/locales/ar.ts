@@ -3,6 +3,10 @@
 /*  Chargée dynamiquement (code-split) uniquement quand la locale = "ar".      */
 /* -------------------------------------------------------------------------- */
 
+import { ecransAr } from "./ecrans.ar";
+import type { TextesServeur } from "../textesServeur";
+import serveurAr from "./serveur.ar.json";
+
 export const ar = {
   locale: "ar" as const,
   dir: "rtl" as const,
@@ -2412,4 +2416,10 @@ export const ar = {
       "هالزوز معايير يقيسو استعمالك للتطبيق، ماشي جودة الخدمة متاعك.",
     points: "{earned} / {max} نقطة",
   },
+
+  // Textes des écrans connectés (fichier voisin).
+  ecrans: ecransAr,
+
+  // Textes écrits par le serveur (villes, notifications) : voir textesServeur.ts.
+  serveur: serveurAr as TextesServeur,
 } as const;

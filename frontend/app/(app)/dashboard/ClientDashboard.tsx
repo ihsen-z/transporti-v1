@@ -14,6 +14,7 @@ import { retourEnPremier } from "@/lib/flags";
 import { useCanalClassiqueOuvert } from "@/hooks/usePlatformConfig";
 import { urlJob } from "@/lib/routes/jobs";
 import type { ClientStats, RecentJob } from "./dashboardTypes";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* -------------------------------------------------------------------------- */
 /*  CLIENT Dashboard                                                          */
@@ -30,6 +31,7 @@ export function ClientDashboard({
   dateLocale: string;
   salutation: string;
 }) {
+  const { trajet: nomTrajet } = useVilles();
   const { t } = useAppI18n();
   // Canal classique fermé (défaut tant que le serveur n'a pas répondu) :
   // aucune invitation à publier une demande ni à parcourir le fil classique.
@@ -146,7 +148,7 @@ export function ClientDashboard({
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-neutral-900 truncate">
-                      {job.pickup_address} → {job.dropoff_address}
+                      {nomTrajet(job.pickup_address, job.dropoff_address)}
                     </p>
                     <p className="text-xs text-neutral-500">
                       {new Date(job.scheduled_time).toLocaleDateString(
@@ -154,7 +156,7 @@ export function ClientDashboard({
                         { day: "numeric", month: "short", year: "numeric" },
                       )}
                       {job.offer_count !== undefined &&
-                        ` · ${job.offer_count} offre${job.offer_count > 1 ? "s" : ""}`}
+                        ` · ${job.offer_count} ${job.offer_count > 1 ? t.ecrans.commun.offres : t.ecrans.commun.offre}`}
                     </p>
                   </div>
                 </div>

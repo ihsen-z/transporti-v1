@@ -5,6 +5,7 @@ import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 
 import { Calendar } from "lucide-react";
 import { dateDepartRapide } from "./returnTripFormConfig";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ReturnTripDateSectionProps {
   t: AppTranslationKeys["returnTrip"];
@@ -20,6 +21,7 @@ export default function ReturnTripDateSection({
   form,
   minDate,
 }: ReturnTripDateSectionProps) {
+  const { t: textes } = useAppI18n();
   return (
     <>
       <div className="p-6 border-b border-line">
@@ -32,8 +34,12 @@ export default function ReturnTripDateSection({
         <div className="flex gap-2 mb-3">
           {(
             [
-              { cle: "aujourdhui", label: "Aujourd'hui", jours: 0 },
-              { cle: "demain", label: "Demain", jours: 1 },
+              {
+                cle: "aujourdhui",
+                label: textes.ecrans.retours.aujourdhui,
+                jours: 0,
+              },
+              { cle: "demain", label: textes.ecrans.retours.demain, jours: 1 },
             ] as const
           ).map((choix) => (
             <button

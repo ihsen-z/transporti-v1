@@ -15,8 +15,10 @@ import SettingsTabsNav from "./SettingsTabsNav";
 import SettingsNotificationsTab from "./SettingsNotificationsTab";
 import SettingsSecurityTab from "./SettingsSecurityTab";
 import SettingsPreferencesTab from "./SettingsPreferencesTab";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 export default function SettingsPage() {
+  const { ville } = useVilles();
   const { user } = useAuth();
   const { t, locale, setLocale } = useAppI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
@@ -182,14 +184,14 @@ export default function SettingsPage() {
             <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-                  Informations personnelles
+                  {t.ecrans.compte.infosPersonnelles}
                 </h2>
                 <Link
                   href={`/profile/${user?.id || ""}`}
                   className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-xl text-sm font-semibold hover:bg-brand-700 transition-colors shadow-sm"
                 >
                   <Pencil className="w-4 h-4" />
-                  Modifier mon profil
+                  {t.settings.editProfile}
                 </Link>
               </div>
 
@@ -217,7 +219,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-6 h-6 animate-spin text-brand-600" />
                   <span className="ms-2 text-neutral-500">
-                    Chargement du profil...
+                    {t.profile.loadingProfile}
                   </span>
                 </div>
               ) : (
@@ -249,25 +251,28 @@ export default function SettingsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-line">
                     <div>
                       <p className="text-xs text-neutral-400 uppercase tracking-wider mb-1">
-                        Téléphone
+                        {t.settings.phone}
                       </p>
                       <p className="text-sm text-neutral-800">
-                        {phone || "Non renseigné"}
+                        {phone ? (
+                          <bdi dir="ltr">{phone}</bdi>
+                        ) : (
+                          t.ecrans.commun.nonRenseigne
+                        )}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-neutral-400 uppercase tracking-wider mb-1">
-                        Gouvernorat
+                        {t.ecrans.compte.gouvernorat}
                       </p>
                       <p className="text-sm text-neutral-800">
-                        {governorate || "Non renseigné"}
+                        {ville(governorate) || t.ecrans.commun.nonRenseigne}
                       </p>
                     </div>
                   </div>
 
                   <p className="text-xs text-neutral-400 mt-4">
-                    Pour modifier vos informations, cliquez sur &quot;Modifier
-                    mon profil&quot; ci-dessus.
+                    {t.ecrans.compte.aideModification}
                   </p>
                 </div>
               )}

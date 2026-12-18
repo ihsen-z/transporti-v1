@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Shield, Clock, BadgeCheck } from "lucide-react";
 import { AuthLogo } from "@/components/brand/TransportiLogo";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 /* -------------------------------------------------------------------------- */
 /*  Coquille des écrans d'authentification                                    */
@@ -22,17 +23,15 @@ import { AuthLogo } from "@/components/brand/TransportiLogo";
 const ROUTES_APPLICATIVES = ["/register"];
 
 const REPERES_CONFIANCE = [
-  {
-    icon: Shield,
-    text: "Paiement en espèces à la livraison, contre le code de livraison",
-  },
-  { icon: BadgeCheck, text: "Transporteurs vérifiés, documents contrôlés" },
-  { icon: Clock, text: "Retours à vide : le bon corridor, au bon moment" },
-];
+  { icon: Shield, cle: "repereEspeces" },
+  { icon: BadgeCheck, cle: "repereVerifies" },
+  { icon: Clock, cle: "repereRetours" },
+] as const;
 
 /* -------------------------------- Immersif -------------------------------- */
 
 function CoquilleImmersive({ children }: { children: React.ReactNode }) {
+  const { t } = useAppI18n();
   return (
     <div className="immersive min-h-screen">
       {/* Deux halos au maximum, jamais centrés, blur 60px, statiques */}
@@ -46,18 +45,19 @@ function CoquilleImmersive({ children }: { children: React.ReactNode }) {
 
           <div className="flex flex-col gap-3">
             <h2 className="text-[34px] font-extrabold leading-[1.15] tracking-title text-white">
-              Simple, rapide, <span className="text-green-300">fiable.</span>
+              {t.ecrans.connexion.accroche}{" "}
+              <span className="text-green-300">
+                {t.ecrans.connexion.accrocheFin}
+              </span>
             </h2>
             <p className="max-w-md text-[15px] leading-[1.55] text-on-blue-300">
-              La plateforme qui connecte expéditeurs et transporteurs en
-              Tunisie, et remplit les trajets retour au lieu de les laisser à
-              vide.
+              {t.ecrans.connexion.presentation}
             </p>
           </div>
 
           <ul className="glass flex max-w-md list-none flex-col gap-4">
-            {REPERES_CONFIANCE.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3">
+            {REPERES_CONFIANCE.map(({ icon: Icon, cle }) => (
+              <li key={cle} className="flex items-center gap-3">
                 <span className="glass-chip h-10 w-10 flex-shrink-0">
                   <Icon
                     className="h-[18px] w-[18px] text-white"
@@ -65,7 +65,7 @@ function CoquilleImmersive({ children }: { children: React.ReactNode }) {
                   />
                 </span>
                 <span className="text-[14.5px] font-medium leading-[1.5] text-white">
-                  {text}
+                  {t.ecrans.connexion[cle]}
                 </span>
               </li>
             ))}

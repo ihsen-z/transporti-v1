@@ -3,6 +3,9 @@
 /*  Langue par défaut, importée statiquement. `ar` est code-splitté.          */
 /* -------------------------------------------------------------------------- */
 
+import { ecransFr } from "./ecrans.fr";
+import type { TextesServeur } from "../textesServeur";
+
 export type AppLocale = "fr" | "ar";
 
 export const fr = {
@@ -2575,4 +2578,10 @@ export const fr = {
       "Ces deux critères mesurent votre usage de l'application, pas la qualité de votre service.",
     points: "{earned} / {max} points",
   },
+
+  // Textes des écrans connectés (fichier voisin).
+  ecrans: ecransFr,
+
+  // Textes écrits par le serveur (villes, notifications) : voir textesServeur.ts.
+  serveur: { gouvernorats: {}, notif_texts: {} } as TextesServeur,
 } as const;

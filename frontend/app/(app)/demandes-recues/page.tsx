@@ -18,6 +18,7 @@ import {
   type OngletId,
   type TripRequest,
 } from "@/lib/services/tripRequests";
+import { interpolate } from "@/lib/i18n/interpolate";
 
 /**
  * T2.1 — Demandes reçues, tous trajets confondus.
@@ -33,15 +34,15 @@ import {
  * Cette page compose ; la logique réseau vit dans `lib/services/tripRequests.ts`.
  */
 
-const LIBELLES: Record<OngletId, string> = {
-  "a-decider": "À décider",
-  negociation: "En négociation",
-  archivees: "Archivées",
-};
-
 export default function DemandesRecuesPage() {
   const { showToast } = useToast();
   const { t } = useAppI18n();
+
+  const libelles: Record<OngletId, string> = {
+    "a-decider": t.ecrans.demandes.aDecider,
+    negociation: t.ecrans.demandes.enNegociation,
+    archivees: t.ecrans.demandes.archivees,
+  };
 
   const [onglet, setOnglet] = useState<OngletId>("a-decider");
   const [demandes, setDemandes] = useState<TripRequest[] | null>(null);
@@ -103,7 +104,7 @@ export default function DemandesRecuesPage() {
       // dette...) : on l'affiche, avec un lien vers les documents si besoin.
       showToast(
         "error",
-        getApiErrorReason(e) ?? "L'action n'a pas abouti. Réessayez.",
+        getApiErrorReason(e) ?? t.ecrans.commun.actionEchouee,
         isKycRequired(e)
           ? { label: t.common.kycLink, href: "/documents" }
           : undefined,
@@ -127,7 +128,7 @@ export default function DemandesRecuesPage() {
     await agir(
       demande,
       () => counterRequest(demande.id, montant),
-      "Contre-proposition envoyée.",
+      t.ecrans.demandes.contreEnvoyee,
     );
   };
 
@@ -137,13 +138,13 @@ export default function DemandesRecuesPage() {
         {/* Titre retire : le bandeau bleu l annonce deja (charte §4).
             Seul le sous-titre reste, il porte une information neuve. */}
         <p className="text-[14px] text-ink-500">
-          Toutes vos demandes, tous trajets confondus.
+          {t.ecrans.demandes.sousTitre}
         </p>
       </header>
 
       <div
         role="tablist"
-        aria-label="Filtrer les demandes"
+        aria-label={t.ecrans.demandes.filtrer}
         className="flex flex-wrap gap-2 mb-5"
       >
         {(Object.keys(ONGLETS) as OngletId[]).map((cle) => {
@@ -163,7 +164,7 @@ export default function DemandesRecuesPage() {
                   : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50"
               }`}
             >
-              {LIBELLES[cle]}
+              {libelles[cle]}
               {compteur !== undefined && compteur > 0 && (
                 <span className="ms-2 tabular-nums">· {compteur}</span>
               )}
@@ -183,14 +184,14 @@ export default function DemandesRecuesPage() {
       {erreur && (
         <div className="border border-neutral-200 rounded-xl p-6 text-center">
           <p className="text-neutral-700">
-            Impossible de charger vos demandes pour le moment.
+            {t.ecrans.demandes.chargementImpossible}
           </p>
           <button
             type="button"
             onClick={() => void charger()}
             className="mt-3 px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none"
           >
-            Réessayer
+            {t.common.retry}
           </button>
         </div>
       )}
@@ -204,20 +205,19 @@ export default function DemandesRecuesPage() {
         >
           <p className="font-semibold text-neutral-900">
             {onglet === "a-decider"
-              ? "Aucune demande n'attend votre décision."
-              : "Rien dans cet onglet."}
+              ? t.ecrans.demandes.videADecider
+              : t.ecrans.demandes.vide}
           </p>
           {onglet === "a-decider" && (
             <>
               <p className="text-sm text-neutral-500 mt-1 mb-5">
-                Plus vous avez de retours en ligne, plus vous recevez de
-                demandes.
+                {t.ecrans.demandes.videDetail}
               </p>
               <Link
                 href="/retours/nouveau"
                 className="cta btn-base min-h-[48px] px-5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
               >
-                Publier un retour
+                {t.ecrans.retours.publier}
               </Link>
             </>
           )}
@@ -239,7 +239,7 @@ export default function DemandesRecuesPage() {
                 void agir(
                   d,
                   () => acceptRequest(d.id),
-                  "Demande acceptée. Le client va payer.",
+                  t.ecrans.demandes.acceptee,
                 )
               }
               onContreProposer={(d) => {
@@ -247,7 +247,11 @@ export default function DemandesRecuesPage() {
                 setContreProposition(d);
               }}
               onRefuser={(d) =>
-                void agir(d, () => rejectRequest(d.id), "Demande refusée.")
+                void agir(
+                  d,
+                  () => rejectRequest(d.id),
+                  t.ecrans.demandes.refusee,
+                )
               }
             />
           ))}
@@ -257,15 +261,14 @@ export default function DemandesRecuesPage() {
       <Modal
         open={contreProposition !== null}
         onClose={() => setContreProposition(null)}
-        title="Contre-proposer un prix"
+        title={t.ecrans.demandes.contreTitre}
       >
         <div className="flex flex-col gap-4">
           <p className="text-sm text-neutral-600">
-            {contreProposition?.client_name} propose{" "}
-            <strong className="tabular-nums">
-              {contreProposition?.proposed_price} DT
-            </strong>
-            . Votre contre-proposition lui sera envoyée pour accord.
+            {interpolate(t.ecrans.demandes.contreMessage, {
+              nom: contreProposition?.client_name ?? "",
+              prix: contreProposition?.proposed_price ?? "",
+            })}
           </p>
 
           <Input
@@ -274,7 +277,7 @@ export default function DemandesRecuesPage() {
             type="number"
             min="1"
             step="1"
-            label="Votre prix (DT)"
+            label={t.ecrans.demandes.votrePrix}
             value={prix}
             onChange={(e) => setPrix(e.target.value)}
           />
@@ -284,13 +287,13 @@ export default function DemandesRecuesPage() {
               variant="secondary"
               onClick={() => setContreProposition(null)}
             >
-              Annuler
+              {t.common.cancel}
             </Button>
             <Button
               data-testid="contre-proposition-submit"
               onClick={() => void envoyerContreProposition()}
             >
-              Envoyer
+              {t.ecrans.commun.envoyer}
             </Button>
           </div>
         </div>

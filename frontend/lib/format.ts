@@ -2,7 +2,6 @@
 // Regroupe les helpers des ex-wrappers lib/admin.ts, lib/dashboard.ts, lib/notifications.ts.
 
 import type {
-  UserProfile,
   Notification,
   AdminUser,
   AdminPayment,
@@ -164,26 +163,6 @@ export function formatTimeAgo(
 /*  libellés i18n unifiés). Ne pas réintroduire de mapping statut→couleur ici. */
 /* -------------------------------------------------------------------------- */
 
-export function getTrustLevelColor(level: UserProfile["trust_level"]): string {
-  const colors = {
-    VERIFIED: "bg-accent-100 text-accent-700",
-    TRUSTED: "bg-blue-100 text-blue-700",
-    NEW: "bg-neutral-100 text-neutral-700",
-    SUSPENDED: "bg-error-100 text-error-700",
-  };
-  return colors[level];
-}
-
-export function getTrustLevelLabel(level: UserProfile["trust_level"]): string {
-  const labels = {
-    VERIFIED: "Vérifié",
-    TRUSTED: "Fiable",
-    NEW: "Nouveau",
-    SUSPENDED: "Suspendu",
-  };
-  return labels[level];
-}
-
 /* -------------------------------------------------------------------------- */
 /*  Notifications (ex lib/notifications.ts)                                   */
 /* -------------------------------------------------------------------------- */
@@ -202,18 +181,6 @@ export function getCategoryColor(category: Notification["category"]): string {
     SYSTEM: "text-neutral-600 bg-neutral-50",
   };
   return colors[category] || colors.SYSTEM;
-}
-
-export function getCategoryIcon(category: Notification["category"]): string {
-  const icons = {
-    PAYMENT: "💰",
-    TRUST: "🛡️",
-    JOB: "📦",
-    DISPUTE: "⚠️",
-    REVIEW: "⭐",
-    SYSTEM: "🔔",
-  };
-  return icons[category] || icons.SYSTEM;
 }
 
 /* -------------------------------------------------------------------------- */

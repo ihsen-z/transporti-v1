@@ -12,6 +12,7 @@ import {
   supprimerAdresse,
   type AdresseEnregistree,
 } from "@/lib/services/addresses";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /** Doit rester égal à `SavedAddress.MAXIMUM_PAR_UTILISATEUR` côté backend. */
 const MAXIMUM = 20;
@@ -40,6 +41,7 @@ const BROUILLON_VIDE: Brouillon = {
  * réutilisée depuis un formulaire de publication sont préservées telles quelles.
  */
 export function AddressBookManager() {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
   const a = t.addressBook;
 
@@ -149,7 +151,7 @@ export function AddressBookManager() {
                   {adresse.label}
                 </p>
                 <p className="text-sm text-neutral-500 truncate">
-                  {adresse.address} · {adresse.governorate}
+                  {adresse.address} · {ville(adresse.governorate)}
                 </p>
               </div>
               <button
@@ -245,7 +247,7 @@ export function AddressBookManager() {
               <option value="">—</option>
               {GOVERNORATES.map((g) => (
                 <option key={g} value={g}>
-                  {g}
+                  {ville(g)}
                 </option>
               ))}
             </select>

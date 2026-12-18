@@ -32,6 +32,7 @@ import {
   Truck,
   X,
 } from "lucide-react";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* -------------------------------------------------------------------------- */
 /*  Types                                                                      */
@@ -85,6 +86,7 @@ function isDifferentDay(a: string, b: string): boolean {
 /* -------------------------------------------------------------------------- */
 
 export default function MessagingPage() {
+  const { trajet: nomTrajet } = useVilles();
   const params = useParams();
   const router = useRouter();
   const { user } = useAuth();
@@ -332,8 +334,10 @@ export default function MessagingPage() {
             >
               <Truck className="w-3.5 h-3.5 flex-shrink-0" />
               <span className="truncate">
-                {shortAddr(job.pickup_address)} →{" "}
-                {shortAddr(job.dropoff_address)}
+                {nomTrajet(
+                  shortAddr(job.pickup_address),
+                  shortAddr(job.dropoff_address),
+                )}
               </span>
             </div>
           )}

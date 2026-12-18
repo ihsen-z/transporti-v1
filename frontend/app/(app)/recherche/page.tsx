@@ -31,6 +31,7 @@ import {
   Bell,
   X,
 } from "lucide-react";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 const PAGE_SIZE = 10;
 
@@ -62,6 +63,7 @@ const GOVERNORATES = [
 ];
 
 export default function ReturnTripsPage() {
+  const { ville, trajet } = useVilles();
   const { user, isLoading: authLoading } = useAuth();
   const { t } = useAppI18n();
   // Canal classique fermé : le repli « publier une demande » disparaît.
@@ -246,7 +248,7 @@ export default function ReturnTripsPage() {
                     <option value="">{t.returnTrips.allGovernorates}</option>
                     {GOVERNORATES.map((g) => (
                       <option key={g} value={g}>
-                        {g}
+                        {ville(g)}
                       </option>
                     ))}
                   </select>
@@ -269,7 +271,7 @@ export default function ReturnTripsPage() {
                     <option value="">{t.returnTrips.allGovernorates}</option>
                     {GOVERNORATES.map((g) => (
                       <option key={g} value={g}>
-                        {g}
+                        {ville(g)}
                       </option>
                     ))}
                   </select>
@@ -304,7 +306,7 @@ export default function ReturnTripsPage() {
                         className="flex items-center justify-between text-xs bg-blue-50 rounded-tile px-2.5 py-1.5"
                       >
                         <span className="text-blue-700 font-medium truncate">
-                          {a.pickup_governorate} → {a.dropoff_governorate}
+                          {trajet(a.pickup_governorate, a.dropoff_governorate)}
                         </span>
                         <button
                           onClick={() => handleDeleteAlert(a.id)}

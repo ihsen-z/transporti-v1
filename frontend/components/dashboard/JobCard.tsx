@@ -7,12 +7,16 @@ import { formatTimeAgo } from "@/lib/format";
 import StatusBadge from "@/components/ui/StatusBadge";
 import type { Job } from "@/lib/services/types";
 import { urlJob } from "@/lib/routes/jobs";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface JobCardProps {
   job: Job;
 }
 
 function JobCard({ job }: JobCardProps) {
+  const { ville } = useVilles();
+  const { t } = useAppI18n();
   // Use real API fields, fallback to legacy fields
   const pickup = job.pickup_address || job.pickup || "";
   const dropoff = job.dropoff_address || job.delivery || "";
@@ -40,11 +44,11 @@ function JobCard({ job }: JobCardProps) {
           {/* Route: Pickup → Dropoff */}
           <div className="flex items-center gap-1.5 mb-1 flex-wrap">
             <span className="font-semibold text-neutral-900 text-sm truncate max-w-[200px]">
-              {pickup || "Adresse de départ"}
+              {ville(pickup) || t.ecrans.commun.adresseDepart}
             </span>
             <ArrowRight className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0 rtl:-scale-x-100" />
             <span className="font-semibold text-neutral-900 text-sm truncate max-w-[200px]">
-              {dropoff || "Destination"}
+              {ville(dropoff) || t.ecrans.commun.destination}
             </span>
           </div>
 
@@ -56,7 +60,10 @@ function JobCard({ job }: JobCardProps) {
             </span>
             <span>·</span>
             <span>
-              {offerCount} {offerCount === 1 ? "offre" : "offres"}
+              {offerCount}{" "}
+              {offerCount === 1
+                ? t.ecrans.commun.offre
+                : t.ecrans.commun.offres}
             </span>
           </div>
         </div>

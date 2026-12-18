@@ -91,7 +91,7 @@ export default function ClientProfilePage({ userId }: { userId: string }) {
       setReviews(reviewsData);
     } catch (e: unknown) {
       console.error("Error fetching client profile:", e);
-      setError(getErrorMessage(e) || "Profil introuvable.");
+      setError(getErrorMessage(e) || tI18n.profile.profileNotFound);
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,7 @@ export default function ClientProfilePage({ userId }: { userId: string }) {
       <div className=" flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-warning-600 animate-spin mx-auto mb-3" />
-          <p className="text-neutral-500">Chargement du profil...</p>
+          <p className="text-neutral-500">{tI18n.profile.loadingProfile}</p>
         </div>
       </div>
     );
@@ -118,13 +118,13 @@ export default function ClientProfilePage({ userId }: { userId: string }) {
       <div className=" flex items-center justify-center">
         <div className="text-center">
           <p className="text-error-500 mb-4">
-            {error || "Profil introuvable."}
+            {error || tI18n.profile.profileNotFound}
           </p>
           <Link
             href="/dashboard"
             className="text-brand-600 hover:underline text-sm font-medium"
           >
-            ← Retour au tableau de bord
+            {tI18n.ecrans.profilClient.retourTableau}
           </Link>
         </div>
       </div>

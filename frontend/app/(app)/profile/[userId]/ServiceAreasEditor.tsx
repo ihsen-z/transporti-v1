@@ -4,6 +4,7 @@ import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 import React from "react";
 import { Check } from "lucide-react";
 import { GOVERNORATES } from "./transporterProfileTypes";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface ServiceAreasEditorProps {
   editing: boolean;
@@ -19,6 +20,7 @@ export default function ServiceAreasEditor({
   editAreas,
   setEditAreas,
 }: ServiceAreasEditorProps) {
+  const { ville } = useVilles();
   return (
     <>
       {editing && (
@@ -44,7 +46,7 @@ export default function ServiceAreasEditor({
                   }`}
                 >
                   {selected && <Check className="w-2.5 h-2.5 inline me-0.5" />}
-                  {gov}
+                  {ville(gov)}
                 </button>
               );
             })}

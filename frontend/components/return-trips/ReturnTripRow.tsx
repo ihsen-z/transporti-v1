@@ -7,6 +7,10 @@ import {
   isExpired,
   type ReturnTrip,
 } from "@/lib/services/returnTrips";
+import { type AppTranslationKeys, useAppI18n } from "@/lib/i18n/useAppI18n";
+import { useVilles } from "@/lib/i18n/textesServeur";
+import { interpolate } from "@/lib/i18n/interpolate";
+import { formatDate } from "@/lib/format";
 
 /**
  * Une ligne de l'inventaire des trajets retour — T1.3, lot 1.
@@ -34,33 +38,26 @@ interface Props {
   enCours?: boolean;
 }
 
-/** Ce qu'on dit d'un trajet qui n'est plus en ligne, selon son statut. */
-const LIBELLES_HORS_LIGNE: Record<
-  Exclude<ReturnTrip["status"], "PUBLISHED">,
-  string
-> = {
-  MATCHED: "Réservé",
-  IN_PROGRESS: "En cours",
-  COMPLETED: "Terminé",
-  DISPUTED: "En litige",
-  CANCELLED: "Annulé — retiré de la recherche",
-};
-
-function libelleEtat(trajet: ReturnTrip): {
+function libelleEtat(
+  trajet: ReturnTrip,
+  textes: AppTranslationKeys["ecrans"]["retours"],
+): {
   texte: string;
   ton: "normal" | "urgent" | "expire";
 } {
   if (trajet.status !== "PUBLISHED") {
-    return { texte: LIBELLES_HORS_LIGNE[trajet.status], ton: "normal" };
+    return { texte: textes.statuts[trajet.status], ton: "normal" };
   }
   if (isExpired(trajet)) {
-    return { texte: "Expiré — invisible dans la recherche", ton: "expire" };
+    return { texte: textes.expire, ton: "expire" };
   }
   const jours = daysUntilExpiry(trajet);
-  if (jours <= 0) return { texte: "Expire aujourd'hui", ton: "urgent" };
-  if (jours === 1) return { texte: "Expire demain", ton: "urgent" };
-  if (jours <= 3) return { texte: `Expire dans ${jours} jours`, ton: "urgent" };
-  return { texte: `Expire dans ${jours} jours`, ton: "normal" };
+  if (jours <= 0) return { texte: textes.expireAujourdhui, ton: "urgent" };
+  if (jours === 1) return { texte: textes.expireDemain, ton: "urgent" };
+  return {
+    texte: interpolate(textes.expireDans, { n: jours }),
+    ton: jours <= 3 ? "urgent" : "normal",
+  };
 }
 
 const TONS_EXPIRATION = {
@@ -77,9 +74,11 @@ export default function ReturnTripRow({
   onDepublier,
   enCours = false,
 }: Props) {
-  const etat = libelleEtat(trajet);
+  const { t } = useAppI18n();
+  const { trajet: nomTrajet } = useVilles();
+  const etat = libelleEtat(trajet, t.ecrans.retours);
   const modifiable = isEditable(trajet);
-  const date = new Date(trajet.scheduled_time).toLocaleDateString("fr-FR", {
+  const date = formatDate(trajet.scheduled_time, undefined, {
     day: "numeric",
     month: "long",
   });
@@ -94,7 +93,7 @@ export default function ReturnTripRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-bold text-neutral-900">
-            {trajet.pickup_governorate} → {trajet.dropoff_governorate}
+            {nomTrajet(trajet.pickup_governorate, trajet.dropoff_governorate)}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-500">
             <span className="inline-flex items-center gap-1.5">
@@ -129,7 +128,7 @@ export default function ReturnTripRow({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
             >
               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-              Éditer
+              {t.ecrans.retours.editer}
             </button>
 
             <button
@@ -140,7 +139,7 @@ export default function ReturnTripRow({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
             >
               <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              Prolonger d&apos;une semaine
+              {t.ecrans.retours.prolonger}
             </button>
           </>
         )}
@@ -153,7 +152,7 @@ export default function ReturnTripRow({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none disabled:opacity-50"
         >
           <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-          Dupliquer
+          {t.ecrans.retours.dupliquer}
         </button>
 
         {/* Dépublier est destructif et notifie les demandes en attente : traité
@@ -167,7 +166,7 @@ export default function ReturnTripRow({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg text-error-dark hover:bg-error-light/40 focus-visible:ring-2 focus-visible:ring-error/30 outline-none disabled:opacity-50 ms-auto"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Dépublier
+            {t.ecrans.retours.depublier}
           </button>
         )}
       </div>

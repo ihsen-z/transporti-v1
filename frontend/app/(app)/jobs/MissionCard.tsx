@@ -20,6 +20,7 @@ import { interpolate } from "@/lib/i18n/interpolate";
 import type { TransporterMission } from "@/lib/services/jobs";
 import { urlJob } from "@/lib/routes/jobs";
 import { JOB_TYPE_CONFIG, getStatusConfig, shortAddr } from "./missionHelpers";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* -------------------------------------------------------------------------- */
 /*  MissionCard — For transporter's assigned missions                          */
@@ -31,6 +32,7 @@ export const MissionCard = React.memo(function MissionCardInner({
   mission: TransporterMission;
 }) {
   const { t } = useAppI18n();
+  const { ville } = useVilles();
   const typeConfig =
     JOB_TYPE_CONFIG[mission.job_type] || JOB_TYPE_CONFIG.TRANSPORT;
   const TypeIcon = typeConfig.icon;
@@ -40,8 +42,7 @@ export const MissionCard = React.memo(function MissionCardInner({
       : t.jobsList.typeTransport;
   const statusConfig = getStatusConfig(mission.status);
   const statusLabel =
-    (t.status.job as Record<string, string>)[mission.status] ??
-    statusConfig.label;
+    (t.status.job as Record<string, string>)[mission.status] ?? mission.status;
   const isMuted =
     mission.status === "CANCELLED" || mission.status === "DISPUTED";
 
@@ -74,11 +75,11 @@ export const MissionCard = React.memo(function MissionCardInner({
           >
             <MapPin className="w-4 h-4 text-brand-600 flex-shrink-0" />
             <span className="truncate font-medium">
-              {shortAddr(mission.pickup_address)}
+              {ville(shortAddr(mission.pickup_address))}
             </span>
             <ArrowRight className="w-3.5 h-3.5 text-neutral-300 flex-shrink-0 rtl:-scale-x-100" />
             <span className="truncate font-medium">
-              {shortAddr(mission.dropoff_address)}
+              {ville(shortAddr(mission.dropoff_address))}
             </span>
           </div>
 

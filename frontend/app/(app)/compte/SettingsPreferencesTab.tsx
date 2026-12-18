@@ -4,6 +4,7 @@ import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { Save, CheckCircle, Loader2 } from "lucide-react";
 import { type SettingsTab } from "./settingsConfig";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface SettingsPreferencesTabProps {
   activeTab: SettingsTab;
@@ -27,16 +28,17 @@ export default function SettingsPreferencesTab({
   prefsSaving,
   saveStatus,
 }: SettingsPreferencesTabProps) {
+  const { t } = useAppI18n();
   return (
     <>
       {activeTab === "preferences" && (
         <div className="bg-surface rounded-card shadow-card p-6 flex flex-col gap-6">
           <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
-            Préférences
+            {t.settings.preferencesTab}
           </h2>
 
           <div>
-            <label className="label mb-[7px]">Langue</label>
+            <label className="label mb-[7px]">{t.settings.language}</label>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
@@ -48,13 +50,13 @@ export default function SettingsPreferencesTab({
           </div>
 
           <div>
-            <label className="label mb-[7px]">Devise</label>
+            <label className="label mb-[7px]">{t.settings.currency}</label>
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
               className="field outline-none"
             >
-              <option value="TND">Dinar Tunisien (TND)</option>
+              <option value="TND">{t.ecrans.compte.dinar}</option>
             </select>
           </div>
 
@@ -71,10 +73,10 @@ export default function SettingsPreferencesTab({
               <Save className="w-5 h-5" />
             )}
             {prefsSaving
-              ? "Sauvegarde..."
+              ? t.ecrans.compte.sauvegarde
               : saveStatus === "success"
-                ? "Sauvegardé !"
-                : "Sauvegarder"}
+                ? t.ecrans.compte.sauvegardeOk
+                : t.ecrans.compte.sauvegarder}
           </button>
         </div>
       )}

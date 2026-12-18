@@ -2,6 +2,8 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { interpolate } from "@/lib/i18n/interpolate";
 
 /* -------------------------------------------------------------------------- */
 /*  Reusable Pagination Component                                             */
@@ -26,6 +28,7 @@ export default function Pagination({
   className = "",
   showCount = true,
 }: PaginationProps) {
+  const { t } = useAppI18n();
   const totalPages = Math.ceil(totalItems / pageSize);
 
   if (totalPages <= 1) return null;
@@ -63,19 +66,11 @@ export default function Pagination({
       {/* Item count */}
       {showCount && (
         <p className="text-[13px] text-ink-500 dark:text-neutral-400">
-          Affichage de{" "}
-          <span className="font-semibold text-ink-900 dark:text-neutral-200">
-            {startItem}
-          </span>{" "}
-          à{" "}
-          <span className="font-semibold text-ink-900 dark:text-neutral-200">
-            {endItem}
-          </span>{" "}
-          sur{" "}
-          <span className="font-semibold text-ink-900 dark:text-neutral-200">
-            {totalItems}
-          </span>{" "}
-          résultats
+          {interpolate(t.ecrans.commun.pagination, {
+            debut: startItem,
+            fin: endItem,
+            total: totalItems,
+          })}
         </p>
       )}
 
@@ -85,7 +80,7 @@ export default function Pagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
           className="grid h-9 w-9 place-items-center rounded-chip text-ink-500 transition-colors hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-700"
-          aria-label="Page précédente"
+          aria-label={t.ecrans.commun.pagePrecedente}
         >
           <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" />
         </button>
@@ -117,7 +112,7 @@ export default function Pagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
           className="grid h-9 w-9 place-items-center rounded-chip text-ink-500 transition-colors hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-700"
-          aria-label="Page suivante"
+          aria-label={t.ecrans.commun.pageSuivante}
         >
           <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
         </button>

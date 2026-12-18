@@ -113,19 +113,6 @@ export async function counterRequest(
   });
 }
 
-/** Ancienneté lisible d'une demande — « il y a 2 h ». */
-export function anciennete(demande: TripRequest): string {
-  const minutes = Math.floor(
-    (Date.now() - new Date(demande.created_at).getTime()) / 60000,
-  );
-  if (minutes < 1) return "à l'instant";
-  if (minutes < 60) return `il y a ${minutes} min`;
-  const heures = Math.floor(minutes / 60);
-  if (heures < 24) return `il y a ${heures} h`;
-  const jours = Math.floor(heures / 24);
-  return `il y a ${jours} j`;
-}
-
 /**
  * Les demandes envoyées par le client sur des trajets retour (C2.1).
  *

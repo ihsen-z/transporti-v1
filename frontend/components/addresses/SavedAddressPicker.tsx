@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookMarked } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { getAdresses, type AdresseEnregistree } from "@/lib/services/addresses";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface Props {
   /** Appelé avec l'adresse choisie. L'appelant décide quels champs remplir. */
@@ -33,6 +34,7 @@ interface Props {
  * `/compte/adresses`, elle, remonte ses erreurs.
  */
 export function SavedAddressPicker({ onChoisir, cible }: Props) {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
   const a = t.addressBook;
   const [adresses, setAdresses] = useState<AdresseEnregistree[]>([]);
@@ -84,7 +86,7 @@ export function SavedAddressPicker({ onChoisir, cible }: Props) {
             // Le gouvernorat est dans l'info-bulle et non sur la pastille :
             // deux lieux peuvent porter des noms proches, et c'est lui qui les
             // distingue au moment du choix.
-            title={`${adresse.address} — ${adresse.governorate}`}
+            title={`${adresse.address} — ${ville(adresse.governorate)}`}
           >
             {adresse.label}
           </button>

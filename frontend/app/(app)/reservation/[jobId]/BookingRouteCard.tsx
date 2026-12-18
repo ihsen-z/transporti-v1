@@ -3,6 +3,7 @@
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 import { type TransportReserve as JobData } from "@/lib/services/bookings";
 import { MapPin, Truck, Clock } from "lucide-react";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface BookingRouteCardProps {
   t: AppTranslationKeys;
@@ -16,6 +17,7 @@ export default function BookingRouteCard({
   job,
   formatDate,
 }: BookingRouteCardProps) {
+  const { ville } = useVilles();
   return (
     <>
       <div className="bg-surface rounded-card shadow-card shadow-sm p-6">
@@ -33,7 +35,7 @@ export default function BookingRouteCard({
                 {t.booking.departure}
               </p>
               <p className="text-sm text-neutral-900">
-                {job.pickup_address || job.pickup_governorate}
+                {ville(job.pickup_address || job.pickup_governorate)}
               </p>
             </div>
           </div>
@@ -47,7 +49,7 @@ export default function BookingRouteCard({
                 {t.booking.destination}
               </p>
               <p className="text-sm text-neutral-900">
-                {job.dropoff_address || job.dropoff_governorate}
+                {ville(job.dropoff_address || job.dropoff_governorate)}
               </p>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { CheckCircle2 } from "lucide-react";
 import type { ClientData } from "./clientProfileTypes";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ClientTrustScoreCardProps {
   c: ClientData;
@@ -9,13 +10,14 @@ interface ClientTrustScoreCardProps {
 
 /** Score de confiance du client. */
 export default function ClientTrustScoreCard({ c }: ClientTrustScoreCardProps) {
+  const { t } = useAppI18n();
   return (
     <>
       {c.client_trust_score && (
         <div className="bg-surface rounded-card shadow-card p-6 shadow-sm">
           <h3 className="text-[15.5px] font-bold text-ink-900 mb-3 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-500" />
-            Score de confiance
+            {t.profile.trustScore}
           </h3>
           <div className="flex items-center gap-4">
             <div
@@ -44,14 +46,16 @@ export default function ClientTrustScoreCard({ c }: ClientTrustScoreCardProps) {
                 }`}
               >
                 {c.client_trust_score.label === "excellent"
-                  ? "Excellent"
+                  ? t.ecrans.profilClient.excellent
                   : c.client_trust_score.label === "good"
-                    ? "Bon"
+                    ? t.ecrans.profilClient.bon
                     : c.client_trust_score.label === "average"
-                      ? "Moyen"
-                      : "Nouveau"}
+                      ? t.ecrans.profilClient.moyen
+                      : t.ecrans.profilClient.nouveau}
               </span>
-              <p className="text-xs text-neutral-400 mt-1">sur 100 points</p>
+              <p className="text-xs text-neutral-400 mt-1">
+                {t.ecrans.profilClient.surCent}
+              </p>
             </div>
           </div>
           {/* Mini progress bar */}

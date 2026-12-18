@@ -1,5 +1,9 @@
+"use client";
+
 import React from "react";
 import { Phone, Mail, Lock, ShieldCheck } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { interpolate } from "@/lib/i18n/interpolate";
 
 /* -------------------------------------------------------------------------- */
 /*  ContactReveal — Shows contact info only after booking is confirmed        */
@@ -18,17 +22,17 @@ export function ContactReveal({
   email,
   name,
 }: ContactRevealProps) {
+  const { t } = useAppI18n();
   if (!isBookingConfirmed) {
     return (
       <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-4 flex items-center gap-3">
         <Lock className="w-5 h-5 text-neutral-400 flex-shrink-0" />
         <div>
           <p className="text-sm font-medium text-neutral-600">
-            Coordonnées protégées
+            {t.ecrans.contact.protege}
           </p>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Les informations de contact seront débloquées après confirmation de
-            la réservation.
+            {t.ecrans.contact.protegeDetail}
           </p>
         </div>
       </div>
@@ -40,7 +44,9 @@ export function ContactReveal({
       <div className="flex items-center gap-2 mb-2">
         <ShieldCheck className="w-5 h-5 text-green-600" />
         <p className="text-sm font-semibold text-green-800">
-          Coordonnées de {name || "votre contact"}
+          {name
+            ? interpolate(t.ecrans.contact.de, { nom: name })
+            : t.ecrans.contact.deVotreContact}
         </p>
       </div>
 
@@ -50,7 +56,9 @@ export function ContactReveal({
           className="flex items-center gap-3 p-3 bg-surface rounded-chip border border-green-200 hover:bg-green-50 transition-colors"
         >
           <Phone className="w-4 h-4 text-green-600" />
-          <span className="text-sm font-medium text-neutral-800">{phone}</span>
+          <span className="text-sm font-medium text-neutral-800">
+            <bdi dir="ltr">{phone}</bdi>
+          </span>
         </a>
       )}
 

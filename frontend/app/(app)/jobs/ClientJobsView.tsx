@@ -16,6 +16,8 @@ import {
 } from "@/lib/services/tripRequests";
 import { urlJob } from "@/lib/routes/jobs";
 import { useCanalClassiqueOuvert } from "@/hooks/usePlatformConfig";
+import { useVilles } from "@/lib/i18n/textesServeur";
+import { interpolate } from "@/lib/i18n/interpolate";
 
 /* -------------------------------------------------------------------------- */
 /*  ClientJobsView — Original client view (unchanged from before)             */
@@ -23,6 +25,7 @@ import { useCanalClassiqueOuvert } from "@/hooks/usePlatformConfig";
 
 export function ClientJobsView() {
   const { t } = useAppI18n();
+  const { trajet: nomTrajet } = useVilles();
   const canalClassique = useCanalClassiqueOuvert();
   const { data: jobs, loading } = useJobs();
   const [clientPage, setClientPage] = useState(1);
@@ -73,11 +76,11 @@ export function ClientJobsView() {
     demandesEnvoyees.filter((d) => ongletDeLaDemande(d) === cle).length;
 
   const ONGLETS_EXPEDITION: { cle: OngletExpedition; label: string }[] = [
-    { cle: "attente", label: "En attente de réponse" },
-    { cle: "negociation", label: "En négociation" },
-    { cle: "a-payer", label: "À payer" },
-    { cle: "en-cours", label: "En cours" },
-    { cle: "terminees", label: "Terminées" },
+    { cle: "attente", label: t.ecrans.expeditions.attente },
+    { cle: "negociation", label: t.ecrans.expeditions.negociation },
+    { cle: "a-payer", label: t.ecrans.expeditions.aPayer },
+    { cle: "en-cours", label: t.ecrans.expeditions.enCours },
+    { cle: "terminees", label: t.ecrans.expeditions.terminees },
   ];
 
   if (loading) {
@@ -149,7 +152,7 @@ export function ClientJobsView() {
           ce qu il doit voir en premier. */}
       <div
         role="tablist"
-        aria-label="Filtrer mes expeditions"
+        aria-label={t.ecrans.expeditions.filtrer}
         className="flex flex-wrap gap-2 mb-6"
       >
         {ONGLETS_EXPEDITION.map(({ cle, label }) => {
@@ -187,12 +190,16 @@ export function ClientJobsView() {
               className="block bg-surface rounded-card shadow-card p-4 hover:border-brand-600/40 focus-visible:ring-2 focus-visible:ring-blue-700/30 outline-none"
             >
               <p className="font-semibold text-neutral-900">
-                {demande.job_pickup} → {demande.job_dropoff}
+                {nomTrajet(demande.job_pickup, demande.job_dropoff)}
               </p>
               <p className="text-sm text-neutral-500 mt-1">
                 {demande.status === "COUNTERED" && demande.counter_price
-                  ? `Contre-proposition : ${demande.counter_price} DT — a accepter`
-                  : `Votre proposition : ${demande.proposed_price} DT`}
+                  ? interpolate(t.ecrans.expeditions.contreRecue, {
+                      prix: demande.counter_price,
+                    })
+                  : interpolate(t.ecrans.expeditions.votreProposition, {
+                      prix: demande.proposed_price,
+                    })}
               </p>
             </Link>
           ))}

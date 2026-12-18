@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface NotificationBellProps {
   unreadCount: number;
@@ -16,6 +17,7 @@ export default function NotificationBell({
   onClick,
   surface = "light",
 }: NotificationBellProps) {
+  const { t } = useAppI18n();
   const surfaceClasses =
     surface === "on-blue"
       ? "glass-chip h-10 w-10 text-white hover:bg-white/[0.26]"
@@ -25,7 +27,7 @@ export default function NotificationBell({
     <button
       onClick={onClick}
       className={`relative grid place-items-center transition-colors duration-120 focus-ring ${surfaceClasses}`}
-      aria-label="Notifications"
+      aria-label={t.ecrans.notifications.titre}
     >
       <Bell className="h-[20px] w-[20px]" strokeWidth={2} />
       {unreadCount > 0 && (

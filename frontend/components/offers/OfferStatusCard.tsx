@@ -23,6 +23,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { urlJob } from "@/lib/routes/jobs";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /* -------------------------------------------------------------------------- */
 /*  OfferStatusCard — Premium card for transporter's offer tracking (V4)      */
@@ -111,6 +112,7 @@ function OfferStatusCardInner({
   onWithdraw,
   isWithdrawing,
 }: OfferStatusCardProps) {
+  const { ville } = useVilles();
   const { t: allT } = useAppI18n();
   const t = allT.offerStatusCard;
 
@@ -182,9 +184,13 @@ function OfferStatusCardInner({
             }
           >
             <MapPin className="w-4 h-4 text-brand-600 flex-shrink-0" />
-            <span className="truncate font-medium">{offer.job_pickup}</span>
+            <span className="truncate font-medium">
+              {ville(offer.job_pickup)}
+            </span>
             <ArrowRight className="w-3.5 h-3.5 text-neutral-300 flex-shrink-0 rtl:-scale-x-100" />
-            <span className="truncate font-medium">{offer.job_dropoff}</span>
+            <span className="truncate font-medium">
+              {ville(offer.job_dropoff)}
+            </span>
           </div>
 
           {/* Meta: Date + Type */}

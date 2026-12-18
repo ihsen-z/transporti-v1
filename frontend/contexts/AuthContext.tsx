@@ -287,10 +287,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const messages = Object.values(err.body).flat();
           return {
             success: false,
-            error: String(messages[0] || "Registration failed."),
+            error: messages[0] ? String(messages[0]) : undefined,
           };
         }
-        return { success: false, error: "Network error. Please try again." };
+        // Pas de motif : l'écran affiche son message, traduit.
+        return { success: false };
       } finally {
         setIsLoading(false);
       }
@@ -339,10 +340,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const messages = Object.values(err.body).flat();
           return {
             success: false,
-            error: String(messages[0] || "Social login failed."),
+            error: messages[0] ? String(messages[0]) : undefined,
           };
         }
-        return { success: false, error: "Network error. Please try again." };
+        // Pas de motif : l'écran affiche son message, traduit.
+        return { success: false };
       } finally {
         setIsLoading(false);
       }
@@ -378,10 +380,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const messages = Object.values(err.body).flat();
           return {
             success: false,
-            error: String(messages[0] || "Failed to set role."),
+            error: messages[0] ? String(messages[0]) : undefined,
           };
         }
-        return { success: false, error: "Network error. Please try again." };
+        // Pas de motif : l'écran affiche son message, traduit.
+        return { success: false };
       } finally {
         setIsLoading(false);
       }

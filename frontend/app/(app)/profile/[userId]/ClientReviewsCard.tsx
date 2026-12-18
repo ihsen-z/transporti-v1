@@ -4,6 +4,7 @@ import { type Avis as ReviewData } from "@/lib/services/profiles";
 import { formatDate } from "@/lib/format";
 import { Star, MessageCircle } from "lucide-react";
 import type { ClientData } from "./clientProfileTypes";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ClientReviewsCardProps {
   c: ClientData;
@@ -15,15 +16,16 @@ export default function ClientReviewsCard({
   c,
   reviews,
 }: ClientReviewsCardProps) {
+  const { t } = useAppI18n();
   return (
     <>
       <div className="bg-surface rounded-card shadow-card p-6 shadow-sm">
         <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 mb-4 flex items-center gap-2">
           <MessageCircle className="w-5 h-5 text-warning-500" />
-          Avis reçus
+          {t.ecrans.profilClient.avisRecus}
           {c.review_count > 0 && (
             <span className="ms-auto text-sm font-medium text-neutral-400">
-              {c.review_count} avis
+              {c.review_count} {t.profile.reviews}
             </span>
           )}
         </h3>
@@ -92,7 +94,7 @@ export default function ClientReviewsCard({
           <div className="text-center py-8">
             <MessageCircle className="w-8 h-8 text-neutral-200 mx-auto mb-2" />
             <p className="text-sm text-neutral-400">
-              Aucun avis pour le moment.
+              {t.ecrans.profilClient.aucunAvisEncore}
             </p>
           </div>
         )}

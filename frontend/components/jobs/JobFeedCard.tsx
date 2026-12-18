@@ -9,6 +9,7 @@ import { interpolate } from "@/lib/i18n/interpolate";
 import { urlJob } from "@/lib/routes/jobs";
 import { RouteLine } from "@/components/ui/RouteLine";
 import { Tag, DiscountBadge } from "@/components/ui/Tag";
+import { useVilles } from "@/lib/i18n/textesServeur";
 
 /**
  * Le sous-ensemble reellement lu par cette carte. Typage explicite plutot que
@@ -50,6 +51,7 @@ interface JobFeedCardProps {
 /* -------------------------------------------------------------------------- */
 
 export function JobFeedCard({ job }: JobFeedCardProps) {
+  const { ville } = useVilles();
   const { t } = useAppI18n();
   const isTransport = job.job_type === "TRANSPORT";
 
@@ -134,8 +136,8 @@ export function JobFeedCard({ job }: JobFeedCardProps) {
 
       {/* -------- (2) Ligne d'itinéraire ---------------------------------- */}
       <RouteLine
-        from={job.pickup_address}
-        to={job.dropoff_address}
+        from={ville(job.pickup_address)}
+        to={ville(job.dropoff_address)}
         distance={distance}
       />
 
@@ -201,13 +203,13 @@ export function JobFeedCard({ job }: JobFeedCardProps) {
         {economie != null && base != null && (
           <Tag tone="green" className="tabular">
             <span data-testid="recherche-trajet-economie">
-              {interpolate("Vous économisez {n} TND", { n: economie })}
+              {interpolate(t.ecrans.expeditions.economie, { n: economie })}
             </span>
             <span
               data-testid="recherche-trajet-economie-base"
               className="font-semibold opacity-70"
             >
-              {interpolate("· dédié {n} TND", { n: base })}
+              {interpolate(t.ecrans.expeditions.prixDedie, { n: base })}
             </span>
           </Tag>
         )}

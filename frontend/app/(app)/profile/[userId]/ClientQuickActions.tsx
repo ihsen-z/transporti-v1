@@ -3,6 +3,7 @@
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 import { Mail, Briefcase, Package } from "lucide-react";
 import Link from "next/link";
+import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ClientQuickActionsProps {
   isOwner: boolean;
@@ -18,12 +19,13 @@ export default function ClientQuickActions({
   canalClassique,
   tI18n,
 }: ClientQuickActionsProps) {
+  const { t } = useAppI18n();
   return (
     <>
       {isOwner && !editing && (
         <div className="bg-orange-50 rounded-2xl border border-amber-100 p-6">
           <h3 className="text-[15.5px] font-bold text-ink-900 mb-3">
-            Actions rapides
+            {t.ecrans.profilClient.actionsRapides}
           </h3>
           <div className="flex flex-col gap-2">
             <Link
@@ -38,14 +40,14 @@ export default function ClientQuickActions({
               className="flex items-center gap-2 px-4 py-3 bg-surface rounded-tile text-sm font-medium text-neutral-700 hover:bg-warning-50 hover:text-warning-700 transition-colors border border-line"
             >
               <Briefcase className="w-4 h-4" />
-              Mes transports
+              {t.ecrans.profilClient.mesTransports}
             </Link>
             <Link
               href="/messages"
               className="flex items-center gap-2 px-4 py-3 bg-surface rounded-tile text-sm font-medium text-neutral-700 hover:bg-warning-50 hover:text-warning-700 transition-colors border border-line"
             >
               <Mail className="w-4 h-4" />
-              Messages
+              {t.nav.messages}
             </Link>
           </div>
         </div>

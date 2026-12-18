@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReturnTripForm } from "./returnTripFormConfig";
-import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
+import { type AppTranslationKeys, useAppI18n } from "@/lib/i18n/useAppI18n";
 
 import { Truck } from "lucide-react";
 
@@ -19,6 +19,9 @@ export default function ReturnTripVehicleSection({
   update,
   form,
 }: ReturnTripVehicleSectionProps) {
+  // `vt.label` reste en français : il est enregistré dans l'annonce.
+  const vehicules: Record<string, string> =
+    useAppI18n().t.ecrans.retours.vehicules;
   return (
     <>
       <div className="p-6 border-b border-line">
@@ -42,7 +45,7 @@ export default function ReturnTripVehicleSection({
               <div
                 className={`text-sm font-semibold ${form.vehicle_type === vt.value ? "text-blue-700" : "text-neutral-700"}`}
               >
-                {vt.label}
+                {vehicules[vt.value] ?? vt.label}
               </div>
               <div className="text-[11px] text-neutral-400 mt-0.5">
                 {vt.desc}
