@@ -74,7 +74,7 @@ export const ecransAr = {
       MATCHED: "محجوزة",
       IN_PROGRESS: "جارية",
       COMPLETED: "منتهية",
-      DISPUTED: "فيها شكوى",
+      DISPUTED: "فيها نزاع",
       CANCELLED: "ملغاة — تنحّات من البحث",
     },
     depuisProfil: "· من البروفيل متاعك",
@@ -183,7 +183,7 @@ export const ecransAr = {
       MISSIONS_EN_COURS:
         "عندك {valeur} مهمّة جارية. كمّلها ولا ألغيها قبل ما تمسح حسابك.",
       LITIGE_OUVERT:
-        "فمّا شكوى مفتوحة على مهمّة متاعك. استنّى القرار قبل ما تمسح حسابك.",
+        "فمّا نزاع مفتوح على مهمّة متاعك. استنّى القرار قبل ما تمسح حسابك.",
       COMMISSION_DUE:
         "مازال عليك {valeur} د.ت عمولة على الخلاص كاش. خلّصها قبل ما تمسح حسابك.",
       SOLDE_A_RETIRER:

@@ -119,8 +119,8 @@ TEXTES = {
             'corps': 'Un signalement a été ouvert concernant votre transport.',
         },
         'ar': {
-            'sujet': 'تم فتح شكوى — Transporti',
-            'corps': 'تم فتح شكوى بخصوص عملية النقل الخاصة بك.',
+            'sujet': 'تم فتح نزاع — Transporti',
+            'corps': 'تم فتح نزاع بخصوص عملية النقل الخاصة بك.',
         },
     },
     'dispute_resolved': {
@@ -129,8 +129,8 @@ TEXTES = {
             'corps': 'Le signalement a été résolu par notre équipe.',
         },
         'ar': {
-            'sujet': 'تم حل الشكوى — Transporti',
-            'corps': 'قام فريقنا بحل الشكوى.',
+            'sujet': 'تم حل النزاع — Transporti',
+            'corps': 'قام فريقنا بحل النزاع.',
         },
     },
     'welcome': {
