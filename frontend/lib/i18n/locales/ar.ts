@@ -108,10 +108,7 @@ export const ar = {
     trust1: "التسجيل بلاش",
     trust2: "بلا التزام",
     trust3: "الخلاص عند التوصيل",
-    secureShipping: "إرسال مضمون",
-    secureShippingDesc: "كود توصيل من 4 أرقام",
     verifiedTransporters: "ناقلين موثّقين",
-    verifiedTransportersDesc: "الوثائق متاعهم مراقبة",
     fact1Value: "تونس · سوسة · صفاقس",
     fact1Label: "الممر المغطّى عند الانطلاق",
     fact2Value: "كاش",
@@ -166,6 +163,36 @@ export const ar = {
     ctaFreeRegister: "أعمل كونت بلاش",
     ctaBecomeTransporter: "ولّي ناقل",
     ctaDisclaimer: "التسجيل بلاش 100% · ما تحتاجش كارت بنكية",
+    // Scène animée du héros : un camion charge, roule, puis livre contre le code.
+    scene: {
+      title: "شنوّة تنجّم تبعث",
+      choose: "اختار شنوّة تبعث",
+      goods: "سلع",
+      parcels: "كوليات",
+      moving: "نقلة",
+      goodsLine: "سلعتك تسافر في كميون راجع فارغ.",
+      parcelsLine: "الكولي متاعك ما يتسلّم كان بالكود متاعك.",
+      movingLine: "كنبة، فريجيدار، كراطن: الكل يمشي في رحلة وحدة.",
+      goodsAlt:
+        "ثلاثة باليتات يتحمّلو في {from}، الكميون يمشي {km} كم، وبعد يتسلّمو في {to} بكود من أربعة أرقام.",
+      parcelsAlt:
+        "خمسة كوليات يتحمّلو في {from}، الكميون يمشي {km} كم، وبعد يتسلّمو في {to} بكود من أربعة أرقام.",
+      movingAlt:
+        "كنبة وفريجيدار وكراطن يتحمّلو في {from}، الكميون يمشي {km} كم، وبعد يتسلّمو في {to} بكود من أربعة أرقام.",
+      stepLoad: "التحميل",
+      stepDrive: "الطريق",
+      stepDeliver: "التوصيل",
+      stateDone: "تمّ",
+      stateCurrent: "جاري",
+      stateNext: "مازال",
+      code: "كود التوصيل",
+      paidCash: "خالص كاش",
+      replay: "عاود المشهد",
+      distance: "{km} كم",
+      liveLoad: "التحميل في {from}.",
+      liveDrive: "في الطريق من {from} لـ{to}.",
+      liveDone: "وصلت لـ{to}: الكود تأكّد والخلاص كاش.",
+    },
   },
 
   dashboard: {

@@ -187,6 +187,25 @@ Règles :
 6. Sur le web, `tailwindcss-animate` n'est **pas** installé : `animate-in`,
    `slide-in-from-*`, `zoom-in-*` ne font rien.
 
+### Scène illustrée (accueil du site)
+
+Une seule exception aux durées ci-dessus : la scène des trois métiers, dans le
+héros de l'accueil (`frontend/components/landing/scene/`). Elle raconte un
+trajet — un camion charge, roule, puis livre contre le code — et un camion ne
+traverse pas l'écran en 260 ms.
+
+| Jeton web | Valeur | Pour |
+| --- | --- | --- |
+| `--dur-scene-charge` | 420 ms | Un objet glisse dans la caisse |
+| `--dur-scene-trajet` | 1 800 ms | Le camion va du départ à l'arrivée |
+| `--ease-trajet` | `cubic-bezier(0.45, 0, 0.2, 1)` | Départ et arrêt en douceur |
+
+Elle obéit à toutes les autres règles : `transform` et `opacity` seulement ;
+jouée **une fois** (à l'ouverture, au changement de métier, sur « Rejouer »),
+jamais en boucle ; avec « moins d'animations », la livraison s'affiche
+directement ; en arabe le dessin est retourné. Ces trois jetons n'existent que
+sur le web et ne servent à aucune autre animation.
+
 ## 8. Arabe (droite à gauche)
 
 - Marges et alignements en propriétés logiques : `ms-`, `me-`, `ps-`, `pe-`,

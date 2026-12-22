@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
+import { SceneMetiers } from "@/components/landing/scene/SceneMetiers";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
@@ -185,63 +186,11 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="hidden md:block animate-fade-in-up delay-200">
-                <div className="relative">
-                  <div className="glass">
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
-                        <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-green-500">
-                          <svg
-                            className="w-6 h-6 text-white"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="text-[15px] font-bold">
-                            {l.secureShipping}
-                          </div>
-                          <div className="text-[13px] text-on-blue-300">
-                            {l.secureShippingDesc}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 rounded-field border border-white/[0.24] bg-white/[0.16] p-4">
-                        <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-blue-600">
-                          <svg
-                            className="w-6 h-6 text-white"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="text-[15px] font-bold">
-                            {l.verifiedTransporters}
-                          </div>
-                          <div className="text-[13px] text-on-blue-300">
-                            {l.verifiedTransportersDesc}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              {/* La scène des trois métiers : un camion charge, roule, puis
+                  livre contre le code. Elle remplace deux encarts statiques
+                  et s'affiche aussi sur téléphone. */}
+              <div className="animate-fade-in-up delay-200">
+                <SceneMetiers />
               </div>
             </div>
           </div>

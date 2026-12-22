@@ -162,6 +162,13 @@
     --sens: 1;
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Scène illustrée de l'accueil — seule exception aux durées ci-dessus :
+       un camion ne traverse pas l'écran en 260 ms (docs/DESIGN_SYSTEM.md §7).
+       Web uniquement, à ne réutiliser pour aucune autre animation. */
+    --dur-scene-charge: 420ms; /* un objet glisse dans la caisse */
+    --dur-scene-trajet: 1800ms; /* le camion va du départ à l'arrivée */
+    /* Le camion part et s'arrête en douceur */
+    --ease-trajet: cubic-bezier(0.45, 0, 0.2, 1);
 
     /* --- Z-index ---------------------------------------------------- */
     --z-dropdown: 1000;
@@ -1582,6 +1589,61 @@ html[dir="rtl"] .table-numbers {
     border: 1px solid #e6ebf3 !important;
     background: #fff !important;
   }
+}
+
+/* ============================================================================
+   SCÈNE DES TROIS MÉTIERS (héros de l'accueil)
+   ----------------------------------------------------------------------------
+   Le composant pose des positions ; ces classes font glisser de l'une à
+   l'autre. On n'anime que `transform` et `opacity`. La scène se joue une
+   fois, jamais en boucle (voir components/landing/scene/).
+   ========================================================================== */
+
+/* Le camion, la « caméra » qui le suit et le trait vert avancent ensemble. */
+.scene-monde,
+.scene-camion,
+.scene-trait {
+  transition: transform var(--dur-scene-trajet) var(--ease-trajet);
+}
+
+/* Chaque roue tourne sur elle-même, pas autour du coin du dessin. */
+.scene-roue {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-scene-trajet) var(--ease-trajet);
+}
+
+/* Un objet glisse dans la caisse, puis s'efface quand il est déchargé. */
+.scene-objet {
+  transition:
+    transform var(--dur-scene-charge) var(--ease-enter),
+    opacity var(--dur-exit) linear;
+}
+
+/* Ce qui est livré, et l'étiquette « Payé en espèces », apparaissent. */
+.scene-livre {
+  transition:
+    transform var(--dur-enter) var(--ease-enter),
+    opacity var(--dur-enter) linear;
+}
+
+.scene-trait {
+  transform-origin: left center;
+}
+
+/* En arabe on lit de droite à gauche : le départ passe à droite, le camion
+   roule vers la gauche. Le dessin ne contient aucun texte, on le retourne. */
+html[dir="rtl"] .scene-dessin {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .scene-trait {
+  transform-origin: right center;
+}
+
+/* Le temps de remettre la scène au départ, rien ne doit glisser. */
+.scene--saut * {
+  transition: none !important;
 }
 
 /* ============================================================================
