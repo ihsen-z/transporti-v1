@@ -62,6 +62,11 @@ def enregistrer_piece(user_id: int, document_type: str, fichier) -> str:
     return default_storage.save(f'{DOSSIER_KYC}/{user_id}/{nom}', fichier)
 
 
+def piece_presente(cle: str) -> bool:
+    """Vrai si le fichier existe encore : on n'approuve pas une pièce perdue."""
+    return cle_valide(cle) and default_storage.exists(cle)
+
+
 def lien_signe(cle: str) -> str:
     """Lien de lecture temporaire d'une pièce, ou '' si la clé est invalide."""
     if not cle_valide(cle):

@@ -4,7 +4,8 @@ Adresse du client, telle que DRF la retient pour la limitation de débit.
 Les anciens helpers prenaient la PREMIÈRE entrée de X-Forwarded-For : c'est
 celle que le client écrit lui-même, donc falsifiable (journal d'audit, clés
 de verrouillage). DRF, avec NUM_PROXIES, prend l'entrée ajoutée par le
-dernier proxy de confiance (Render) ; on réutilise exactement sa règle pour
+dernier proxy de confiance (en-tête déjà réduit au visiteur par
+adresse_visiteur_middleware) ; on réutilise exactement sa règle pour
 que throttling, audit et verrouillage voient la même adresse.
 """
 from rest_framework.throttling import BaseThrottle

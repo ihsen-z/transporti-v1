@@ -146,6 +146,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # En premier : tout ce qui suit doit voir la vraie adresse du visiteur.
+    'transporti_core.adresse_visiteur.adresse_visiteur_middleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -326,8 +328,8 @@ REST_FRAMEWORK = {
     # Sans cette valeur, DRF prend le X-Forwarded-For tel que le client l'envoie :
     # en changeant cet en-tête à chaque requête, on échappait à tous les plafonds
     # anonymes. Avec N, DRF ne retient que l'adresse ajoutée par le N-ième proxy.
-    # Défaut 1 = Render (un seul proxy). 0 = pas de proxy (REMOTE_ADDR seul).
-    # Derrière Nginx + Render, mettre 2.
+    # Laisser 1 sur Render : adresse_visiteur_middleware a déjà réduit l'en-tête
+    # à la seule adresse du visiteur. 0 = pas de proxy (REMOTE_ADDR seul).
     'NUM_PROXIES': int(os.environ.get('NUM_PROXIES', '1')),
 }
 

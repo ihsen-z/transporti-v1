@@ -337,6 +337,11 @@ def approve_verification_request(request_id: int, admin_user, notes: str = '') -
     if request.status != RequestStatus.PENDING:
         raise ValidationError(f"Request is not in PENDING status (current: {request.status})")
     
+    # Pièce perdue : personne n'a pu la contrôler, on refuse.
+    from .fichiers import piece_presente
+    if not piece_presente(request.document_file.name):
+        raise ValidationError("Fichier introuvable : cette pièce ne peut pas être approuvée.")
+
     request.approve(admin_user, notes)
     
     return request
