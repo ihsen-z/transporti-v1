@@ -42,8 +42,6 @@ interface Props {
 export function BookingSummary({ job, offer }: Props) {
   const { ville } = useVilles();
   const { t } = useAppI18n();
-  const commissionAmount = offer.total_price * (offer.commission_rate || 0.15);
-  const netPrice = offer.total_price - commissionAmount;
 
   return (
     <div className="bg-surface rounded-card shadow-card overflow-hidden">

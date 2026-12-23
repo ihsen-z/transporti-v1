@@ -160,6 +160,22 @@ class ClientAccessAfterAcceptanceTests(ReturnTripJourneyBase):
             self.client.get(f'{V1}/jobs/{self.trip.id}/escrow/').status_code, 200
         )
 
+    def test_la_reservation_porte_les_montants_de_l_offre(self):
+        """
+        L'ecran de reservation affiche ces montants tels quels. Avant, il les
+        recalculait sur le total (200 x 8 % = 16) au lieu du net (14,81).
+        """
+        self._booked()
+        self._auth(self.client_user)
+        data = self.client.get(f'{V1}/jobs/{self.trip.id}/booking/').data
+
+        self.assertEqual(data['commission_amount'], '14.81')
+        self.assertEqual(data['price_net'], '185.19')
+        self.assertEqual(
+            Decimal(data['commission_amount']) + Decimal(data['price_net']),
+            Decimal(data['final_price']),
+        )
+
 
 class CodJourneyTests(ReturnTripJourneyBase):
     """Chemin nominal du MVP : paiement à la livraison."""

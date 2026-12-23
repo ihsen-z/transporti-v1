@@ -77,6 +77,23 @@ class EstimatedSavingsTests(TestCase):
             data['savings_basis'] - 35.00, data['estimated_savings'], places=2,
         )
 
+    def test_part_du_haut_de_la_fourchette(self):
+        """Le montant annonce doit rester vrai au prix le plus eleve."""
+        data = self._serialise(
+            self._retour('35.00', price_tnd_max=Decimal('50.00')))
+
+        self.assertAlmostEqual(
+            data['savings_basis'] - 50.00, data['estimated_savings'], places=2,
+        )
+
+    def test_absente_si_le_haut_de_la_fourchette_depasse_le_dedie(self):
+        """Recette du 23/12 : 320-420 TND vantes comme moins chers que 336."""
+        data = self._serialise(
+            self._retour('35.00', price_tnd_max=Decimal('500.00')))
+
+        self.assertIsNone(data['estimated_savings'])
+        self.assertIsNone(data['savings_basis'])
+
     def test_une_economie_negative_n_est_pas_affichee(self):
         """
         Si le retour coute plus cher qu'un dedie, il n'y a rien a vanter.

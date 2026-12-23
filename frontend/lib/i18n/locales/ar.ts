@@ -1139,7 +1139,7 @@ export const ar = {
       assigned: "تعيّنت",
       inProgress: "قاعدة تتنفّذ",
       delivered: "توصّلت",
-      inProgressBadge: "قاعدة",
+      currentStepBadge: "المرحلة الحالية",
       deliveredOn: "توصّلت في {date}",
     },
     feed: {

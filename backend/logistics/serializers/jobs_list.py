@@ -121,6 +121,11 @@ class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
         comme « aucune economie », ce qui est un message different de
         « economie inconnue ».
 
+        Le calcul part du HAUT de la fourchette annoncee : c'est l'economie
+        que le client garde meme au prix le plus eleve. Partir du bas faisait
+        ecrire « Vous economisez 16 TND » sur un trajet a 320-420 TND, face a
+        un dedie a 336 TND.
+
         Une economie negative n'est jamais affichee : si le retour coute plus
         cher qu'un dedie, il n'y a rien a vanter.
         """
@@ -129,7 +134,8 @@ class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
         dedie = self._prix_trajet_dedie(obj)
         if dedie is None:
             return None
-        economie = dedie - obj.price_tnd_min
+        prix_haut = max(obj.price_tnd_min, obj.price_tnd_max or obj.price_tnd_min)
+        economie = dedie - prix_haut
         return float(round(economie, 2)) if economie > 0 else None
 
     def get_savings_basis(self, obj):
