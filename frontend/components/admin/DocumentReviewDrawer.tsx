@@ -7,6 +7,7 @@ import {
   type AdminDocument,
   type TransporterDocumentsResponse,
 } from "@/lib/services/admin";
+import { getApiErrorReason } from "@/lib/api/client";
 import { useToast } from "@/components/ui/Toast";
 import { getMediaUrl } from "@/lib/imageUtils";
 import { formatDate } from "@/lib/format";
@@ -194,7 +195,8 @@ export default function DocumentReviewDrawer({
     } catch (err) {
       showToast(
         "error",
-        `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
+        getApiErrorReason(err) ??
+          `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
       );
     } finally {
       setActionLoading(null);
@@ -219,7 +221,8 @@ export default function DocumentReviewDrawer({
     } catch (err) {
       showToast(
         "error",
-        `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
+        getApiErrorReason(err) ??
+          `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
       );
     } finally {
       setActionLoading(null);

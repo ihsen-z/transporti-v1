@@ -1,9 +1,11 @@
 """Correctif d'audit : revues KYC et liens signés journalisés (AdminAuditLog)."""
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from rest_framework.test import APITestCase
 
 from admin_audit.models import AdminAuditLog
-from trust.models import TrustProfile, VerificationDocument
+from trust.models import TrustProfile, TrustVerificationRequest, VerificationDocument
 
 User = get_user_model()
 TRUST = '/api/v1/trust'
@@ -42,7 +44,33 @@ class KycAuditTrailTests(APITestCase):
         self.assertEqual(entry.details['decision'], 'reject')
         self.assertEqual(entry.details['reason'], 'Photo floue')
 
+    def _deposer_fichier(self):
+        default_storage.save(self.doc.s3_key, ContentFile(b'piece'))
+        self.addCleanup(default_storage.delete, self.doc.s3_key)
+
+    def test_approve_without_file_is_refused(self):
+        # Fichier perdu (disque effacé au redémarrage) : rien à contrôler.
+        resp = self.client.patch(
+            f'{TRUST}/admin/documents/{self.doc.id}/review/', {'action': 'approve'}, format='json',
+        )
+        self.assertEqual(resp.status_code, 409)
+        self.assertEqual(resp.data['code'], 'PIECE_INTROUVABLE')
+        self.doc.refresh_from_db()
+        self.assertFalse(self.doc.is_valid)
+        self.assertFalse(AdminAuditLog.objects.filter(action='DOCUMENT_APPROVED').exists())
+
+    def test_request_approval_without_file_is_refused(self):
+        demande = TrustVerificationRequest.objects.create(
+            trust_profile=self.profile, document_type='CIN_FRONT',
+            document_file='verification_docs/2026/12/perdue.png',
+        )
+        resp = self.client.post(f'{TRUST}/admin/verifications/{demande.id}/approve/')
+        self.assertEqual(resp.status_code, 409)
+        demande.refresh_from_db()
+        self.assertEqual(demande.status, 'PENDING')
+
     def test_approve_is_logged(self):
+        self._deposer_fichier()
         resp = self.client.patch(
             f'{TRUST}/admin/documents/{self.doc.id}/review/', {'action': 'approve'}, format='json',
         )

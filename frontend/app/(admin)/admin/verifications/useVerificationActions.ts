@@ -1,6 +1,7 @@
 import type { useToast } from "@/components/ui/Toast";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
+import { getApiErrorReason } from "@/lib/api/client";
 import { approveVerification, rejectVerification } from "@/lib/services/admin";
 
 interface useVerificationActionsOptions {
@@ -34,7 +35,8 @@ export function useVerificationActions({
     } catch (err) {
       showToast(
         "error",
-        `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
+        getApiErrorReason(err) ??
+          `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
       );
     } finally {
       setActionLoading(false);
@@ -55,7 +57,8 @@ export function useVerificationActions({
     } catch (err) {
       showToast(
         "error",
-        `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
+        getApiErrorReason(err) ??
+          `Erreur: ${err instanceof Error ? err.message : "Erreur inconnue"}`,
       );
     } finally {
       setActionLoading(false);

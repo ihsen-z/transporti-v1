@@ -15,6 +15,7 @@ from .serializers import (
     AdminVerificationDocumentSerializer,
     AdminTrustProfileSerializer,
 )
+from .fichiers import piece_presente
 from .services import recalculate_profile_status
 from admin_audit.services import log_admin_action
 
@@ -36,6 +37,18 @@ def _journaliser_liens_kyc(request, target_type: str, target_id: int, label: str
         request, ACTION_LIEN_KYC, target_type, target_id,
         target_label=label,
         details={'ids': ids, 'count': len(ids)},
+    )
+
+
+def _refus_piece_introuvable() -> Response:
+    """409 : le fichier n'est plus dans le stockage, personne n'a pu le contrôler."""
+    return Response(
+        {
+            'error': "Fichier introuvable : cette pièce ne peut pas être approuvée. "
+                     "Rejetez-la en demandant au transporteur de la renvoyer.",
+            'code': 'PIECE_INTROUVABLE',
+        },
+        status=status.HTTP_409_CONFLICT,
     )
 
 
@@ -135,6 +148,9 @@ class AdminVerificationApproveView(APIView):
                 {'error': f'Cannot approve request in status {verification.status}'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        if not piece_presente(verification.document_file.name):
+            return _refus_piece_introuvable()
 
         notes = request.data.get('notes', '')
         verification.approve(admin_user=request.user, notes=notes)
@@ -245,6 +261,8 @@ class AdminDocumentReviewView(APIView):
         reason = request.data.get('reason', '')
 
         if action == 'approve':
+            if not piece_presente(doc.s3_key):
+                return _refus_piece_introuvable()
             doc.is_valid = True
             doc.rejection_reason = ''
         elif action == 'reject':
