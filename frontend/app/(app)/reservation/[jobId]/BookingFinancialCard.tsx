@@ -5,12 +5,18 @@ import { formatTND } from "@/lib/format";
 import { interpolate } from "@/lib/i18n/interpolate";
 import { CreditCard, Banknote, Clock, Wallet } from "lucide-react";
 
+/** Montants fixés par l'offre acceptée ; `rate` est en pourcentage. */
+export interface CommissionDetail {
+  rate: number;
+  amount: number;
+  net: number;
+}
+
 interface BookingFinancialCardProps {
   t: AppTranslationKeys;
   price: number;
-  commissionRate: number;
-  commissionAmount: number;
-  netTransporteur: number;
+  /** `null` tant qu'aucune réservation n'existe. */
+  commission: CommissionDetail | null;
   isDigital: boolean;
   isCOD: boolean;
 }
@@ -19,9 +25,7 @@ interface BookingFinancialCardProps {
 export default function BookingFinancialCard({
   t,
   price,
-  commissionRate,
-  commissionAmount,
-  netTransporteur,
+  commission,
   isDigital,
   isCOD,
 }: BookingFinancialCardProps) {
@@ -40,24 +44,28 @@ export default function BookingFinancialCard({
               {formatTND(price)}
             </span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-neutral-600">
-              {interpolate(t.booking.platformFeePct, {
-                rate: commissionRate.toFixed(0),
-              })}
-            </span>
-            <span className="text-neutral-500">
-              - {formatTND(commissionAmount)}
-            </span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-neutral-600 font-medium">
-              {t.booking.transporterNet}
-            </span>
-            <span className="font-semibold text-brand-600">
-              {formatTND(netTransporteur)}
-            </span>
-          </div>
+          {commission && (
+            <>
+              <div className="flex justify-between text-sm">
+                <span className="text-neutral-600">
+                  {interpolate(t.booking.platformFeePct, {
+                    rate: commission.rate.toFixed(0),
+                  })}
+                </span>
+                <span className="text-neutral-500">
+                  - {formatTND(commission.amount)}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-neutral-600 font-medium">
+                  {t.booking.transporterNet}
+                </span>
+                <span className="font-semibold text-brand-600">
+                  {formatTND(commission.net)}
+                </span>
+              </div>
+            </>
+          )}
           <div className="border-t border-line pt-3 flex justify-between">
             <span className="font-semibold text-neutral-900">
               {t.booking.totalPayClient}

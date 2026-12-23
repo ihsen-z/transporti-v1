@@ -94,7 +94,7 @@ class JobBookingDetailView(APIView):
             )
 
         try:
-            booking = Booking.objects.get(job=job)
+            booking = Booking.objects.select_related('accepted_offer').get(job=job)
         except Booking.DoesNotExist:
             return Response(
                 {'error': 'No booking found for this job.'},

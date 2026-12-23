@@ -94,12 +94,26 @@ class CommissionLedgerDetailSerializer(serializers.ModelSerializer):
 class BookingDetailSerializer(serializers.ModelSerializer):
     """
     Read-only booking details for /api/jobs/{id}/booking/.
+
+    Les montants viennent de l'offre acceptée, jamais d'un calcul à l'écran :
+    la commission s'applique au NET du transporteur, pas au total payé. Un
+    client qui refaisait `total × taux` affichait 69 TND au lieu de 60.
     """
+    commission_amount = serializers.DecimalField(
+        source='accepted_offer.commission_amount',
+        max_digits=10, decimal_places=2, read_only=True,
+    )
+    price_net = serializers.DecimalField(
+        source='accepted_offer.price_net',
+        max_digits=10, decimal_places=2, read_only=True,
+    )
+
     class Meta:
         model = None  # Set dynamically to avoid circular import
         fields = [
             'id', 'job', 'accepted_offer', 'final_price',
-            'commission_rate', 'payment_method', 'cod_allowed', 'created_at',
+            'commission_rate', 'commission_amount', 'price_net',
+            'payment_method', 'cod_allowed', 'created_at',
         ]
         read_only_fields = fields
 

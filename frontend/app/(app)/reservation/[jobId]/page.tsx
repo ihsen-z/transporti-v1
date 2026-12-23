@@ -30,7 +30,9 @@ import { ActionBar } from "@/components/ui/ActionBar";
 import { buildEscrowStatusConfig } from "./buildEscrowStatusConfig";
 import BookingRouteCard from "./BookingRouteCard";
 import BookingTransporterCard from "./BookingTransporterCard";
-import BookingFinancialCard from "./BookingFinancialCard";
+import BookingFinancialCard, {
+  type CommissionDetail,
+} from "./BookingFinancialCard";
 import BookingEscrowCard from "./BookingEscrowCard";
 import BookingTrustFooter from "./BookingTrustFooter";
 
@@ -163,11 +165,15 @@ export default function BookingPage() {
   const price = booking
     ? parseFloat(booking.final_price)
     : job.accepted_transporter?.total_price || 0;
-  const commissionRate = booking
-    ? parseFloat(booking.commission_rate) * 100
-    : 15;
-  const commissionAmount = (price * commissionRate) / 100;
-  const netTransporteur = price - commissionAmount;
+  // Commission et net viennent du serveur. Sans réservation, aucun des deux
+  // n'est connu : on ne les affiche pas plutôt que de les estimer.
+  const commission: CommissionDetail | null = booking
+    ? {
+        rate: parseFloat(booking.commission_rate) * 100,
+        amount: parseFloat(booking.commission_amount),
+        net: parseFloat(booking.price_net),
+      }
+    : null;
   const isDigital = booking?.payment_method === "DIGITAL";
   const isCOD = booking?.payment_method === "COD";
   const needsPayment =
@@ -223,9 +229,7 @@ export default function BookingPage() {
           <BookingFinancialCard
             t={t}
             price={price}
-            commissionRate={commissionRate}
-            commissionAmount={commissionAmount}
-            netTransporteur={netTransporteur}
+            commission={commission}
             isDigital={isDigital}
             isCOD={isCOD}
           />

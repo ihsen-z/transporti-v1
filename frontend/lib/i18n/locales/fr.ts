@@ -1239,7 +1239,7 @@ export const fr = {
       assigned: "Assignée",
       inProgress: "En cours",
       delivered: "Livrée",
-      inProgressBadge: "En cours",
+      currentStepBadge: "Étape actuelle",
       deliveredOn: "Livré le {date}",
     },
     feed: {

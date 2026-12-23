@@ -13,6 +13,9 @@ export interface Reservation {
   job: number;
   final_price: string;
   commission_rate: string;
+  /** Montants de l'offre acceptée : à afficher tels quels, jamais à recalculer. */
+  commission_amount: string;
+  price_net: string;
   payment_method: "DIGITAL" | "COD";
   cod_allowed: boolean;
   created_at: string;

@@ -44,6 +44,9 @@ function getActiveIndex(status: string): number {
 export function MissionStepper({ status, completedAt }: MissionStepperProps) {
   const { t } = useAppI18n();
   const activeIndex = getActiveIndex(status);
+  // Une mission livrée est finie : toutes ses étapes sont faites, aucune n'est
+  // « actuelle ».
+  const isDelivered = status === "COMPLETED";
 
   const STEPS = [
     {
@@ -91,8 +94,8 @@ export function MissionStepper({ status, completedAt }: MissionStepperProps) {
 
         {STEPS.map((step, i) => {
           const Icon = step.icon;
-          const isActive = i === activeIndex;
-          const isDone = i < activeIndex;
+          const isActive = !isDelivered && i === activeIndex;
+          const isDone = isDelivered || i < activeIndex;
 
           return (
             <div
@@ -134,8 +137,8 @@ export function MissionStepper({ status, completedAt }: MissionStepperProps) {
       <div className="sm:hidden space-y-1">
         {STEPS.map((step, i) => {
           const Icon = step.icon;
-          const isActive = i === activeIndex;
-          const isDone = i < activeIndex;
+          const isActive = !isDelivered && i === activeIndex;
+          const isDone = isDelivered || i < activeIndex;
 
           return (
             <div key={step.key} className="flex items-center gap-3">
@@ -167,7 +170,7 @@ export function MissionStepper({ status, completedAt }: MissionStepperProps) {
               </span>
               {isActive && (
                 <span className="ms-auto text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-medium">
-                  {t.jobsComponents.stepper.inProgressBadge}
+                  {t.jobsComponents.stepper.currentStepBadge}
                 </span>
               )}
             </div>
