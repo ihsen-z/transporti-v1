@@ -160,6 +160,7 @@ décore pas.
 | `--dur-enter` | `motion.listItem` | 180 ms | Entrée d'une carte, d'une page |
 | `--dur-sheet` | `motion.sheet` | 260 ms | Fenêtre, tiroir, feuille |
 | `--stagger` | `motion.listStagger` | 40 ms | Décalage entre deux cartes |
+| `--dur-trajet` | `motion.trajet` | 600 ms | Le camion avance sur la carte de suivi |
 
 Courbes : `cubic-bezier(0.16, 1, 0.3, 1)` pour une entrée,
 `cubic-bezier(0.32, 0.72, 0, 1)` pour une feuille.
@@ -173,6 +174,7 @@ Courbes : `cubic-bezier(0.16, 1, 0.3, 1)` pour une entrée,
 | Menu déroulant | `animate-menu-in` | — |
 | Confirmation | `animate-pop` | — |
 | Jauge | `animate-progress-fill` | — |
+| Position du transporteur | `<RouteProgress>` + `.trajet-glisse` | `<RouteProgress>` : le camion glisse une fois vers sa nouvelle place, à chaque nouvelle position ; jamais en boucle |
 
 Règles :
 

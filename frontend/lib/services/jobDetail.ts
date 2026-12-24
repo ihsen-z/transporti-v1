@@ -70,8 +70,14 @@ export function confirmerDemarrage(jobId: number): Promise<unknown> {
 export function enregistrerJalon(
   jobId: number,
   event: "ARRIVED_PICKUP" | "LOADED",
+  // Position du transporteur, quand le navigateur la donne déjà : le serveur
+  // n'en garde qu'une région et une distance arrondie.
+  coordonnees?: { lat: number; lng: number },
 ): Promise<unknown> {
-  return apiClient.post(`/api/jobs/${jobId}/events/`, { event });
+  return apiClient.post(`/api/jobs/${jobId}/events/`, {
+    event,
+    ...coordonnees,
+  });
 }
 
 export function marquerLivre(

@@ -38,7 +38,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Transporti utilise votre position pour vous situer sur la carte des retours disponibles."
+          "locationWhenInUsePermission": "Transporti utilise votre position pour vous situer sur la carte des retours disponibles et, pendant une mission, pour indiquer à votre client une position approximative quand vous le décidez."
         }
       ],
       "expo-asset",

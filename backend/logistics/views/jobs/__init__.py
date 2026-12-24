@@ -17,6 +17,10 @@ from .detail import (
     JobDetailView,
     JobEventsView,
 )
+from .position import (
+    JobPositionView,
+    JobPositionRequestView,
+)
 from .start import (
     JobConfirmStartView,
 )
@@ -40,6 +44,8 @@ __all__ = [
     'JobPublicListView',
     'JobDetailView',
     'JobEventsView',
+    'JobPositionView',
+    'JobPositionRequestView',
     'JobConfirmStartView',
     'TransporterCancelView',
     'ClientBookingCancelView',

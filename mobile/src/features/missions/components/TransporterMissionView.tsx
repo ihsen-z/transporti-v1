@@ -12,6 +12,7 @@ import { useJobDetail } from '@/features/tracking/api/useJobDetail';
 import { useJobRequests } from '@/features/requests/api/useJobRequests';
 import { useMyMissions } from '../api/useMyMissions';
 import { MissionCard } from './MissionCard';
+import { TransporterPositionCard } from '@/features/position/components/TransporterPositionCard';
 import { MissionTimeline } from '@/features/tracking/components/MissionTimeline';
 import { RequestGoodsSummary } from '@/features/requests/components/RequestGoodsSummary';
 import type { TripRequestDto } from '@/features/requests/api/dto';
@@ -65,6 +66,16 @@ export function TransporterMissionView({ jobId }: Props) {
   return (
     <View style={s.contenu}>
       {active ? <MissionCard mission={active} dansLeDetail /> : null}
+      {/* Étapes et partage de position : seulement pendant le trajet. */}
+      {d.status === 'IN_PROGRESS' && d.position ? (
+        <TransporterPositionCard
+          jobId={jobId}
+          position={d.position}
+          events={d.events}
+          pickupGovernorate={d.pickup_governorate}
+          dropoffGovernorate={d.dropoff_governorate}
+        />
+      ) : null}
       <Card>
         <View style={s.enTete}>
           <Txt style={s.corridor} numberOfLines={2}>

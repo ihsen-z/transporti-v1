@@ -5,7 +5,9 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from ...models import TransportJob, Offer
+from ...models import TransportJob, Offer, JobPosition
+from ...position import parse_coordinates
+from ...position_sharing import record_position
 from ...participants import get_job_client, is_job_participant
 from ...serializers import TransportJobDetailSerializer
 from users.permissions import RequireRole
@@ -104,6 +106,16 @@ class JobEventsView(APIView):
             )
 
         job_event = JobEvent.objects.create(job=job, event=event, actor=request.user)
+
+        # Le transporteur a l'application en main : on relève sa position au
+        # passage (facultative, et réduite à un résumé flou par le serveur).
+        coords = parse_coordinates(request.data.get('lat'), request.data.get('lng'))
+        if coords is not None:
+            try:
+                record_position(job, request.user, *coords,
+                                source=JobPosition.Source.MILESTONE)
+            except Exception:
+                pass  # un jalon ne doit jamais échouer à cause de la position
 
         # Tell the client where their goods are (best effort)
         try:

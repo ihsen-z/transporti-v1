@@ -109,4 +109,7 @@ export const motion = {
   listStagger: 40,
   sheet: 260,
   exit: 140, // une sortie est plus rapide qu'une entrée
+  // Le camion qui avance sur la carte de suivi : un déplacement, pas une
+  // apparition. Plus court, on ne voit pas d'où il vient.
+  trajet: 600,
 } as const;

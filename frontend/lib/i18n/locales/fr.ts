@@ -1502,6 +1502,47 @@ export const fr = {
     findTrip: "Trouver un trajet retour",
   },
 
+  // Position approximative du transporteur pendant une mission
+  position: {
+    clientTitle: "Où en est le transporteur",
+    transporterTitle: "Votre trajet",
+    region: "Région de {region}",
+    clientEmpty:
+      "Pas encore de position. Vous pouvez la demander au transporteur.",
+    transporterEmpty: "Vous n'avez pas encore partagé votre position.",
+    freshNow: "à l'instant",
+    freshMin: "il y a {n} min",
+    freshHour: "il y a {n} h",
+    stale: "Cette position date un peu. Vous pouvez la redemander.",
+    farDropoff: "environ {km} km de l'arrivée",
+    nearDropoff: "moins de 5 km de l'arrivée",
+    farPickup: "environ {km} km du point de chargement",
+    nearPickup: "moins de 5 km du point de chargement",
+    routeA11y: "Trajet parcouru à {n} %",
+    requestCta: "Où en est le transporteur ?",
+    requestPendingCta: "Demande envoyée",
+    requestWaitCta: "Nouvelle demande dans {n} min",
+    requestPendingHint:
+      "Le transporteur a été prévenu. Il répondra dès qu'il pourra s'arrêter.",
+    requestSent: "Demande envoyée au transporteur.",
+    requestReceived:
+      "Votre client demande où vous en êtes. Partagez votre position d'un clic.",
+    shareCta: "Partager ma position",
+    shared: "Position partagée.",
+    errors: {
+      permission:
+        "Autorisez la localisation dans votre navigateur pour partager votre position.",
+      gps: "Position introuvable. Vérifiez que la localisation est activée.",
+      tooSoon: "Déjà fait il y a un instant. Réessayez dans quelques minutes.",
+      state: "La mission n'est plus en cours.",
+      generic: "L'action n'a pas abouti. Réessayez.",
+    },
+    privacyClient:
+      "Position approximative, à 5 km près, pour respecter la vie privée du transporteur.",
+    privacyTransporter:
+      "Votre client voit une région et une distance arrondie à 5 km, jamais votre position exacte. Rien ne part sans votre clic.",
+  },
+
   // Détail de la mission (/jobs/[id])
   jobDetail: {
     loading: "Chargement...",

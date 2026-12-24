@@ -820,6 +820,60 @@
       "COLLECTED": "Encaissé"
     }
   },
+  "position": {
+    "client_title": "Où en est le transporteur",
+    "transporter_title": "Votre trajet",
+    "region": "Région de {{region}}",
+    "client_empty": "Pas encore de position. Vous pouvez la demander au transporteur.",
+    "transporter_empty": "Vous n'avez pas encore partagé votre position.",
+    "fresh_now": "à l'instant",
+    "fresh_min": "il y a {{n}} min",
+    "fresh_hour": "il y a {{n}} h",
+    "stale": "Cette position date un peu. Vous pouvez la redemander.",
+    "far_dropoff": "environ {{km}} km de l'arrivée",
+    "near_dropoff": "moins de 5 km de l'arrivée",
+    "far_pickup": "environ {{km}} km du point de chargement",
+    "near_pickup": "moins de 5 km du point de chargement",
+    "route_a11y": "Trajet parcouru à {{n}} %",
+    "request_cta": "Où en est le transporteur ?",
+    "request_pending_cta": "Demande envoyée",
+    "request_wait_cta": "Nouvelle demande dans {{n}} min",
+    "request_pending_hint": "Le transporteur a été prévenu. Il répondra d'un appui dès qu'il pourra s'arrêter.",
+    "request_sent_toast": "Demande envoyée au transporteur.",
+    "request_received": "Votre client demande où vous en êtes. Partagez votre position d'un appui.",
+    "request_errors": {
+      "too_soon": "Demande déjà envoyée. Réessayez dans quelques minutes.",
+      "state": "La mission n'est plus en cours.",
+      "network": "Pas de connexion. Réessayez.",
+      "unknown": "La demande n'est pas partie. Réessayez."
+    },
+    "share_cta": "Partager ma position",
+    "shared_toast": "Position partagée : région de {{region}}.",
+    "shared_toast_plain": "Position partagée.",
+    "share_errors": {
+      "permission": "Autorisez la localisation dans les réglages du téléphone pour partager votre position.",
+      "gps": "Position introuvable. Activez le GPS et réessayez à l'extérieur.",
+      "too_soon": "Position déjà partagée il y a un instant.",
+      "state": "La mission n'est plus en cours.",
+      "network": "Pas de connexion. Réessayez.",
+      "unknown": "Le partage n'est pas parti. Réessayez."
+    },
+    "milestone_cta": {
+      "ARRIVED_PICKUP": "Je suis arrivé au chargement",
+      "LOADED": "C'est chargé, je pars"
+    },
+    "milestone_done": {
+      "ARRIVED_PICKUP": "Arrivée enregistrée. Votre client est prévenu.",
+      "LOADED": "Départ enregistré. Votre client est prévenu."
+    },
+    "milestone_errors": {
+      "state": "Cette étape ne peut pas être enregistrée maintenant.",
+      "network": "Pas de connexion. Réessayez.",
+      "unknown": "L'étape n'a pas été enregistrée. Réessayez."
+    },
+    "privacy_client": "Position approximative, à 5 km près, pour respecter la vie privée du transporteur.",
+    "privacy_transporter": "Votre client voit une région et une distance arrondie à 5 km, jamais votre position exacte. Rien ne part sans votre appui."
+  },
   "tracking": {
     "title": "Ma mission",
     "transporter": "Transporteur : {{name}}",
@@ -867,6 +921,8 @@
       "BLOCKED": "Bloqué"
     },
     "events": {
+      "ARRIVED_PICKUP": "Arrivé au chargement",
+      "LOADED": "Marchandise chargée, en route",
       "PUBLISHED": "Trajet publié",
       "MATCHED": "Demande acceptée",
       "PAYMENT_HELD": "Paiement sécurisé",
@@ -1141,6 +1197,14 @@
     "TRACKING_LOADED": {
       "title": "Suivi de votre mission",
       "body": "Vos biens sont chargés : le transporteur est en route."
+    },
+    "POSITION_SHARED": {
+      "title": "Position du transporteur",
+      "body": "Le transporteur est dans la région de {{from}}."
+    },
+    "POSITION_REQUESTED": {
+      "title": "Votre client demande où vous en êtes",
+      "body": "Partagez votre position d'un appui : il saura que vous êtes en route."
     },
     "VERIFICATION_APPROVED": {
       "title": "Compte vérifié",
