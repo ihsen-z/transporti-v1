@@ -120,10 +120,7 @@ export const fr = {
     trust1: "Inscription gratuite",
     trust2: "Sans engagement",
     trust3: "Paiement à la livraison",
-    secureShipping: "Envoi sécurisé",
-    secureShippingDesc: "Code de livraison à 4 chiffres",
     verifiedTransporters: "Transporteurs vérifiés",
-    verifiedTransportersDesc: "Documents contrôlés",
     // Stats
     fact1Value: "Tunis · Sousse · Sfax",
     fact1Label: "Le corridor couvert au lancement",
@@ -191,6 +188,54 @@ export const fr = {
     ctaFreeRegister: "Créer un compte gratuitement",
     ctaBecomeTransporter: "Devenir transporteur",
     ctaDisclaimer: "Inscription 100% gratuite · Pas de carte bancaire requise",
+    // Scène animée du héros : un camion charge, roule, puis livre contre le code.
+    scene: {
+      title: "Ce que vous pouvez envoyer",
+      choose: "Choisir ce que vous envoyez",
+      goods: "Marchandises",
+      parcels: "Colis",
+      moving: "Déménagement",
+      goodsLine: "Vos palettes voyagent dans un camion qui rentre à vide.",
+      parcelsLine: "Votre colis n'est remis que contre votre code.",
+      movingLine: "Canapé, frigo, cartons : tout part en un seul voyage.",
+      goodsAlt:
+        "Trois palettes sont chargées à {from}, le camion roule {km} km, puis elles sont livrées à {to} contre le code à quatre chiffres.",
+      parcelsAlt:
+        "Cinq colis sont chargés à {from}, le camion roule {km} km, puis ils sont remis à {to} contre le code à quatre chiffres.",
+      movingAlt:
+        "Un canapé, un réfrigérateur et des cartons sont chargés à {from}, le camion roule {km} km, puis tout est livré à {to} contre le code à quatre chiffres.",
+      stepLoad: "Charger",
+      stepDrive: "Rouler",
+      stepDeliver: "Livrer",
+      stateDone: "fait",
+      stateCurrent: "en cours",
+      stateNext: "à venir",
+      code: "Code de livraison",
+      paidCash: "Payé en espèces",
+      replay: "Rejouer la scène",
+      replayShort: "Rejouer",
+      // Ligne de détail sous chaque étape (grand écran).
+      goodsLoad: "Trois palettes",
+      parcelsLoad: "Cinq colis",
+      movingLoad: "Canapé, frigo, cartons",
+      driveDetail: "{km} km de route",
+      deliverDetail: "Contre le code",
+      // Rangée de cartes sous le héros.
+      cardsTitle: "Trois métiers, une seule façon de faire",
+      cardsSubtitle:
+        "Vous choisissez un trajet déjà prévu, vous proposez votre prix, vous payez en espèces à la livraison.",
+      goodsText:
+        "Palettes, cartons, matériaux : vous réservez la place libre d'un trajet retour et vous proposez votre prix.",
+      parcelsText:
+        "Du petit paquet au carton volumineux. Le transporteur le remet en main propre, quand le destinataire donne les quatre chiffres.",
+      movingText:
+        "Canapé, frigo, cartons : vous partagez un camion déjà en route au lieu d'en louer un entier.",
+      seeRoute: "Voir le trajet en images",
+      distance: "{km} km",
+      liveLoad: "Chargement à {from}.",
+      liveDrive: "En route de {from} vers {to}.",
+      liveDone: "Livré à {to} : code confirmé, payé en espèces.",
+    },
   },
 
   // Dashboard
