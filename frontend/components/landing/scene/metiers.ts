@@ -57,7 +57,14 @@ export const DEROULE = {
   depart: 1500,
   livraison: 3400,
   ecartObjets: 80,
+  // Temps laissé au défilement de la page avant de lancer la scène.
+  apresDefilement: 500,
 } as const;
+
+/* Deux cadrages du même dessin : « serré » suit le camion (téléphone,
+   colonne étroite) ; « large » montre tout le trajet d'un coup, du départ à
+   l'arrivée (grand écran). */
+export type Cadrage = "serre" | "large";
 
 /** Les quatre chiffres montrés à la livraison : un exemple, pas un vrai code. */
 export const CODE_EXEMPLE = ["4", "8", "2", "1"] as const;

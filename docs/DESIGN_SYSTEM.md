@@ -200,6 +200,12 @@ traverse pas l'écran en 260 ms.
 | `--dur-scene-trajet` | 1 800 ms | Le camion va du départ à l'arrivée |
 | `--ease-trajet` | `cubic-bezier(0.45, 0, 0.2, 1)` | Départ et arrêt en douceur |
 
+Un seul dessin, deux cadrages : à partir de 1024 px la scène prend toute la
+largeur du héros et montre le trajet entier, du départ à l'arrivée ; en dessous,
+la « caméra » suit le camion pour qu'il reste lisible. Sous le héros, trois
+cartes (une par métier) savent rejouer la scène : leur bouton y remonte, y pose
+le focus, puis la lance.
+
 Elle obéit à toutes les autres règles : `transform` et `opacity` seulement ;
 jouée **une fois** (à l'ouverture, au changement de métier, sur « Rejouer »),
 jamais en boucle ; avec « moins d'animations », la livraison s'affiche

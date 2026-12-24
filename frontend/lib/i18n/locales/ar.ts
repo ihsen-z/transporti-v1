@@ -188,6 +188,24 @@ export const ar = {
       code: "كود التوصيل",
       paidCash: "خالص كاش",
       replay: "عاود المشهد",
+      replayShort: "عاود",
+      // Ligne de détail sous chaque étape (grand écran).
+      goodsLoad: "ثلاثة باليتات",
+      parcelsLoad: "خمسة كوليات",
+      movingLoad: "كنبة، فريجيدار، كراطن",
+      driveDetail: "{km} كم طريق",
+      deliverDetail: "بالكود",
+      // Rangée de cartes sous le héros.
+      cardsTitle: "ثلاثة خدمات، وطريقة وحدة",
+      cardsSubtitle:
+        "تختار رحلة مبرمجة من قبل، تقترح السوم متاعك، وتخلّص كاش عند التوصيل.",
+      goodsText:
+        "باليتات، كراطن، مواد: تحجز البلاصة الفارغة في رحلة رجوع وتقترح السوم متاعك.",
+      parcelsText:
+        "من الباكو الصغير للكرطونة الكبيرة. الناقل يسلّمو يد بيد، كي المستلم يعطي الأربعة أرقام.",
+      movingText:
+        "كنبة، فريجيدار، كراطن: تقسم كميون ديجا في الطريق في بلاصة ما تكري واحد كامل.",
+      seeRoute: "شوف الرحلة بالصور",
       distance: "{km} كم",
       liveLoad: "التحميل في {from}.",
       liveDrive: "في الطريق من {from} لـ{to}.",

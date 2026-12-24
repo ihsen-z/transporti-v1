@@ -71,6 +71,8 @@ export interface SceneMetiers {
   /** Vrai le temps de remettre la scène au départ : on coupe les transitions */
   saut: boolean;
   jouer: (cle: CleMetier) => void;
+  /** Remonte jusqu'à la scène, puis joue ce métier (cartes plus bas) */
+  montrer: (cle: CleMetier) => void;
 }
 
 export function useSceneMetiers(premier: CleMetier): SceneMetiers {
@@ -115,6 +117,31 @@ export function useSceneMetiers(premier: CleMetier): SceneMetiers {
     [arreter, calme],
   );
 
+  // Depuis une carte plus bas dans la page : on remonte à la scène, on y
+  // pose le focus (clavier, lecteur d'écran), puis on joue une fois arrivé.
+  const montrer = useCallback(
+    (cle: CleMetier) => {
+      const bloc = cadre.current;
+      bloc?.scrollIntoView({ block: "center" });
+      bloc?.focus({ preventScroll: true });
+      if (calme) {
+        jouer(cle);
+        return;
+      }
+      // Le métier s'affiche tout de suite, au départ ; la scène démarre
+      // quand le défilement de la page est terminé.
+      arreter();
+      courant.current = cle;
+      setMetier(cle);
+      setSaut(true);
+      setPhase(0);
+      minuteurs.current.push(
+        window.setTimeout(() => jouer(cle), DEROULE.apresDefilement),
+      );
+    },
+    [arreter, calme, jouer],
+  );
+
   // Première lecture quand la scène arrive à l'écran (et nouvelle lecture du
   // métier affiché si le réglage « moins d'animations » change). Les
   // minuteurs sont nettoyés si la personne quitte l'accueil avant la fin.
@@ -124,5 +151,5 @@ export function useSceneMetiers(premier: CleMetier): SceneMetiers {
     return arreter;
   }, [vu, jouer, arreter]);
 
-  return { cadre, metier, phase, saut, jouer };
+  return { cadre, metier, phase, saut, jouer, montrer };
 }

@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { SceneMetiers } from "@/components/landing/scene/SceneMetiers";
+import { CartesMetiers } from "@/components/landing/scene/CartesMetiers";
+import { SceneMetiersProvider } from "@/components/landing/scene/SceneMetiersContexte";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
@@ -62,139 +64,152 @@ export default function Home() {
       <Header />
 
       <main className="flex-1 pt-16">
-        {/* ================================================================
+        {/* La scène (héros) et les cartes « métiers » partagent un même état :
+            une carte sait rejouer la scène. */}
+        <SceneMetiersProvider>
+          {/* ================================================================
            HERO SECTION
            ================================================================ */}
-        <section className="immersive relative overflow-hidden">
-          {/* Deux halos de lumiere : la signature du fond immersif */}
-          <div className="halo halo--green !top-[60px]" aria-hidden />
-          <div className="halo halo--orange !top-[240px]" aria-hidden />
+          <section className="immersive relative overflow-hidden">
+            {/* Deux halos de lumiere : la signature du fond immersif */}
+            <div className="halo halo--green !top-[60px]" aria-hidden />
+            <div className="halo halo--orange !top-[240px]" aria-hidden />
 
-          <div className="relative z-[1] mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8 lg:py-24">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div className="animate-fade-in-up">
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.16] px-3.5 py-1.5 text-[12.5px] font-semibold">
-                  <span className="h-2 w-2 rounded-full bg-green-300" />
-                  {l.badge}
-                </div>
-                <h1 className="mb-5 text-[34px] font-extrabold leading-[1.12] tracking-title sm:text-[44px]">
-                  {retourDAbord ? l.pivotHeroTitle1 : l.heroTitle1}
-                  <br />
-                  <span className="text-green-300">
-                    {retourDAbord ? l.pivotHeroTitle2 : l.heroTitle2}
-                  </span>
-                </h1>
-                <p className="mb-8 max-w-lg text-[16px] leading-[1.55] text-on-blue-300">
-                  {retourDAbord ? l.pivotHeroDesc : l.heroDesc}
-                </p>
-
-                {/* CTA Buttons — pivot: dual promise (transporter + client) */}
-                {retourDAbord ? (
-                  <>
-                    <div className="flex flex-wrap gap-3">
-                      <Link
-                        href="/login?redirect=/retours/nouveau"
-                        className="cta btn-base"
-                        id="hero-cta-publish-trip"
-                      >
-                        <Truck className="h-5 w-5" aria-hidden />
-                        {l.pivotCtaTransporter}
-                      </Link>
-                      <Link
-                        href="/login?redirect=/recherche"
-                        className="btn-base btn-ghost-on-blue"
-                        id="hero-cta-find-trip"
-                      >
-                        <Search className="h-5 w-5" aria-hidden />
-                        {l.pivotCtaClient}
-                      </Link>
-                      <Link
-                        href="/login"
-                        className="btn-base min-h-[56px] px-5 text-[16.5px] text-on-blue-300 transition-colors hover:text-white"
-                      >
-                        {l.ctaLogin}
-                      </Link>
+            <div className="relative z-[1] mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8 lg:pb-16 lg:pt-12">
+              {/* Trois blocs : le texte, les actions, la scène.
+                - Téléphone et tablette : l'un sous l'autre.
+                - Grand écran : texte à gauche, actions à droite, et la scène
+                  en dessous sur toute la largeur (on y voit tout le trajet). */}
+              <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-y-9">
+                <div className="lg:contents">
+                  <div className="animate-fade-in-up">
+                    <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.16] px-3.5 py-1.5 text-[12.5px] font-semibold">
+                      <span className="h-2 w-2 rounded-full bg-green-300" />
+                      {l.badge}
                     </div>
-                    <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-on-blue-300">
-                      {[l.pivotTrust1, l.pivotTrust2, l.pivotTrust3].map(
-                        (repere) => (
-                          <li
-                            key={repere}
-                            className="inline-flex items-center gap-1.5"
+                    <h1 className="mb-5 text-[34px] font-extrabold leading-[1.12] tracking-title sm:text-[44px]">
+                      {retourDAbord ? l.pivotHeroTitle1 : l.heroTitle1}
+                      <br />
+                      <span className="text-green-300">
+                        {retourDAbord ? l.pivotHeroTitle2 : l.heroTitle2}
+                      </span>
+                    </h1>
+                    <p className="mb-8 max-w-lg text-[16px] leading-[1.55] text-on-blue-300 lg:mb-0">
+                      {retourDAbord ? l.pivotHeroDesc : l.heroDesc}
+                    </p>
+                  </div>
+                  <div className="animate-fade-in-up lg:max-w-[420px]">
+                    {/* CTA Buttons — pivot: dual promise (transporter + client) */}
+                    {retourDAbord ? (
+                      <>
+                        <div className="flex flex-wrap gap-3">
+                          <Link
+                            href="/login?redirect=/retours/nouveau"
+                            className="cta btn-base"
+                            id="hero-cta-publish-trip"
                           >
-                            <Check
-                              className="h-3.5 w-3.5 flex-shrink-0 text-green-300"
-                              strokeWidth={2.6}
-                            />
-                            {repere}
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex flex-wrap gap-3">
-                      <Link
-                        href="/login?redirect=/demandes/nouvelle"
-                        className="cta btn-base"
-                        id="hero-cta-publish"
-                      >
-                        <svg
-                          className="w-5 h-5 transition-transform group-hover:rotate-12"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 4v16m8-8H4"
-                          />
-                        </svg>
-                        {l.ctaPublish}
-                      </Link>
-                      <Link
-                        href="/register"
-                        className="btn-base btn-ghost-on-blue"
-                      >
-                        {l.ctaRegister}
-                      </Link>
-                      <Link
-                        href="/login"
-                        className="btn-base min-h-[56px] px-5 text-[16.5px] text-on-blue-300 transition-colors hover:text-white"
-                      >
-                        {l.ctaLogin}
-                      </Link>
-                    </div>
-                    <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-on-blue-300">
-                      {[l.trust1, l.trust2, l.trust3].map((repere) => (
-                        <li
-                          key={repere}
-                          className="inline-flex items-center gap-1.5"
-                        >
-                          <Check
-                            className="h-3.5 w-3.5 flex-shrink-0 text-green-300"
-                            strokeWidth={2.6}
-                          />
-                          {repere}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
+                            <Truck className="h-5 w-5" aria-hidden />
+                            {l.pivotCtaTransporter}
+                          </Link>
+                          <Link
+                            href="/login?redirect=/recherche"
+                            className="btn-base btn-ghost-on-blue"
+                            id="hero-cta-find-trip"
+                          >
+                            <Search className="h-5 w-5" aria-hidden />
+                            {l.pivotCtaClient}
+                          </Link>
+                          <Link
+                            href="/login"
+                            className="btn-base min-h-[56px] px-5 text-[16.5px] text-on-blue-300 transition-colors hover:text-white"
+                          >
+                            {l.ctaLogin}
+                          </Link>
+                        </div>
+                        <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-on-blue-300">
+                          {[l.pivotTrust1, l.pivotTrust2, l.pivotTrust3].map(
+                            (repere) => (
+                              <li
+                                key={repere}
+                                className="inline-flex items-center gap-1.5"
+                              >
+                                <Check
+                                  className="h-3.5 w-3.5 flex-shrink-0 text-green-300"
+                                  strokeWidth={2.6}
+                                />
+                                {repere}
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex flex-wrap gap-3">
+                          <Link
+                            href="/login?redirect=/demandes/nouvelle"
+                            className="cta btn-base"
+                            id="hero-cta-publish"
+                          >
+                            <svg
+                              className="w-5 h-5 transition-transform group-hover:rotate-12"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                            {l.ctaPublish}
+                          </Link>
+                          <Link
+                            href="/register"
+                            className="btn-base btn-ghost-on-blue"
+                          >
+                            {l.ctaRegister}
+                          </Link>
+                          <Link
+                            href="/login"
+                            className="btn-base min-h-[56px] px-5 text-[16.5px] text-on-blue-300 transition-colors hover:text-white"
+                          >
+                            {l.ctaLogin}
+                          </Link>
+                        </div>
+                        <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-on-blue-300">
+                          {[l.trust1, l.trust2, l.trust3].map((repere) => (
+                            <li
+                              key={repere}
+                              className="inline-flex items-center gap-1.5"
+                            >
+                              <Check
+                                className="h-3.5 w-3.5 flex-shrink-0 text-green-300"
+                                strokeWidth={2.6}
+                              />
+                              {repere}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                </div>
 
-              {/* La scène des trois métiers : un camion charge, roule, puis
+                {/* La scène des trois métiers : un camion charge, roule, puis
                   livre contre le code. Elle remplace deux encarts statiques
                   et s'affiche aussi sur téléphone. */}
-              <div className="animate-fade-in-up delay-200">
-                <SceneMetiers />
+                <div className="animate-fade-in-up delay-200 lg:col-span-2">
+                  <SceneMetiers />
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <CartesMetiers />
+        </SceneMetiersProvider>
 
         {/* ================================================================
            FAITS VÉRIFIABLES

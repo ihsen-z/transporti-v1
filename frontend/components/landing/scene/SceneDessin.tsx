@@ -1,5 +1,12 @@
 import React from "react";
-import { CADRE, DEROULE, MONDE, type Metier, type Phase } from "./metiers";
+import {
+  CADRE,
+  DEROULE,
+  MONDE,
+  type Cadrage,
+  type Metier,
+  type Phase,
+} from "./metiers";
 
 /* -------------------------------------------------------------------------- */
 /*  Scène des trois métiers — LE DESSIN                                       */
@@ -22,14 +29,27 @@ interface SceneDessinProps {
   phase: Phase;
   /** Ce que la scène montre, pour les lecteurs d'écran */
   description: string;
+  /** « serre » : la caméra suit le camion ; « large » : tout le trajet */
+  cadrage: Cadrage;
+  /** Sert à n'afficher qu'un des deux cadrages selon la largeur d'écran */
+  className?: string;
 }
 
 const deplace = (x: number, y: number): string => `translate(${x}px, ${y}px)`;
 
-export function SceneDessin({ metier, phase, description }: SceneDessinProps) {
+export function SceneDessin({
+  metier,
+  phase,
+  description,
+  cadrage,
+  className = "",
+}: SceneDessinProps) {
   const enRoute = phase >= 2;
   const livre = phase === 3;
-  const camera = enRoute ? CADRE.aLArrivee : CADRE.auDepart;
+  const large = cadrage === "large";
+  // En cadrage large la caméra ne bouge pas : on voit le monde entier.
+  const camera = large ? 0 : enRoute ? CADRE.aLArrivee : CADRE.auDepart;
+  const largeurVue = large ? MONDE.largeur : CADRE.largeur;
 
   // Dans le repère du camion : au sol près du départ, puis dans la caisse,
   // puis soulevé et effacé quand il est déchargé.
@@ -44,10 +64,10 @@ export function SceneDessin({ metier, phase, description }: SceneDessinProps) {
     <div
       role="img"
       aria-label={description}
-      className="scene-dessin overflow-hidden rounded-tile"
+      className={`scene-dessin overflow-hidden rounded-tile ${className}`}
     >
       <svg
-        viewBox={`0 ${CADRE.haut} ${CADRE.largeur} ${CADRE.hauteur}`}
+        viewBox={`0 ${CADRE.haut} ${largeurVue} ${CADRE.hauteur}`}
         className="block w-full"
         fill="none"
         stroke="#FFFFFF"

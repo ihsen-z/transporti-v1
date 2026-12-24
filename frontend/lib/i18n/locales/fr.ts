@@ -213,6 +213,24 @@ export const fr = {
       code: "Code de livraison",
       paidCash: "Payé en espèces",
       replay: "Rejouer la scène",
+      replayShort: "Rejouer",
+      // Ligne de détail sous chaque étape (grand écran).
+      goodsLoad: "Trois palettes",
+      parcelsLoad: "Cinq colis",
+      movingLoad: "Canapé, frigo, cartons",
+      driveDetail: "{km} km de route",
+      deliverDetail: "Contre le code",
+      // Rangée de cartes sous le héros.
+      cardsTitle: "Trois métiers, une seule façon de faire",
+      cardsSubtitle:
+        "Vous choisissez un trajet déjà prévu, vous proposez votre prix, vous payez en espèces à la livraison.",
+      goodsText:
+        "Palettes, cartons, matériaux : vous réservez la place libre d'un trajet retour et vous proposez votre prix.",
+      parcelsText:
+        "Du petit paquet au carton volumineux. Le transporteur le remet en main propre, quand le destinataire donne les quatre chiffres.",
+      movingText:
+        "Canapé, frigo, cartons : vous partagez un camion déjà en route au lieu d'en louer un entier.",
+      seeRoute: "Voir le trajet en images",
       distance: "{km} km",
       liveLoad: "Chargement à {from}.",
       liveDrive: "En route de {from} vers {to}.",
