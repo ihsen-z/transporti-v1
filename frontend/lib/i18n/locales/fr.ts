@@ -154,9 +154,12 @@ export const fr = {
     feat1Title: "Code de livraison",
     feat1Desc:
       "Un code à 4 chiffres que vous seul détenez : le transporteur ne peut clore la mission qu'une fois la marchandise reçue.",
-    feat2Title: "Suivi en direct",
+    // Pas de « temps réel » : le suivi se fait par étapes déclarées et par une
+    // position approximative partagée par le transporteur, pas par un point
+    // GPS en continu. Le texte ne promet que ce que le produit fait.
+    feat2Title: "Suivi étape par étape",
     feat2Desc:
-      "Suivez votre colis en temps réel et communiquez directement avec le transporteur.",
+      "Arrivée au chargement, départ, livraison : chaque étape vous est signalée. Demandez à tout moment où en est le transporteur et échangez avec lui par messagerie.",
     feat3Title: "Livraison rapide",
     feat3Desc:
       "Réseau de transporteurs professionnels pour des livraisons rapides dans tout le pays.",
@@ -2157,7 +2160,7 @@ export const fr = {
     services: "Services",
     servicesParcels: "Transport de colis",
     servicesFreight: "Transport de marchandises",
-    servicesTracking: "Suivi en temps réel",
+    servicesTracking: "Suivi de mission",
     company: "Entreprise",
     about: "À propos",
     becomeTransporter: "Devenir transporteur",
