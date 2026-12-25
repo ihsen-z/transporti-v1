@@ -633,7 +633,12 @@ EMAIL_HOST_PASSWORD = os.environ.get('SENDGRID_API_KEY', '')
 # plateforme la coupe, au lieu d'échouer vite.
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@transporti.tn')
+# Défaut neutre : « transporti.tn » appartient à une autre entreprise. En
+# production, l'expéditeur vérifié vient de l'environnement (render.yaml).
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or 'noreply@localhost'
+# Adresse de contact affichée au bas des e-mails. Vide = la ligne de contact
+# n'est pas affichée (aucune adresse inventée sur un domaine qui n'est pas le nôtre).
+SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip()
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:3000')
 
 

@@ -18,6 +18,7 @@ import {
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import { CONNEXION_SOCIALE_ACTIVE } from "@/lib/socialProviders";
 import type { UserRole } from "@/lib/auth";
+import { destinationApresConnexion } from "@/lib/routes/redirection";
 
 /* -------------------------------------------------------------------------- */
 /*  Connexion — FAMILLE IMMERSIVE                                             */
@@ -63,8 +64,11 @@ export default function LoginPage() {
     if (result.success) {
       showToast("success", t.auth.loginSuccess);
       const userRole = result.role || "client";
-      const redirectTo =
-        searchParams.get("redirect") || getDefaultRedirect(userRole);
+      // Seul un chemin interne est suivi (voir lib/routes/redirection.ts).
+      const redirectTo = destinationApresConnexion(
+        searchParams.get("redirect"),
+        getDefaultRedirect(userRole),
+      );
       router.push(redirectTo);
     } else {
       setError(
@@ -94,8 +98,10 @@ export default function LoginPage() {
         router.push("/select-role");
       } else {
         const userRole = (result.role || "client") as UserRole;
-        const redirectTo =
-          searchParams.get("redirect") || getDefaultRedirect(userRole);
+        const redirectTo = destinationApresConnexion(
+          searchParams.get("redirect"),
+          getDefaultRedirect(userRole),
+        );
         router.push(redirectTo);
       }
     }
@@ -116,8 +122,10 @@ export default function LoginPage() {
         router.push("/select-role");
       } else {
         const userRole = (result.role || "client") as UserRole;
-        const redirectTo =
-          searchParams.get("redirect") || getDefaultRedirect(userRole);
+        const redirectTo = destinationApresConnexion(
+          searchParams.get("redirect"),
+          getDefaultRedirect(userRole),
+        );
         router.push(redirectTo);
       }
     }

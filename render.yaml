@@ -152,3 +152,8 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false # expéditeur VÉRIFIÉ dans Brevo, ex. Transporti <contact@...>
+      # Adresse de contact affichée au bas des e-mails. Laissée vide, la ligne
+      # de contact n'apparaît pas. Jamais une adresse en « transporti.tn » :
+      # ce domaine appartient à une autre entreprise.
+      - key: SUPPORT_EMAIL
+        sync: false

@@ -28,9 +28,6 @@ from .email_textes import TEXTES
 
 logger = logging.getLogger('transporti')
 
-# Default sender
-DEFAULT_FROM = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@transporti.tn')
-
 
 # =============================================================================
 # Core Send Function
@@ -61,7 +58,8 @@ def send_transactional_email(
     ctx = {
         'recipient_name': recipient_name,
         'platform_url': getattr(settings, 'FRONTEND_URL', 'http://localhost:3000'),
-        'support_email': 'support@transporti.tn',
+        # Vide tant que SUPPORT_EMAIL n'est pas posé : le gabarit masque la ligne.
+        'support_email': getattr(settings, 'SUPPORT_EMAIL', ''),
         **(context or {}),
     }
     sujet, plain_message, html_message = composer(
@@ -71,7 +69,8 @@ def send_transactional_email(
         sent = send_mail(
             subject=sujet,
             message=plain_message,
-            from_email=DEFAULT_FROM,
+            # Lu à l'envoi : l'expéditeur suit toujours le réglage courant.
+            from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[recipient_email],
             html_message=html_message,
             fail_silently=False,
