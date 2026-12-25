@@ -6,6 +6,7 @@ import { TransporterMissionView } from '@/features/missions/components/Transport
 import { useTranslation } from 'react-i18next';
 import { useJobDetail } from '@/features/tracking/api/useJobDetail';
 import { MissionTimeline } from '@/features/tracking/components/MissionTimeline';
+import { ClientPositionCard } from '@/features/position/components/ClientPositionCard';
 import { CancelMissionSheet } from '@/features/tracking/components/CancelMissionSheet';
 import { useJobEscrow } from '@/features/payments/api/useJobEscrow';
 import type { EscrowDetailDto } from '@/features/payments/api/dto';
@@ -232,6 +233,17 @@ export default function MissionScreen() {
                 ))}
                 <Txt style={styles.hint}>{t('tracking.escrow_hint')}</Txt>
               </Card>
+            ) : null}
+
+            {/* Où en est le transporteur : seulement pendant le trajet, le
+                serveur ne sert `position` qu'à ce moment-là. */}
+            {d.status === 'IN_PROGRESS' && d.position ? (
+              <ClientPositionCard
+                jobId={jobId}
+                position={d.position}
+                pickupGovernorate={d.pickup_governorate}
+                dropoffGovernorate={d.dropoff_governorate}
+              />
             ) : null}
 
             <Card>

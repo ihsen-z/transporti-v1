@@ -19,6 +19,7 @@ import {
 } from "@/lib/services/jobDetail";
 import { interpolate } from "@/lib/i18n/interpolate";
 import { useToast } from "@/components/ui/Toast";
+import { lirePositionSiAutorisee } from "@/lib/position/lirePosition";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import type { useJobDetail } from "@/hooks/useJobDetail";
 
@@ -141,7 +142,14 @@ export function useLivraisonMission({ job, fetchJob }: Options) {
   const handleLogMilestone = async (event: "ARRIVED_PICKUP" | "LOADED") => {
     setMilestoneLoading(true);
     try {
-      await enregistrerJalon(job!.id, event);
+      // Jamais de demande d'accord ici : la position n'est jointe que si le
+      // transporteur l'a déjà autorisée en partageant sa position.
+      const lecture = await lirePositionSiAutorisee();
+      await enregistrerJalon(
+        job!.id,
+        event,
+        lecture.ok ? { lat: lecture.lat, lng: lecture.lng } : undefined,
+      );
       showToast("success", t.jobDetail.milestoneSaved);
       fetchJob();
     } catch (err) {

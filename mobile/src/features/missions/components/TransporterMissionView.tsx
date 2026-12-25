@@ -12,6 +12,7 @@ import { useJobDetail } from '@/features/tracking/api/useJobDetail';
 import { useJobRequests } from '@/features/requests/api/useJobRequests';
 import { useMyMissions } from '../api/useMyMissions';
 import { MissionCard } from './MissionCard';
+import { TransporterPositionCard } from '@/features/position/components/TransporterPositionCard';
 import { MissionTimeline } from '@/features/tracking/components/MissionTimeline';
 import { RequestGoodsSummary } from '@/features/requests/components/RequestGoodsSummary';
 import type { TripRequestDto } from '@/features/requests/api/dto';
@@ -64,6 +65,19 @@ export function TransporterMissionView({ jobId }: Props) {
 
   return (
     <View style={s.contenu}>
+      {/* Étapes et partage de position : seulement pendant le trajet. Placées
+          AVANT la carte de livraison : on arrive et on charge avant de livrer,
+          et le transporteur ne doit pas faire défiler le formulaire de
+          livraison pour trouver l'étape en cours. */}
+      {d.status === 'IN_PROGRESS' && d.position ? (
+        <TransporterPositionCard
+          jobId={jobId}
+          position={d.position}
+          events={d.events}
+          pickupGovernorate={d.pickup_governorate}
+          dropoffGovernorate={d.dropoff_governorate}
+        />
+      ) : null}
       {active ? <MissionCard mission={active} dansLeDetail /> : null}
       <Card>
         <View style={s.enTete}>

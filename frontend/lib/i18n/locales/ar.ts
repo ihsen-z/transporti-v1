@@ -1396,6 +1396,42 @@ export const ar = {
     findTrip: "لوّج على رحلة رجوع",
   },
 
+  // Position approximative du transporteur pendant une mission
+  position: {
+    clientTitle: "وين وصل الناقل",
+    transporterTitle: "الرحلة متاعك",
+    region: "جهة {region}",
+    clientEmpty: "ما فمّاش موقع لتوّا. تنجّم تطلبو من الناقل.",
+    transporterEmpty: "ما شاركتش موقعك لتوّا.",
+    freshNow: "توّا",
+    freshMin: "منذ {n} دق",
+    freshHour: "منذ {n} س",
+    stale: "الموقع هذا قديم شويّة. تنجّم تعاود تطلبو.",
+    farDropoff: "تقريبا {km} كم على الوصول",
+    nearDropoff: "أقل من 5 كم على الوصول",
+    farPickup: "تقريبا {km} كم على بلاصة الشحن",
+    nearPickup: "أقل من 5 كم على بلاصة الشحن",
+    routeA11y: "تقطع {n} % من الطريق",
+    requestCta: "وين وصل الناقل؟",
+    requestPendingCta: "الطلب تبعث",
+    requestWaitCta: "طلب جديد بعد {n} دق",
+    requestPendingHint: "الناقل وصلو الإشعار. يجاوب وقت اللي ينجّم ياقف.",
+    requestSent: "الطلب تبعث للناقل.",
+    requestReceived: "الحريف متاعك يسأل وين وصلت. شارك موقعك بضغطة.",
+    shareCta: "شارك موقعي",
+    shared: "الموقع تشارك.",
+    errors: {
+      permission: "اسمح بتحديد الموقع في المتصفّح باش تشارك موقعك.",
+      gps: "الموقع ما تلقاش. ثبّت اللي تحديد الموقع محلول.",
+      tooSoon: "تعمل توّا. عاود بعد دقايق.",
+      state: "المهمة ما عادش جارية.",
+      generic: "العملية ما تمّتش. عاود جرّب.",
+    },
+    privacyClient: "موقع تقريبي، بفارق 5 كم، باش نحترمو خصوصية الناقل.",
+    privacyTransporter:
+      "الحريف يشوف جهة ومسافة مقرّبة لـ 5 كم، وعمرو ما يشوف موقعك بالضبط. حتى شي ما يتبعث من غير ضغطتك.",
+  },
+
   // Détail de la mission (/jobs/[id])
   jobDetail: {
     loading: "قاعد يحمّل...",

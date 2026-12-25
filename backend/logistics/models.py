@@ -543,3 +543,60 @@ class SavedAddress(models.Model):
 
     def __str__(self):
         return f"{self.label} ({self.governorate})"
+
+
+class JobPosition(models.Model):
+    """
+    Position APPROXIMATIVE du transporteur, partagée pendant une mission.
+
+    Aucune coordonnée n'est stockée, à dessein : `logistics/position.py` réduit
+    la position exacte reçue du téléphone à une région, une distance arrondie
+    et un avancement arrondi. Le client suit le trajet sans pouvoir situer le
+    transporteur.
+    """
+    class Source(models.TextChoices):
+        MILESTONE = 'MILESTONE', 'Relevée à un jalon (arrivé, chargé)'
+        MANUAL = 'MANUAL', 'Partagée par le transporteur'
+        REQUEST = 'REQUEST', 'En réponse à une demande du client'
+
+    job = models.ForeignKey(
+        TransportJob, on_delete=models.CASCADE, related_name='positions')
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, related_name='shared_positions')
+    source = models.CharField(max_length=12, choices=Source.choices)
+    region = models.CharField(max_length=50, help_text="Chef-lieu le plus proche")
+    leg = models.CharField(max_length=12, help_text="TO_PICKUP ou TO_DROPOFF")
+    remaining_km = models.PositiveIntegerField(null=True, help_text="Arrondi à 5 km")
+    progress_pct = models.PositiveSmallIntegerField(null=True, help_text="Arrondi à 5 %")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['job', '-created_at'])]
+
+    def __str__(self):
+        return f"JobPosition #{self.id} job={self.job_id} {self.region}"
+
+
+class PositionRequest(models.Model):
+    """
+    Le client demande « où en est le transporteur ? ».
+
+    Une demande reste ouverte jusqu'à ce que le transporteur partage sa
+    position (`answered_at`). Elle sert aussi de garde-fou : une seule demande
+    par quart d'heure, pour ne pas harceler quelqu'un qui conduit.
+    """
+    job = models.ForeignKey(
+        TransportJob, on_delete=models.CASCADE, related_name='position_requests')
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='position_requests')
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    answered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"PositionRequest #{self.id} job={self.job_id}"

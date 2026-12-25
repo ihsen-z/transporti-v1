@@ -77,6 +77,7 @@ describe('parité des jetons web ↔ mobile', () => {
     expect(`${motion.sheet}ms`).toBe(variable('--dur-sheet'));
     expect(`${motion.exit}ms`).toBe(variable('--dur-exit'));
     expect(`${motion.listStagger}ms`).toBe(variable('--stagger'));
+    expect(`${motion.trajet}ms`).toBe(variable('--dur-trajet'));
   });
 
   it('les rayons des composants sont les mêmes', () => {

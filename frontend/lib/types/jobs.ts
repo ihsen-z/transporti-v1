@@ -1,3 +1,4 @@
+import type { PositionState } from "@/lib/types/position";
 /* -------------------------------------------------------------------------- */
 /*  TypeScript interfaces mirroring Django serializers                         */
 /*  Source: backend/logistics/serializers.py                                   */
@@ -87,6 +88,8 @@ export interface JobDetail extends JobListItem {
   pending_requests_count?: number;
   /** D2' — mission timeline (Sprint 6) */
   events?: { event: string; created_at: string; pod_photo_url?: string }[];
+  /** Position approximative du transporteur ; null hors mission en cours. */
+  position?: PositionState | null;
   /** D7 — POD code, revealed to the paying client only */
   delivery_pin?: string | null;
   /** Current transporter's offer on this job (any status), null otherwise */

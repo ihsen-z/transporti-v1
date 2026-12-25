@@ -10,6 +10,7 @@ from .jobs import (
     JobDetailView, JobUpdateView, JobPublishView, TransporterCancelView,
     ClientBookingCancelView,
     JobCancelView, JobCompleteView, JobConfirmStartView, JobEventsView,
+    JobPositionView, JobPositionRequestView,
 )
 from .offers import (
     JobOffersView, OfferCreateView, OfferMyListView, OfferAcceptView,
@@ -39,6 +40,7 @@ __all__ = [
     'JobCreateView', 'JobMyListView', 'TransporterJobListView', 'JobPublicListView',
     'JobDetailView', 'JobUpdateView', 'JobPublishView', 'TransporterCancelView',
     'JobCancelView', 'JobCompleteView', 'JobConfirmStartView', 'JobEventsView',
+    'JobPositionView', 'JobPositionRequestView',
     # offers
     'JobOffersView', 'OfferCreateView', 'OfferMyListView', 'OfferAcceptView',
     'OfferWithdrawView', 'CounterOfferCreateView', 'CounterOfferRespondView',

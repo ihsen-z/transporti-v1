@@ -18,6 +18,7 @@ import { TripRequestDialog } from "@/components/jobs/TripRequestDialog";
 import { JobDetailDialogs } from "@/components/jobs/JobDetailDialogs";
 import { ReturnTripClientPanel } from "@/components/jobs/ReturnTripClientPanel";
 import { MissionInProgressPanel } from "@/components/jobs/MissionInProgressPanel";
+import { PositionPanel } from "@/components/jobs/position/PositionPanel";
 import { MissionMatchedPanel } from "@/components/jobs/MissionMatchedPanel";
 
 import { JobPreview } from "@/components/jobs/JobPreview";
@@ -403,6 +404,20 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
                 }
               />
             )}
+
+            {/* Où en est le transporteur : pendant le trajet, pour les deux
+                parties engagées. Le serveur ne sert `position` qu'à elles. */}
+            {job.status === "IN_PROGRESS" &&
+              job.position &&
+              (isAssignedTransporter || isEngagedClient) && (
+                <PositionPanel
+                  jobId={job.id}
+                  position={job.position}
+                  depart={job.pickup_governorate ?? ""}
+                  arrivee={job.dropoff_governorate ?? ""}
+                  role={isAssignedTransporter ? "transporteur" : "client"}
+                />
+              )}
 
             {/* ============================================ */}
             {/* POST-LIVRAISON FLOW (BL-03, UX-01, D1')     */}

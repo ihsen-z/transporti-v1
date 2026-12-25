@@ -7,6 +7,8 @@
 // (le propriétaire du job étant le transporteur). Il perdait donc l'accès à sa
 // propre mission au moment précis où elle commençait.
 
+import type { PositionStateDto } from '@/features/position/api/dto';
+
 export type JobStatus =
   | 'DRAFT'
   | 'PUBLISHED'
@@ -53,4 +55,7 @@ export interface JobDetailDto {
   client_confirmed: boolean;
   has_reviewed: boolean;
   events: JobEventDto[];
+  // Position approximative du transporteur. Servie aux deux parties, et
+  // seulement pendant la mission (null avant le départ et après la livraison).
+  position: PositionStateDto | null;
 }

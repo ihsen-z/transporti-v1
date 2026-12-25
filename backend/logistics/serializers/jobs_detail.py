@@ -2,7 +2,8 @@
 from rest_framework import serializers
 from django.utils import timezone
 from ..models import TransportJob
-from ..participants import get_paying_client
+from ..participants import get_paying_client, is_job_participant
+from ..position_sharing import position_state
 from ..address_privacy import ExactAddressesAfterAgreementMixin
 
 
@@ -23,6 +24,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
     pending_requests_count = serializers.SerializerMethodField()
     events = serializers.SerializerMethodField()
     delivery_pin = serializers.SerializerMethodField()
+    position = serializers.SerializerMethodField()
 
     class Meta:
         model = TransportJob
@@ -39,7 +41,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
             'accepted_transporter', 'has_reviewed', 'client_confirmed',
             'commission_rate', 'my_offer', 'booking_payment_method',
             'my_trip_request', 'pending_requests_count',
-            'events', 'delivery_pin',
+            'events', 'delivery_pin', 'position',
             'view_count',
             'created_at', 'updated_at'
         ]
@@ -55,6 +57,19 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
             }
             for e in obj.events.all()
         ]
+
+    def get_position(self, obj) -> dict | None:
+        """Position approximative du transporteur, pour les deux parties.
+
+        Servie seulement pendant la mission : une fois livrée ou annulée, il
+        n'y a plus de raison de dire où se trouve le transporteur.
+        """
+        request = self.context.get('request')
+        if not request or obj.status != TransportJob.Status.IN_PROGRESS:
+            return None
+        if not is_job_participant(request.user, obj):
+            return None
+        return position_state(obj)
 
     def get_delivery_pin(self, obj) -> str | None:
         """D7 — the POD code is revealed to the PAYING CLIENT only.

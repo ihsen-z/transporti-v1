@@ -157,6 +157,7 @@
     --dur-sheet: 260ms;
     --dur-exit: 140ms; /* une sortie est plus rapide qu'une entrée */
     --stagger: 40ms; /* décalage entre deux cartes d'une même liste */
+    --dur-trajet: 600ms; /* le camion avance sur la carte de suivi */
     /* Sens de lecture : 1 en français, -1 en arabe (voir section RTL). Un
        déplacement horizontal multiplié par cette valeur s'inverse tout seul. */
     --sens: 1;
@@ -856,6 +857,13 @@
   }
 
   /* --- Bandeau info ----------------------------------------------- */
+  /* --- Carte de suivi : le camion et le rail parcouru --------------- */
+  /* Un déplacement, joué une fois à chaque nouvelle position. */
+  .trajet-glisse {
+    transition: transform var(--dur-trajet) var(--ease-trajet);
+    will-change: transform;
+  }
+
   .info-banner {
     display: flex;
     align-items: flex-start;
