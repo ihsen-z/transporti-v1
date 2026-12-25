@@ -22,21 +22,33 @@ function delai(ms: number): Promise<null> {
  * « Partager » : hors contexte, on la refuse.
  */
 export async function lirePosition(): Promise<LecturePosition> {
-  const permission = await Location.requestForegroundPermissionsAsync();
+  // On ne redemande pas un accès déjà accordé : si le transporteur a choisi la
+  // localisation « approximative », Android lui proposerait de passer en
+  // « précise » à chaque appui (vu en recette le 25/12). L'approximatif suffit.
+  let permission = await Location.getForegroundPermissionsAsync();
+  if (permission.status !== 'granted') {
+    permission = await Location.requestForegroundPermissionsAsync();
+  }
   if (permission.status !== 'granted') return { ok: false, raison: 'refusee' };
 
-  try {
-    // Précision « équilibrée » : une centaine de mètres suffit largement, et
-    // elle évite d'allumer le GPS quand le réseau sait déjà répondre.
-    const releve = await Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-      delai(DELAI_GPS_MS),
-    ]);
-    const position =
-      releve ?? (await Location.getLastKnownPositionAsync({ maxAge: AGE_MAX_MS }));
-    if (!position) return { ok: false, raison: 'indisponible' };
-    return { ok: true, lat: position.coords.latitude, lng: position.coords.longitude };
-  } catch {
-    return { ok: false, raison: 'indisponible' };
-  }
+  // Précision « équilibrée » : une centaine de mètres suffit largement, et elle
+  // évite d'allumer le GPS quand le réseau sait déjà répondre.
+  //
+  // `mayShowUserSettingsDialog: false` : sinon Android ouvre un dialogue Google
+  // (« activer la précision de la localisation ») au milieu d'une étape, et un
+  // refus faisait échouer toute la lecture (vu en recette le 25/12).
+  const releve = await Promise.race([
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+      mayShowUserSettingsDialog: false,
+    }).catch(() => null),
+    delai(DELAI_GPS_MS),
+  ]);
+  // Pas de relevé neuf (réglage refusé, intérieur d'un bâtiment) : la dernière
+  // position connue du téléphone fait l'affaire si elle est récente.
+  const position =
+    releve ??
+    (await Location.getLastKnownPositionAsync({ maxAge: AGE_MAX_MS }).catch(() => null));
+  if (!position) return { ok: false, raison: 'indisponible' };
+  return { ok: true, lat: position.coords.latitude, lng: position.coords.longitude };
 }

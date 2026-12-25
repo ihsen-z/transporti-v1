@@ -65,8 +65,10 @@ export function TransporterMissionView({ jobId }: Props) {
 
   return (
     <View style={s.contenu}>
-      {active ? <MissionCard mission={active} dansLeDetail /> : null}
-      {/* Étapes et partage de position : seulement pendant le trajet. */}
+      {/* Étapes et partage de position : seulement pendant le trajet. Placées
+          AVANT la carte de livraison : on arrive et on charge avant de livrer,
+          et le transporteur ne doit pas faire défiler le formulaire de
+          livraison pour trouver l'étape en cours. */}
       {d.status === 'IN_PROGRESS' && d.position ? (
         <TransporterPositionCard
           jobId={jobId}
@@ -76,6 +78,7 @@ export function TransporterMissionView({ jobId }: Props) {
           dropoffGovernorate={d.dropoff_governorate}
         />
       ) : null}
+      {active ? <MissionCard mission={active} dansLeDetail /> : null}
       <Card>
         <View style={s.enTete}>
           <Txt style={s.corridor} numberOfLines={2}>
