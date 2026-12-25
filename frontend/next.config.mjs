@@ -1,5 +1,17 @@
+import { EN_TETES_DE_SECURITE } from './securityHeaders.mjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // N'annonce pas la technologie du site (en-tete x-powered-by).
+    poweredByHeader: false,
+
+    // En-tetes de securite sur toutes les routes (audit du 25/12/2026).
+    // Le detail et la justification de chaque valeur sont dans
+    // securityHeaders.mjs.
+    async headers() {
+        return [{ source: '/(.*)', headers: EN_TETES_DE_SECURITE }];
+    },
+
     // Renommage des routes du 26/08/2026 (lot 0.2 du plan de mise a niveau).
     // L'URL fait partie de l'architecture de l'information : « jobs » ne dit rien
     // a un utilisateur. Ces redirections permanentes preservent les liens
