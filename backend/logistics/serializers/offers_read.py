@@ -1,6 +1,7 @@
 """Lecture d'une offre, en liste et en détail."""
 from rest_framework import serializers
 from ..models import Offer
+from ..noms import nom_abrege
 from ..address_privacy import user_from_context, visible_address
 
 
@@ -62,7 +63,7 @@ class OfferListSerializer(serializers.ModelSerializer):
         return visible_address(user_from_context(self.context), obj.job, 'dropoff')
 
     def get_transporter_name(self, obj) -> str:
-        return f"{obj.transporter.first_name} {obj.transporter.last_name[0]}."
+        return nom_abrege(obj.transporter)
 
     def get_transporter_rating(self, obj) -> float:
         from reviews.models import Review

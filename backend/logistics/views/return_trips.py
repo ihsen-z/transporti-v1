@@ -77,7 +77,11 @@ class BookReturnTripView(APIView):
     def post(self, request, job_id):
         from payments.services import derive_net_from_total
 
-        job = get_object_or_404(TransportJob, id=job_id)
+        # Ligne verrouillée jusqu'à la fin de la transaction : deux clients qui
+        # réservent en même temps passent l'un après l'autre, et le second
+        # relit un trajet déjà MATCHED (refusé plus bas). Sans ce verrou, les
+        # deux recevaient une confirmation pour le même trajet.
+        job = get_object_or_404(TransportJob.objects.select_for_update(), id=job_id)
 
         # --- Validations ---
         if not job.is_return_trip:
@@ -125,13 +129,26 @@ class BookReturnTripView(APIView):
             )
 
         try:
-            from decimal import Decimal
+            from decimal import Decimal, InvalidOperation
             proposed_price = Decimal(str(proposed_price))
-            if proposed_price <= 0:
+            # « NaN » et « Infinity » sont des Decimal valides, pas des prix.
+            if not proposed_price.is_finite() or proposed_price <= 0:
                 raise ValueError()
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, InvalidOperation):
             return Response(
                 {'error': 'Le prix proposé doit être un nombre positif.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Réservation immédiate = personne ne valide le prix côté transporteur.
+        # Elle ne peut donc pas se faire en dessous du prix qu'il a annoncé
+        # (sinon n'importe qui bloquait un trajet pour 0,01 TND). Pour
+        # négocier, le client passe par une demande.
+        if job.price_tnd_min is not None and proposed_price < job.price_tnd_min:
+            return Response(
+                {'error': f'Le prix minimum de ce trajet est {job.price_tnd_min} TND. '
+                          'Pour proposer moins, envoyez une demande au transporteur.',
+                 'code': 'PRICE_BELOW_MINIMUM'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -177,7 +194,7 @@ class BookReturnTripView(APIView):
         # client d'une réservation directe ne voyait jamais son code de
         # livraison, et la mission ne pouvait pas être terminée.
         from ..models import ReturnTripRequest
-        ReturnTripRequest.objects.create(
+        demande = ReturnTripRequest.objects.create(
             job=job,
             client=request.user,
             description=(request.data.get('description') or 'Réservation directe')[:1000],
@@ -185,6 +202,11 @@ class BookReturnTripView(APIView):
             payment_method=payment_method,
             status=ReturnTripRequest.Status.ACCEPTED,
         )
+
+        # Le trajet est pris : les demandes encore en attente sont refusées et
+        # leurs auteurs prévenus, comme quand le transporteur accepte une demande.
+        from .trip_requests import reject_other_requests
+        reject_other_requests(job, keep_id=demande.id)
 
         # --- D3 (escrow strict): job becomes MATCHED, never IN_PROGRESS here.
         # DIGITAL → starts when the escrow is HELD (payments/initiate + verify).
@@ -195,7 +217,9 @@ class BookReturnTripView(APIView):
         # --- Booking contract (freezes price, rate, payment method) ---
         from payments.models import Booking
         from payments.services import get_commission_rate
-        Booking.objects.get_or_create(
+        # update_or_create : un contrat resté d'une réservation précédente
+        # (trajet republié) est remplacé, jamais réutilisé avec l'ancien prix.
+        Booking.objects.update_or_create(
             job=job,
             defaults={
                 'accepted_offer': offer,

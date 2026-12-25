@@ -96,7 +96,11 @@ class NotificationsMissionDeuxCanauxTests(CanauxMixin, APITestCase):
     def test_livraison_notifie_chacun_une_fois(self):
         def scenario(return_trip):
             job = self._mission(return_trip, 'IN_PROGRESS')
-            r = self.client.post(f'/api/jobs/{job.id}/complete/', {'pin': '1234'}, format='json')
+            # Les notifications de livraison partent après l'enregistrement
+            # (transaction.on_commit). Un TestCase n'enregistre jamais pour de
+            # bon : on demande explicitement de jouer ces suites.
+            with self.captureOnCommitCallbacks(execute=True):
+                r = self.client.post(f'/api/jobs/{job.id}/complete/', {'pin': '1234'}, format='json')
             self.assertEqual(r.status_code, 200, r.data)
             self.assertEqual(self._types_pour(self.client_user, job), ['JOB_COMPLETED'])
             self.assertEqual(self._types_pour(self.transporter, job), ['JOB_COMPLETED'])
