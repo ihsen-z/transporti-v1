@@ -88,9 +88,11 @@ services:
       - key: MOBILE_DEEP_LINK_ENABLED
         value: "true"
 
-      # Push : reste en SANDBOX tant qu'aucun build EAS n'existe.
+      # Push : envoi réel par le relais Expo. Sans effet tant qu'aucun téléphone
+      # n'a enregistré de jeton (il faut un build avec google-services.json).
+      # Repasser à SANDBOX pour ne plus rien envoyer.
       - key: PUSH_NOTIFICATION_MODE
-        value: SANDBOX
+        value: PRODUCTION
 
       # --- Tâches planifiées (cron externe) ---
       # Secret attendu dans l'en-tête « Authorization: Bearer … » de
