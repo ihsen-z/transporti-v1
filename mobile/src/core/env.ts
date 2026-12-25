@@ -36,6 +36,9 @@ export const env = {
   // Requis par `getExpoPushTokenAsync` (4.8). Vide = enregistrement du push
   // désactivé : l'app fonctionne normalement, elle ne reçoit simplement rien.
   easProjectId: asString(eas?.projectId),
+  // Android seulement : le build embarque-t-il `google-services.json` ? Sans
+  // lui, demander un jeton de push échoue à coup sûr (voir app.config.js).
+  hasFirebaseConfig: extra.hasFirebaseConfig === true,
 
   // Pages légales et aide, hébergées hors de l'application (lot 2, tâche 2.3).
   // Un lien de politique de confidentialité est OBLIGATOIRE pour publier sur

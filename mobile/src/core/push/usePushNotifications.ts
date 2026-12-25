@@ -52,6 +52,10 @@ export function usePushNotifications(): void {
 
   useEffect(() => {
     if (status !== 'authenticated' || attempted.current || !env.easProjectId) return;
+    // Android sans fichier Firebase dans le build : la demande de jeton
+    // échouerait à chaque connexion et remplirait le journal d'erreurs pour
+    // rien. On ne demande pas, l'app fonctionne sans push.
+    if (Platform.OS === 'android' && !env.hasFirebaseConfig) return;
     attempted.current = true;
 
     void (async () => {

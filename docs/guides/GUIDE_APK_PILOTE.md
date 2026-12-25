@@ -124,10 +124,27 @@ compte et les données restent.
 
 | Limite | Pourquoi | Ce qui se passe à la place |
 |---|---|---|
-| **Pas de notification push** | Côté téléphone, il faut un projet Firebase (gratuit, sans carte). Côté serveur, l'envoi Firebase n'est pas encore codé (`notifications/push_service.py`, mode `SANDBOX`). | L'application actualise d'elle-même (pastilles toutes les minutes, missions toutes les 30 s), mais seulement quand elle est ouverte. Prévenez les transporteurs de l'ouvrir régulièrement, ou appelez-les à chaque nouvelle demande. |
+| **Pas de notification push** | Côté téléphone, il faut un projet Firebase (gratuit, sans carte) : voir « Activer les notifications push » plus bas. Côté serveur, l'envoi est codé (relais Expo, `notifications/push_service.py`). | L'application actualise d'elle-même (pastilles toutes les minutes, missions toutes les 30 s), mais seulement quand elle est ouverte. Prévenez les transporteurs de l'ouvrir régulièrement, ou appelez-les à chaque nouvelle demande. |
 | **Pas de carte des trajets** | La clé Google Maps exige un compte de facturation Google, donc une carte bancaire. | Un message « La carte n'est pas encore disponible » s'affiche, et les trajets restent listés en dessous. |
 | **Pas de liens CGU / confidentialité dans le menu** | Ils attendent l'adresse du site (`EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL`). | Les entrées n'apparaissent pas, au lieu d'être des liens morts. |
 | **Android seulement** | Pas de compte Apple. | — |
 
 Au premier lancement, l'application demande l'autorisation d'envoyer des
 notifications. L'accepter ne coûte rien et prépare l'arrivée des push.
+
+---
+
+## Activer les notifications push
+
+Le code est prêt des deux côtés. Il manque deux fichiers que seul le titulaire
+du compte Google peut créer, puis un nouveau build.
+
+1. **Créer le projet Firebase** sur <https://console.firebase.google.com> (gratuit, sans carte bancaire).
+2. **Y ajouter une application Android** dont le nom de package est `tn.transporti.app`, puis télécharger `google-services.json`.
+3. **Poser ce fichier dans `mobile/`** et le commiter. Il ne contient que des identifiants publics.
+4. **Créer une clé de compte de service** : console Firebase, Paramètres du projet, Comptes de service, « Générer une nouvelle clé privée ». Ce fichier est un secret : ne jamais le commiter (le `.gitignore` l'exclut s'il s'appelle `*service-account*.json`).
+5. **Donner cette clé à Expo** : dans `mobile/`, lancer `eas credentials`, puis Android, le profil voulu, « Google Service Account », « Manage your Google Service Account Key for Push Notifications (FCM V1) », « Upload a new service account key ».
+6. **Refaire un build** (`eas build --profile pilote --platform android`) et l'installer.
+7. **Vérifier que le serveur envoie** : la variable `PUSH_NOTIFICATION_MODE` doit valoir `PRODUCTION` dans le tableau de bord Render (c'est la valeur de `render.yaml`).
+
+Pour vérifier : se connecter dans l'application, accepter les notifications, puis déclencher une notification (par exemple une demande sur un trajet). Le journal du serveur doit montrer `PUSH_DELIVERY_COMPLETE … sent=1`.

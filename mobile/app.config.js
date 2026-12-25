@@ -9,8 +9,23 @@
 // qui décompile le binaire. La protection réelle se fait côté Google Cloud, en
 // restreignant la clé au package `tn.transporti.app` et à l'empreinte SHA-1 du
 // certificat de signature.
+/* eslint-env node */
+// (ce fichier s'exécute dans Node au moment du build, pas dans l'application)
+const fs = require('fs');
+const path = require('path');
+
+// Fichier Firebase d'Android. Sans lui, un téléphone Android ne peut pas
+// obtenir de jeton de notification : aucun push n'arrive, quoi que fasse le
+// serveur. Il se télécharge depuis la console Firebase (application Android
+// `tn.transporti.app`) et se pose dans `mobile/`. Il ne contient que des
+// identifiants publics : il peut être commité.
+const FICHIER_FIREBASE = './google-services.json';
+
 module.exports = ({ config }) => {
   const apiKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? '';
+  // Présent : le build l'embarque. Absent : le build reste valide, l'app
+  // fonctionne sans push (même repli que la clé Google Maps).
+  const hasFirebaseConfig = fs.existsSync(path.join(__dirname, FICHIER_FIREBASE));
 
   // Traçabilité du binaire. EAS expose EAS_BUILD_GIT_COMMIT_HASH et
   // EAS_BUILD_PROFILE pendant le build ; GitHub Actions expose GITHUB_SHA.
@@ -27,6 +42,7 @@ module.exports = ({ config }) => {
     ...config,
     android: {
       ...config.android,
+      ...(hasFirebaseConfig ? { googleServicesFile: FICHIER_FIREBASE } : {}),
       config: {
         ...config.android?.config,
         googleMaps: { apiKey },
@@ -39,6 +55,8 @@ module.exports = ({ config }) => {
       // conservé. Un booléen, pas la clé : le JS n'a besoin que de savoir
       // s'il peut monter une carte.
       hasGoogleMapsKey: apiKey.length > 0,
+      // Même raison : le JS doit savoir s'il peut demander un jeton de push.
+      hasFirebaseConfig,
       commitSha,
       buildProfile,
     },

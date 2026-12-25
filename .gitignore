@@ -78,3 +78,7 @@ test_output.txt
 
 # Graphify : cache de calcul, régénérable (le graphe lui-même reste suivi)
 graphify-out/cache/
+
+# Clé de compte de service Firebase (secret) : jamais dans le dépôt.
+*service-account*.json
+*firebase-adminsdk*.json
