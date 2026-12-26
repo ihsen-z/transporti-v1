@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import { Weight, Box } from "lucide-react";
 import { PhotoUploader } from "./PhotoUploader";
 import type { JobFormData } from "@/lib/types/jobs";
@@ -15,6 +15,8 @@ export function TransportDetailsForm({
   data,
   onChange,
 }: TransportDetailsFormProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
   const handleChange = (field: string, value: unknown) => {
     // Parent handleFormData uses a functional update to merge correctly.
@@ -24,10 +26,11 @@ export function TransportDetailsForm({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <label className="label mb-[7px]">
+        <label htmlFor={`${uid}-description`} className="label mb-[7px]">
           {t.jobsComponents.transportForm.itemsDesc}
         </label>
         <textarea
+          id={`${uid}-description`}
           value={data.description || ""}
           onChange={(e) => handleChange("description", e.target.value)}
           placeholder={t.jobsComponents.transportForm.itemsPlaceholder}
@@ -37,11 +40,12 @@ export function TransportDetailsForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="label mb-[7px]">
+          <label htmlFor={`${uid}-poids`} className="label mb-[7px]">
             <Weight className="inline w-4 h-4 me-1" />{" "}
             {t.jobsComponents.transportForm.weightLabel}
           </label>
           <input
+            id={`${uid}-poids`}
             type="number"
             value={data.specifications?.weight || ""}
             onChange={(e) =>
@@ -52,11 +56,12 @@ export function TransportDetailsForm({
           />
         </div>
         <div>
-          <label className="label mb-[7px]">
+          <label htmlFor={`${uid}-volume`} className="label mb-[7px]">
             <Box className="inline w-4 h-4 me-1" />{" "}
             {t.jobsComponents.transportForm.volumeLabel}
           </label>
           <input
+            id={`${uid}-volume`}
             type="number"
             step="0.1"
             value={data.specifications?.volume || ""}

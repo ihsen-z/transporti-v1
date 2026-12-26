@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import Link from "next/link";
@@ -13,6 +14,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { reasonLabels, statusColors, statusLabels } from "./disputeTypes";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
+import { useI18n } from "@/lib/i18n/useAppI18n";
 
 interface DisputeDetailDrawerProps {
   selectedDispute: BackendDispute | null;
@@ -32,16 +35,35 @@ export default function DisputeDetailDrawer({
   handleResolve,
   handleReject,
 }: DisputeDetailDrawerProps) {
+  const { t } = useI18n();
+  const titreId = useId();
+  // Un tiroir n'a pas la forme de `Modal`, mais il en partage le clavier :
+  // Échap, piège de focus et retour du focus à la fermeture.
+  const tiroirRef = useDialogA11y<HTMLDivElement>({
+    open: selectedDispute !== null,
+    onClose: () => setSelectedDispute(null),
+  });
   return (
     <>
       {selectedDispute && (
         <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex justify-end">
-          <div className="animate-slide-in-r bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl">
+          <div
+            ref={tiroirRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titreId}
+            className="animate-slide-in-r bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl"
+          >
             <div className="p-6 border-b border-line dark:border-neutral-700 flex items-center justify-between">
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white">
+              <h2
+                id={titreId}
+                className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white"
+              >
                 Litige #{selectedDispute.id}
               </h2>
               <button
+                type="button"
+                aria-label={t.common.close}
                 onClick={() => setSelectedDispute(null)}
                 className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 text-xl"
               >

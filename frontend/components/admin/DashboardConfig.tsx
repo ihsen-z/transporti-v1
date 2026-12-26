@@ -6,7 +6,9 @@ import {
   useCallback,
   createContext,
   useContext,
+  useId,
 } from "react";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 import {
   Settings2,
   X,
@@ -201,6 +203,13 @@ export function DashboardConfigPanel() {
   const [localCompact, setLocalCompact] = useState(false);
   const [localAutoRefresh, setLocalAutoRefresh] = useState(false);
   const [localRefreshInterval, setLocalRefreshInterval] = useState(60);
+  const titreId = useId();
+  // Un tiroir n'a pas la forme de `Modal`, mais il en partage le clavier :
+  // Échap, piège de focus et retour du focus à la fermeture.
+  const tiroirRef = useDialogA11y<HTMLDivElement>({
+    open: showConfigPanel,
+    onClose: () => setShowConfigPanel(false),
+  });
 
   // Sync local state when panel opens
   useEffect(() => {
@@ -269,7 +278,13 @@ export function DashboardConfigPanel() {
 
   return (
     <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex justify-end">
-      <div className="bg-surface dark:bg-[#1e293b] w-full max-w-md h-full overflow-y-auto shadow-2xl animate-slide-in-r">
+      <div
+        ref={tiroirRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titreId}
+        className="bg-surface dark:bg-[#1e293b] w-full max-w-md h-full overflow-y-auto shadow-2xl animate-slide-in-r"
+      >
         {/* Header */}
         <div className="sticky top-0 bg-surface dark:bg-[#1e293b] border-b border-neutral-200 dark:border-neutral-700 px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
@@ -277,7 +292,10 @@ export function DashboardConfigPanel() {
               <Settings2 className="w-5 h-5 text-brand-600" />
             </div>
             <div>
-              <h2 className="font-bold text-neutral-900 dark:text-white">
+              <h2
+                id={titreId}
+                className="font-bold text-neutral-900 dark:text-white"
+              >
                 {t.config.title}
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -286,7 +304,9 @@ export function DashboardConfigPanel() {
             </div>
           </div>
           <button
+            type="button"
             onClick={() => setShowConfigPanel(false)}
+            aria-label={t.common.close}
             className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
           >
             <X className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
@@ -380,7 +400,12 @@ export function DashboardConfigPanel() {
                     {t.config.compactDesc}
                   </p>
                 </div>
-                <div
+                {/* Vrai bouton à bascule : atteignable au clavier, et le
+                    libellé qui l'enveloppe lui donne son nom. */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={localCompact}
                   onClick={() => setLocalCompact(!localCompact)}
                   className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${
                     localCompact
@@ -388,12 +413,12 @@ export function DashboardConfigPanel() {
                       : "bg-neutral-300 dark:bg-neutral-600"
                   }`}
                 >
-                  <div
+                  <span
                     className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
                       localCompact ? "translate-x-5" : ""
                     }`}
                   />
-                </div>
+                </button>
               </label>
 
               {/* Auto Refresh */}
@@ -406,7 +431,12 @@ export function DashboardConfigPanel() {
                     {t.config.autoRefreshDesc}
                   </p>
                 </div>
-                <div
+                {/* Vrai bouton à bascule : atteignable au clavier, et le
+                    libellé qui l'enveloppe lui donne son nom. */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={localAutoRefresh}
                   onClick={() => setLocalAutoRefresh(!localAutoRefresh)}
                   className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${
                     localAutoRefresh
@@ -414,21 +444,25 @@ export function DashboardConfigPanel() {
                       : "bg-neutral-300 dark:bg-neutral-600"
                   }`}
                 >
-                  <div
+                  <span
                     className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
                       localAutoRefresh ? "translate-x-5" : ""
                     }`}
                   />
-                </div>
+                </button>
               </label>
 
               {/* Refresh Interval */}
               {localAutoRefresh && (
                 <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0f172a] border border-neutral-200 dark:border-neutral-600">
-                  <span className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
+                  <span
+                    id={`${titreId}-intervalle`}
+                    className="text-sm font-medium text-neutral-700 dark:text-neutral-200"
+                  >
                     {t.config.interval}
                   </span>
                   <select
+                    aria-labelledby={`${titreId}-intervalle`}
                     value={localRefreshInterval}
                     onChange={(e) =>
                       setLocalRefreshInterval(Number(e.target.value))

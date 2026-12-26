@@ -20,6 +20,16 @@ import {
 export const BACKEND_URL =
   process.env.E2E_BACKEND_URL ?? "http://localhost:8000";
 
+/**
+ * Pose a `1` la ou un backend est CENSE tourner (la CI le demarre elle-meme).
+ *
+ * Sans elle, un backend absent fait ignorer les parcours : c'est voulu sur un
+ * poste de developpement. En CI, ce meme silence a cache pendant des mois que
+ * rien ne tournait (« 22 skipped », controle vert). Avec elle, l'absence de
+ * backend ou de comptes de test devient un ECHEC, visible dans le journal.
+ */
+const BACKEND_REQUIS = process.env.E2E_BACKEND_REQUIS === "1";
+
 /** Interrupteurs de la plateforme (GET /api/v1/payments/config/). */
 export interface ReglagesPlateforme {
   /** Canal classique (annonces + offres) ouvert. */
@@ -110,6 +120,14 @@ export const test = base.extend<{ backendPret: void }>({
   backendPret: [
     async ({ request }, use) => {
       const pret = await backendJoignable(request);
+      if (!pret && BACKEND_REQUIS) {
+        // Environnement qui PROMET un backend : son absence est une panne.
+        throw new Error(
+          `E2E_BACKEND_REQUIS=1 mais aucun backend ne repond sur ` +
+            `${BACKEND_URL}/health/. Le serveur n'a pas demarre : voir son ` +
+            `journal dans les etapes precedentes.`,
+        );
+      }
       test.skip(
         !pret,
         `Backend introuvable sur ${BACKEND_URL}. Demarrer le backend et amorcer ` +
@@ -119,8 +137,17 @@ export const test = base.extend<{ backendPret: void }>({
       // Le backend repond mais `global-setup.ts` n'a pas pu ouvrir de session :
       // comptes de seed absents, ou parcours de connexion casse. Distinguer ce
       // cas evite de laisser croire a un defaut du parcours teste.
+      const sessions = sessionsDisponibles();
+      if (!sessions && BACKEND_REQUIS) {
+        throw new Error(
+          "E2E_BACKEND_REQUIS=1 et le backend repond, mais global-setup.ts " +
+            "n'a ouvert aucune session : comptes de test absents " +
+            "(`manage.py seed_test_data`) ou connexion cassee. Le detail est " +
+            "dans la sortie [global-setup].",
+        );
+      }
       test.skip(
-        !sessionsDisponibles(),
+        !sessions,
         "Aucune session ouverte par global-setup.ts alors que le backend " +
           "repond. Amorcer les comptes : `manage.py seed_test_data --clear`. " +
           "Le detail de l'echec de connexion est dans la sortie [global-setup].",

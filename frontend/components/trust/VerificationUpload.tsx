@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useId } from "react";
 import {
   Upload,
   CheckCircle,
@@ -244,6 +244,8 @@ export function VerificationUpload({
   label,
   onUploadSuccess,
 }: VerificationUploadProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
   const mapping = CATEGORY_TO_BACKEND[category];
   const requiresExpiry = EXPIRING_CATEGORIES.has(category);
@@ -263,10 +265,14 @@ export function VerificationUpload({
           carte grise). Requise avant l'envoi. */}
       {requiresExpiry && (
         <div className="mb-4">
-          <label className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-expiration`}
+            className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5"
+          >
             {t.ecrans.documents.dateExpiration}
           </label>
           <input
+            id={`${uid}-expiration`}
             type="date"
             min={minDate}
             value={expiresAt}

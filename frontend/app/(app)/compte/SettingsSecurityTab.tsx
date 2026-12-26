@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import {
@@ -45,6 +46,8 @@ export default function SettingsSecurityTab({
   handleChangePassword,
   pwSaving,
 }: SettingsSecurityTabProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
   return (
     <>
@@ -55,11 +58,12 @@ export default function SettingsSecurityTab({
           </h2>
 
           <div>
-            <label className="label mb-[7px]">
+            <label htmlFor={`${uid}-actuel`} className="label mb-[7px]">
               {t.settings.currentPassword}
             </label>
             <div className="relative">
               <input
+                id={`${uid}-actuel`}
                 type={showPasswords ? "text" : "password"}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
@@ -81,8 +85,11 @@ export default function SettingsSecurityTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label mb-[7px]">{t.settings.newPassword}</label>
+              <label htmlFor={`${uid}-nouveau`} className="label mb-[7px]">
+                {t.settings.newPassword}
+              </label>
               <input
+                id={`${uid}-nouveau`}
                 type={showPasswords ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -90,8 +97,11 @@ export default function SettingsSecurityTab({
               />
             </div>
             <div>
-              <label className="label mb-[7px]">{t.common.confirm}</label>
+              <label htmlFor={`${uid}-confirmation`} className="label mb-[7px]">
+                {t.common.confirm}
+              </label>
               <input
+                id={`${uid}-confirmation`}
                 type={showPasswords ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}

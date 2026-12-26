@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useId } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
@@ -63,6 +63,8 @@ const GOVERNORATES = [
 ];
 
 export default function ReturnTripsPage() {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville, trajet } = useVilles();
   const { user, isLoading: authLoading } = useAuth();
   const { t } = useAppI18n();
@@ -231,10 +233,11 @@ export default function ReturnTripsPage() {
               </h3>
               <div className="flex flex-col gap-4">
                 <div>
-                  <label className="label mb-[7px]">
+                  <label htmlFor={`${uid}-depart`} className="label mb-[7px]">
                     {t.returnTrips.departure}
                   </label>
                   <select
+                    id={`${uid}-depart`}
                     data-testid="recherche-depart"
                     value={filters.pickup_governorate}
                     onChange={(e) =>
@@ -254,10 +257,11 @@ export default function ReturnTripsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="label mb-[7px]">
+                  <label htmlFor={`${uid}-arrivee`} className="label mb-[7px]">
                     {t.returnTrips.destination}
                   </label>
                   <select
+                    id={`${uid}-arrivee`}
                     data-testid="recherche-arrivee"
                     value={filters.dropoff_governorate}
                     onChange={(e) =>

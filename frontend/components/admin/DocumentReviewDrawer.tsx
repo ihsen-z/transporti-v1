@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useId } from "react";
+import { Modal } from "@/components/ui/Modal";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
+import { useI18n } from "@/lib/i18n/useAppI18n";
 import {
   getTransporterDocuments,
   reviewDocument,
@@ -158,6 +161,21 @@ export default function DocumentReviewDrawer({
   const [rejectDocId, setRejectDocId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const { t } = useI18n();
+  const uid = useId();
+  // Le tiroir et l'aperçu d'image gardent leur forme mais partagent le clavier
+  // de `Modal`. La pile du hook réserve Échap à la fenêtre du dessus : fermer
+  // l'aperçu ne ferme pas le tiroir.
+  const tiroirRef = useDialogA11y<HTMLDivElement>({ open: true, onClose });
+  const apercuRef = useDialogA11y<HTMLDivElement>({
+    open: previewUrl !== null,
+    onClose: () => setPreviewUrl(null),
+  });
+  // Même sortie pour « Annuler », Échap et la croix : le motif est effacé.
+  const fermerRejet = () => {
+    setRejectDocId(null);
+    setRejectReason("");
+  };
   const { showToast } = useToast();
 
   const fetchDocuments = useCallback(async () => {
@@ -244,10 +262,17 @@ export default function DocumentReviewDrawer({
       <div
         className="fixed inset-0 animate-overlay-in bg-black/40 z-50 transition-opacity"
         onClick={onClose}
+        aria-hidden="true"
       />
 
       {/* Drawer */}
-      <div className="animate-slide-in-r fixed right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 flex flex-col">
+      <div
+        ref={tiroirRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${uid}-titre`}
+        className="animate-slide-in-r fixed right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 flex flex-col"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-line">
           <div className="flex items-center gap-3">
@@ -255,7 +280,10 @@ export default function DocumentReviewDrawer({
               <Shield className="w-5 h-5 text-blue-700" />
             </div>
             <div>
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900">
+              <h2
+                id={`${uid}-titre`}
+                className="text-[17px] font-extrabold tracking-heading text-ink-900"
+              >
                 Vérification des documents
               </h2>
               {data && (
@@ -266,7 +294,9 @@ export default function DocumentReviewDrawer({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t.common.close}
             className="p-2 rounded-lg hover:bg-neutral-100 transition-colors"
           >
             <X className="w-5 h-5 text-neutral-400" />
@@ -511,15 +541,27 @@ export default function DocumentReviewDrawer({
 
       {/* Reject Modal */}
       {rejectDocId !== null && (
-        <div className="fixed inset-0 animate-overlay-in bg-black/60 z-[60] flex items-center justify-center p-4">
-          <div className="animate-dialog-in bg-surface rounded-card shadow-xl max-w-md w-full p-6">
-            <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 mb-2">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-rejet`}
+          onClose={fermerRejet}
+          closeDisabled={actionLoading !== null}
+          size="md"
+          layer="over"
+        >
+          <div className="p-6">
+            <h3
+              id={`${uid}-rejet`}
+              className="text-[17px] font-extrabold tracking-heading text-ink-900 mb-2"
+            >
               Rejeter le document
             </h3>
-            <p className="text-sm text-neutral-500 mb-4">
+            <p id={`${uid}-consigne`} className="text-sm text-neutral-500 mb-4">
               Indiquez la raison du rejet. Le transporteur sera notifié.
             </p>
             <textarea
+              aria-labelledby={`${uid}-consigne`}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Raison du rejet (ex: Document illisible, date expirée...)"
@@ -529,10 +571,8 @@ export default function DocumentReviewDrawer({
             />
             <div className="flex gap-3 mt-4">
               <button
-                onClick={() => {
-                  setRejectDocId(null);
-                  setRejectReason("");
-                }}
+                type="button"
+                onClick={fermerRejet}
                 className="flex-1 bg-neutral-100 text-neutral-700 py-2.5 rounded-xl font-medium hover:bg-neutral-200 transition-colors"
               >
                 Annuler
@@ -546,7 +586,7 @@ export default function DocumentReviewDrawer({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Image Preview Modal */}
@@ -555,9 +595,17 @@ export default function DocumentReviewDrawer({
           className="fixed inset-0 animate-overlay-in bg-black/80 z-[60] flex items-center justify-center p-4 cursor-pointer"
           onClick={() => setPreviewUrl(null)}
         >
-          <div className="animate-dialog-in relative max-w-3xl max-h-[80vh]">
+          <div
+            ref={apercuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Prévisualisation du document"
+            className="animate-dialog-in relative max-w-3xl max-h-[80vh]"
+          >
             <button
+              type="button"
               onClick={() => setPreviewUrl(null)}
+              aria-label={t.common.close}
               className="absolute -top-10 end-0 text-white/80 hover:text-white"
             >
               <X className="w-6 h-6" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Shield, Clock, BadgeCheck } from "lucide-react";
 import { AuthLogo } from "@/components/brand/TransportiLogo";
@@ -121,9 +122,16 @@ export default function AuthLayout({
     pathname.startsWith(route),
   );
 
+  // Connexion, inscription et nouveau mot de passe lisent l'adresse avec
+  // `useSearchParams`. Depuis que ces pages sont rendues au serveur, Next.js
+  // exige une frontière Suspense autour d'elles (sinon la construction du
+  // site échoue) : la coquille est servie en HTML, le formulaire arrive
+  // à l'hydratation.
+  const contenu = <Suspense fallback={null}>{children}</Suspense>;
+
   return estApplicative ? (
-    <CoquilleApplicative>{children}</CoquilleApplicative>
+    <CoquilleApplicative>{contenu}</CoquilleApplicative>
   ) : (
-    <CoquilleImmersive>{children}</CoquilleImmersive>
+    <CoquilleImmersive>{contenu}</CoquilleImmersive>
   );
 }

@@ -66,8 +66,11 @@ export function buildStepRenderer({
         return (
           <div className="flex flex-col gap-6">
             <div>
-              <label className="label mb-[7px]">{t.newJob.dateTimeLabel}</label>
+              <label htmlFor="nouvelle-demande-date" className="label mb-[7px]">
+                {t.newJob.dateTimeLabel}
+              </label>
               <input
+                id="nouvelle-demande-date"
                 type="datetime-local"
                 value={formData.scheduled_time}
                 min={toLocalDatetimeValue(
@@ -123,10 +126,14 @@ export function buildStepRenderer({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="label mb-[7px]">
+                <label
+                  htmlFor="nouvelle-demande-budget-min"
+                  className="label mb-[7px]"
+                >
                   {t.newJob.budgetMinShort}
                 </label>
                 <input
+                  id="nouvelle-demande-budget-min"
                   type="number"
                   value={formData.price_tnd_min}
                   onChange={(e) =>
@@ -141,10 +148,14 @@ export function buildStepRenderer({
                 />
               </div>
               <div>
-                <label className="label mb-[7px]">
+                <label
+                  htmlFor="nouvelle-demande-budget-max"
+                  className="label mb-[7px]"
+                >
                   {t.newJob.budgetMaxShort}
                 </label>
                 <input
+                  id="nouvelle-demande-budget-max"
                   type="number"
                   value={formData.price_tnd_max}
                   onChange={(e) =>
@@ -163,10 +174,14 @@ export function buildStepRenderer({
             {/* Available capacity for return trips */}
             {isReturnTrip && (
               <div>
-                <label className="label mb-[7px]">
+                <label
+                  htmlFor="nouvelle-demande-capacite"
+                  className="label mb-[7px]"
+                >
                   {t.newJob.capacityLabel}
                 </label>
                 <input
+                  id="nouvelle-demande-capacite"
                   type="text"
                   value={formData.available_capacity}
                   onChange={(e) =>

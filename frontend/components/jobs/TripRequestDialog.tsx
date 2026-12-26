@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import {
   AlertCircle,
   CheckCircle,
@@ -13,6 +14,7 @@ import type { JobDetail } from "@/lib/types/jobs";
 import type { MoyenDePaiement } from "@/lib/services/jobDetail";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
 import { useVilles } from "@/lib/i18n/textesServeur";
+import { Modal } from "@/components/ui/Modal";
 
 interface Props {
   ouvert: boolean;
@@ -52,6 +54,8 @@ export function TripRequestDialog({
   onFermer,
   onValider,
 }: Props) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville } = useVilles();
   const { t } = useAppI18n();
   // Plafond espèces lu sur le serveur (il était écrit 300 en dur ici).
@@ -60,9 +64,22 @@ export function TripRequestDialog({
 
   if (!ouvert) return null;
 
+  const titre = job.instant_booking
+    ? t.jobDetail.confirmBooking
+    : t.jobDetail.sendRequestTitle;
+
+  // `Modal` apporte le rôle, le nom accessible, Échap, le piège de focus et le
+  // retour du focus. `bare` : la fenêtre garde son bandeau bleu et son pied.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-overlay-in">
-      <div className="animate-dialog-in bg-surface rounded-card shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+    <Modal
+      open={ouvert}
+      title={titre}
+      onClose={onFermer}
+      closeDisabled={enCours}
+      size="md"
+      bare
+    >
+      <>
         {/* Modal Header */}
         <div className="bg-blue-700 px-6 py-5">
           <div className="flex items-center gap-3">
@@ -70,11 +87,7 @@ export function TripRequestDialog({
               <RotateCcw className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">
-                {job.instant_booking
-                  ? t.jobDetail.confirmBooking
-                  : t.jobDetail.sendRequestTitle}
-              </h3>
+              <h3 className="text-lg font-bold text-white">{titre}</h3>
               <p className="text-sm text-blue-200">
                 {interpolate(t.jobDetail.returnTripRef, {
                   id: job.id,
@@ -108,10 +121,14 @@ export function TripRequestDialog({
           {/* D5 — goods description (structured request mode) */}
           {!job.instant_booking && (
             <div>
-              <label className="block text-[14px] font-bold text-ink-700 mb-1.5">
+              <label
+                htmlFor={`${uid}-marchandise`}
+                className="block text-[14px] font-bold text-ink-700 mb-1.5"
+              >
                 {t.jobDetail.requestDescriptionLabel}
               </label>
               <textarea
+                id={`${uid}-marchandise`}
                 data-testid="demande-marchandise"
                 value={description}
                 onChange={(e) => onDescriptionChange(e.target.value)}
@@ -124,11 +141,15 @@ export function TripRequestDialog({
 
           {/* Price input (negotiable) */}
           <div>
-            <label className="block text-[14px] font-bold text-ink-700 mb-1.5">
+            <label
+              htmlFor={`${uid}-prix`}
+              className="block text-[14px] font-bold text-ink-700 mb-1.5"
+            >
               {t.jobDetail.proposedPrice}
             </label>
             <div className="relative">
               <input
+                id={`${uid}-prix`}
                 data-testid="demande-prix"
                 type="number"
                 min="1"
@@ -151,12 +172,17 @@ export function TripRequestDialog({
 
           {/* Payment method */}
           <div>
-            <label className="block text-[14px] font-bold text-ink-700 mb-1.5">
+            <p
+              id={`${uid}-paiement`}
+              className="block text-[14px] font-bold text-ink-700 mb-1.5"
+            >
               {t.jobDetail.paymentMethod}
-            </label>
+            </p>
             {/* Une colonne en mode « espèces seules » : l'option en ligne
                 n'est pas rendue. */}
             <div
+              role="group"
+              aria-labelledby={`${uid}-paiement`}
               className={`grid gap-2 ${online_payment_enabled ? "grid-cols-2" : "grid-cols-1"}`}
             >
               {online_payment_enabled ? (
@@ -202,6 +228,7 @@ export function TripRequestDialog({
         {/* Modal Footer */}
         <div className="px-6 py-4 bg-neutral-50 border-t border-line flex gap-3">
           <button
+            type="button"
             onClick={() => onFermer()}
             disabled={enCours}
             className="flex-1 py-3 border-2 border-neutral-200 text-neutral-700 rounded-xl font-medium hover:bg-neutral-100 transition-colors"
@@ -209,6 +236,7 @@ export function TripRequestDialog({
             {t.common.cancel}
           </button>
           <button
+            type="button"
             data-testid="demande-submit"
             onClick={onValider}
             disabled={
@@ -250,7 +278,7 @@ export function TripRequestDialog({
             )}
           </button>
         </div>
-      </div>
-    </div>
+      </>
+    </Modal>
   );
 }

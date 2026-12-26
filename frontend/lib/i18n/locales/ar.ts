@@ -2499,6 +2499,25 @@ export const ar = {
     points: "{earned} / {max} نقطة",
   },
 
+  // Titres et descriptions pour les moteurs de recherche (voir fr.ts).
+  seo: {
+    login: {
+      title: "الدخول",
+      description:
+        "ادخل لـ Transporti باش تتبّع طلبات النقل متاعك، رحلات الرجوع والميساجات.",
+    },
+    register: {
+      title: "اصنع كونت",
+      description:
+        "التسجيل في Transporti بلاش : ابعث طلب نقل ولّا اعرض رحلات الرجوع متاعك في تونس الكل.",
+    },
+    forgotPassword: {
+      title: "نسيت الباسوورد",
+      description:
+        "يوصلك لينك على الإيمايل باش تختار باسوورد جديد لـ Transporti.",
+    },
+  },
+
   // Textes des écrans connectés (fichier voisin).
   ecrans: ecransAr,
 

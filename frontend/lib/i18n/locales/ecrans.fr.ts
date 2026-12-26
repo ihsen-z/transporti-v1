@@ -23,6 +23,7 @@ export const ecransFr = {
     changerLangue: "Passer à l'arabe",
     reference: "Réf:",
     pivoter: "Pivoter",
+    zoom: "Zoom",
     traitement: "Traitement...",
     valider: "Valider",
     rafraichir: "Rafraîchir",

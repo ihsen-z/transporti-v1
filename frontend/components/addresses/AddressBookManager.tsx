@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useId } from "react";
 import { MapPin, Pencil, Trash2, Plus } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { interpolate } from "@/lib/i18n/interpolate";
@@ -41,6 +41,8 @@ const BROUILLON_VIDE: Brouillon = {
  * réutilisée depuis un formulaire de publication sont préservées telles quelles.
  */
 export function AddressBookManager() {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville } = useVilles();
   const { t } = useAppI18n();
   const a = t.addressBook;
@@ -205,10 +207,14 @@ export function AddressBookManager() {
       {brouillon !== null && (
         <div className="mt-4 rounded-xl border border-neutral-200 p-4 flex flex-col gap-3">
           <div>
-            <label className="block text-sm text-neutral-600 mb-1">
+            <label
+              htmlFor={`${uid}-nom`}
+              className="block text-sm text-neutral-600 mb-1"
+            >
               {a.labelField}
             </label>
             <input
+              id={`${uid}-nom`}
               data-testid="carnet-champ-nom"
               value={brouillon.label}
               onChange={(e) =>
@@ -219,10 +225,14 @@ export function AddressBookManager() {
             />
           </div>
           <div>
-            <label className="block text-sm text-neutral-600 mb-1">
+            <label
+              htmlFor={`${uid}-adresse`}
+              className="block text-sm text-neutral-600 mb-1"
+            >
               {a.addressField}
             </label>
             <input
+              id={`${uid}-adresse`}
               data-testid="carnet-champ-adresse"
               value={brouillon.address}
               onChange={(e) =>
@@ -233,10 +243,14 @@ export function AddressBookManager() {
             />
           </div>
           <div>
-            <label className="block text-sm text-neutral-600 mb-1">
+            <label
+              htmlFor={`${uid}-gouvernorat`}
+              className="block text-sm text-neutral-600 mb-1"
+            >
               {a.governorateField}
             </label>
             <select
+              id={`${uid}-gouvernorat`}
               data-testid="carnet-champ-gouvernorat"
               value={brouillon.governorate}
               onChange={(e) =>

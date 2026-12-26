@@ -1,7 +1,7 @@
 "use client";
 
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
-import React from "react";
+import React, { useId } from "react";
 import Image from "next/image";
 import { getMediaUrl } from "@/lib/imageUtils";
 import { Truck as TruckIcon, ShieldCheck, Weight, Camera } from "lucide-react";
@@ -36,6 +36,9 @@ export default function TransporterVehicleCard({
   isInsured,
 }: TransporterVehicleCardProps) {
   const typesVehicule: Record<string, string> = t_i18n.ecrans.typesVehicule;
+  // Relie le voile « changer la photo » au sélecteur de fichier masqué :
+  // sans ce lien, le libellé ne visait aucun champ et le clic ne faisait rien.
+  const photoInputId = useId();
   return (
     <>
       <div className="bg-surface rounded-card shadow-card overflow-hidden shadow-sm">
@@ -68,7 +71,10 @@ export default function TransporterVehicleCard({
                 className="object-cover"
               />
               {editing && (
-                <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                <label
+                  htmlFor={photoInputId}
+                  className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                >
                   <Camera className="w-4 h-4 text-neutral-50 group-hover:text-neutral-200" />
                   <span className="text-xs font-medium text-neutral-50 mt-1">
                     {t_i18n.profile.changePhoto}
@@ -101,6 +107,7 @@ export default function TransporterVehicleCard({
           );
         })()}
         <input
+          id={photoInputId}
           ref={vehicleInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
