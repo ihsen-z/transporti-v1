@@ -67,7 +67,7 @@ class AvatarUploadView(APIView):
             try:
                 profile.avatar.delete(save=False)
             except Exception:
-                pass
+                logger.exception('AVATAR_OLD_FILE_DELETE_FAILED: user_id=%s', request.user.id)
 
         # Save new avatar
         profile.avatar = clean_avatar

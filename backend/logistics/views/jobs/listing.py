@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnl
 from django.utils import timezone
 from ...classic_channel import classic_channel_enabled
 from ...models import TransportJob
+from ...requetes_listes import trajets_pour_liste
 from .filtres_publics import appliquer_prix, appliquer_recherche, appliquer_tri
 from ...serializers import TransportJobListSerializer, TransporterMissionSerializer
 from users.permissions import RequireRole
@@ -18,9 +19,11 @@ class JobMyListView(generics.ListAPIView):
     serializer_class = TransportJobListSerializer
 
     def get_queryset(self):
-        return TransportJob.objects.filter(
-            owner=self.request.user
-        ).select_related('owner').prefetch_related('offers').order_by('-created_at')
+        # Note, nombre d'avis et d'offres : calculés avec la liste, pas par
+        # ligne (voir requetes_listes.py).
+        return trajets_pour_liste(
+            TransportJob.objects.filter(owner=self.request.user)
+        ).order_by('-created_at')
 
 
 class TransporterJobListView(generics.ListAPIView):
@@ -75,10 +78,12 @@ class JobPublicListView(generics.ListAPIView):
     serializer_class = TransportJobListSerializer
 
     def get_queryset(self):
-        queryset = TransportJob.objects.filter(
+        # Note, nombre d'avis et d'offres : calculés avec la liste, pas par
+        # ligne (voir requetes_listes.py).
+        queryset = trajets_pour_liste(TransportJob.objects.filter(
             status=TransportJob.Status.PUBLISHED,
             scheduled_time__gte=timezone.now()
-        ).select_related('owner').prefetch_related('offers').order_by('-created_at')
+        )).order_by('-created_at')
 
         # Canal classique fermé : on ne garde que les trajets retour, donc plus
         # aucune demande classique (liste vide, pas d'erreur).

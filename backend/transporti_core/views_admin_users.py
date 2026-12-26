@@ -162,7 +162,10 @@ class AdminUserResetPasswordView(APIView):
         try:
             from notifications.emails import send_password_reset_notification
             email_sent = send_password_reset_notification(user, temp_password)
-        except Exception:
+        except Exception as exc:
+            logger.error(
+                'ADMIN_PASSWORD_RESET_EMAIL_FAILED: user_id=%s error=%s', user.id, type(exc).__name__,
+            )
             email_sent = False
 
         # S1: Only return temp password in DEBUG mode for security
@@ -244,7 +247,7 @@ class AdminUserDetailView(APIView):
                 for r in reviews
             ]
         except Exception:
-            pass
+            logger.exception('ADMIN_USER_REVIEWS_FAILED: user_id=%s', user.id)
 
         return Response({
             **user_data,

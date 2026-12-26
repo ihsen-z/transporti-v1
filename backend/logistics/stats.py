@@ -5,6 +5,7 @@ Every figure shown to a transporter anywhere in the product MUST come from
 `get_transporter_stats()` below, whose formulas are contractually defined in
 `docs/DICTIONNAIRE_KPI.md` (K1–K11). Frontends must never recompute these.
 """
+from django.core.exceptions import ObjectDoesNotExist
 from decimal import Decimal
 
 from django.db.models import Sum, Avg
@@ -86,7 +87,7 @@ def get_transporter_stats(user) -> dict:
     try:
         if getattr(user.profile, 'avatar', None):
             filled += 1
-    except Exception:
+    except ObjectDoesNotExist:
         pass
     try:
         tp = user.trust_profile
@@ -96,7 +97,7 @@ def get_transporter_stats(user) -> dict:
             filled += 1
         if tp.vehicle_photos:
             filled += 1
-    except Exception:
+    except ObjectDoesNotExist:
         pass
     profile_completion = round(filled / 4 * 100)
 
@@ -104,7 +105,7 @@ def get_transporter_stats(user) -> dict:
     verification_status = 'UNVERIFIED'
     try:
         verification_status = user.trust_profile.verification_status
-    except Exception:
+    except ObjectDoesNotExist:
         pass
 
     # K12 (pivot) — remplissage : dans quelle mesure le transporteur transforme

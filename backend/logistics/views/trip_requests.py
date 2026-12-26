@@ -7,6 +7,9 @@ Transporter (trip owner) → accepts / rejects / counters.
 Acceptance closes the trip (D12 unitaire) and enters the D3 payment flow at
 the RETURN_TRIP commission rate (D13, 8%).
 """
+import logging
+from functools import partial
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -17,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from users.permissions import RequireRole
+from ..verrous import verrouiller_demande
 from ..models import TransportJob, Offer, ReturnTripRequest
 from ..serializers import (
     ReturnTripRequestSerializer, ReturnTripRequestCreateSerializer,
@@ -28,13 +32,32 @@ from ..acceptance_messages import client_next_step, transporter_next_step
 from messaging.system_messages import montant_lisible
 
 
+logger = logging.getLogger('transporti')
+
+
 def _notify(user, notif_type, title, message, metadata=None):
+    """Notifie sans jamais faire échouer l'action : l'échec est journalisé."""
     try:
         from notifications.services import notify
         notify(user=user, notification_type=notif_type, title=title,
                message=message, metadata=metadata or {})
     except Exception:
-        pass
+        logger.exception(
+            'TRIP_REQUEST_NOTIFICATION_FAILED: type=%s user_id=%s',
+            notif_type, getattr(user, 'id', None),
+        )
+
+
+def _notify_apres_commit(user, notif_type, title, message, metadata=None):
+    """Même notification, envoyée APRÈS l'enregistrement de la transaction.
+
+    Dans une vue qui tient la mission verrouillée, la notification (et son
+    push, jusqu'à 10 s par appareil) ne doit ni retenir le verrou, ni partir
+    pour une action finalement annulée. Hors transaction, elle part tout de
+    suite. Les textes sont déjà calculés ici : rien ne dépend d'un état
+    ultérieur.
+    """
+    transaction.on_commit(partial(_notify, user, notif_type, title, message, metadata))
 
 
 class JobTripRequestsView(APIView):
@@ -181,8 +204,9 @@ def reject_other_requests(job, keep_id):
         status=ReturnTripRequest.Status.REJECTED,
         response_message='Le trajet a été réservé par un autre client.',
     )
+    # Les perdants sont prévenus une fois la réservation enregistrée.
     for other in others:
-        _notify(
+        _notify_apres_commit(
             other.client, 'TRIP_REQUEST_REJECTED',
             'Trajet plus disponible',
             'Le trajet retour a été réservé par un autre client.',
@@ -247,14 +271,32 @@ def _accept_request(request_obj, client_total):
     reject_other_requests(job, keep_id=request_obj.id)
 
     # Conversation : les participants sont resynchronisés depuis la demande
-    # ACCEPTED (messaging.services.sync_conversation_participants).
+    # ACCEPTED (messaging.services.sync_conversation_participants). Elle fait
+    # partie de l'état de la mission, donc de la transaction ; la fonction
+    # ouvre son propre point de sauvegarde, un échec ne casse pas le reste.
     try:
-        from messaging.services import get_or_create_conversation, send_system_message
+        from messaging.services import get_or_create_conversation
         get_or_create_conversation(job)
-        from messaging.system_messages import (
-            etape_suivante, libelle_paiement, montant_lisible,
-        )
-        methode = request_obj.payment_method
+    except Exception:
+        logger.exception('REQUEST_ACCEPTED_CONVERSATION_FAILED: job_id=%s', job.id)
+
+    # Le message d'annonce, lui, part après l'enregistrement.
+    transaction.on_commit(
+        partial(_annoncer_acceptation, job, total, request_obj.payment_method)
+    )
+
+    return offer, None
+
+
+def _annoncer_acceptation(job, total, methode):
+    """Écrit dans la conversation que la demande est acceptée.
+
+    Appelée après l'enregistrement. Un échec ici ne remet pas l'acceptation
+    en cause : il est journalisé, pas propagé.
+    """
+    try:
+        from messaging.services import send_system_message
+        from messaging.system_messages import etape_suivante, libelle_paiement
         send_system_message(
             job,
             f"Demande acceptée — Trajet retour réservé.\n"
@@ -265,9 +307,7 @@ def _accept_request(request_obj, client_total):
             params={'amount': str(total)},
         )
     except Exception:
-        pass
-
-    return offer, None
+        logger.exception('REQUEST_ACCEPTED_MESSAGE_FAILED: job_id=%s', job.id)
 
 
 class TripRequestRespondView(APIView):
@@ -281,10 +321,8 @@ class TripRequestRespondView(APIView):
 
     @transaction.atomic
     def post(self, request, request_id):
-        trip_request = get_object_or_404(
-            ReturnTripRequest.objects.select_for_update().select_related('job', 'client'),
-            id=request_id
-        )
+        # Mission verrouillée avant la demande (voir logistics/verrous.py).
+        trip_request = verrouiller_demande(request_id)
         if trip_request.job.owner_id != request.user.id:
             return Response(
                 {'error': "Vous n'êtes pas le propriétaire de ce trajet."},
@@ -311,7 +349,7 @@ class TripRequestRespondView(APIView):
             trip_request.status = ReturnTripRequest.Status.REJECTED
             trip_request.response_message = message
             trip_request.save()
-            _notify(
+            _notify_apres_commit(
                 trip_request.client, 'TRIP_REQUEST_REJECTED',
                 'Demande refusée',
                 'Le transporteur a refusé votre demande.' + (f' Motif : {message}' if message else ''),
@@ -341,7 +379,7 @@ class TripRequestRespondView(APIView):
             trip_request.counter_price = counter
             trip_request.response_message = message
             trip_request.save()
-            _notify(
+            _notify_apres_commit(
                 trip_request.client, 'TRIP_REQUEST_COUNTERED',
                 'Contre-proposition du transporteur',
                 f'Le transporteur propose {montant_lisible(counter)} TND.' + (f' « {message} »' if message else ''),
@@ -357,7 +395,7 @@ class TripRequestRespondView(APIView):
             if error:
                 return error
             trip_request.job.refresh_from_db()
-            _notify(
+            _notify_apres_commit(
                 trip_request.client, 'TRIP_REQUEST_ACCEPTED',
                 'Demande acceptée !',
                 f'Le transporteur a accepté votre demande ({montant_lisible(trip_request.proposed_price)} TND). '
@@ -392,10 +430,8 @@ class TripRequestAcceptCounterView(APIView):
 
     @transaction.atomic
     def post(self, request, request_id):
-        trip_request = get_object_or_404(
-            ReturnTripRequest.objects.select_for_update().select_related('job', 'client'),
-            id=request_id
-        )
+        # Mission verrouillée avant la demande (voir logistics/verrous.py).
+        trip_request = verrouiller_demande(request_id)
         if trip_request.client_id != request.user.id:
             return Response({'error': "Cette demande ne vous appartient pas."}, status=status.HTTP_403_FORBIDDEN)
         if trip_request.status != ReturnTripRequest.Status.COUNTERED or trip_request.counter_price is None:
@@ -416,7 +452,7 @@ class TripRequestAcceptCounterView(APIView):
             return error
         trip_request.job.refresh_from_db()
 
-        _notify(
+        _notify_apres_commit(
             trip_request.job.owner, 'TRIP_REQUEST_ACCEPTED',
             'Contre-proposition acceptée',
             f'Le client a accepté votre contre-proposition ({montant_lisible(trip_request.counter_price)} TND).',

@@ -5,6 +5,10 @@ from ..models import TransportJob
 from ..noms import nom_abrege
 from ..address_privacy import ExactAddressesAfterAgreementMixin
 
+# « Pas encore calculé » : None ne convient pas, c'est une réponse valable
+# (aucun avis, économie inconnue) qu'il ne faut pas recalculer à chaque champ.
+_ABSENT = object()
+
 
 class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
                                 serializers.ModelSerializer):
@@ -48,25 +52,30 @@ class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
     def get_owner_name(self, obj) -> str:
         return nom_abrege(obj.owner)
 
+    # Les trois champs suivants lisent la valeur posée par
+    # `requetes_listes.trajets_pour_liste` quand la vue est passée par là :
+    # une liste ne doit pas payer une requête par ligne. Le calcul direct ne
+    # sert qu'aux appels isolés (un trajet seul, une vue non préparée).
+
     def get_offer_count(self, obj) -> int:
-        return obj.offers.filter(status='PENDING').count()
+        value = getattr(obj, '_offer_count', _ABSENT)
+        if value is _ABSENT:
+            value = obj.offers.filter(status='PENDING').count()
+        return int(value)
 
     def get_owner_rating(self, obj) -> float | None:
-        """Average rating received by the trip owner, None if never rated.
-
-        Reads the `_owner_rating` annotation when the view provided one
-        (return-trip matching does), and only falls back to a per-row query
-        otherwise — a list endpoint must not pay an aggregate per item.
-        """
-        value = getattr(obj, '_owner_rating', None)
-        if value is None:
+        """Average rating received by the trip owner, None if never rated."""
+        # Un propriétaire sans avis a une note annotée à None : c'est une
+        # réponse, pas une absence — d'où la sentinelle plutôt que None.
+        value = getattr(obj, '_owner_rating', _ABSENT)
+        if value is _ABSENT:
             from django.db.models import Avg
             value = obj.owner.reviews_received.aggregate(v=Avg('rating'))['v']
         return round(float(value), 2) if value is not None else None
 
     def get_owner_review_count(self, obj) -> int:
-        value = getattr(obj, '_owner_review_count', None)
-        if value is None:
+        value = getattr(obj, '_owner_review_count', _ABSENT)
+        if value is _ABSENT:
             value = obj.owner.reviews_received.count()
         return int(value)
 
@@ -87,7 +96,30 @@ class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
         avant d'appeler `estimate_price`, qui n'accepte que des coordonnees.
         Sans cette resolution, l'economie serait toujours absente sur
         exactement les trajets qu'elle doit valoriser.
+
+        Le resultat est garde sur l'objet : `estimated_savings` et
+        `savings_basis` le demandent trois fois pour la meme ligne.
         """
+        prix = getattr(obj, '_prix_dedie', _ABSENT)
+        if prix is _ABSENT:
+            prix = obj._prix_dedie = self._calculer_prix_dedie(obj)
+        return prix
+
+    def _grille(self, job_type):
+        """Grille tarifaire, lue une fois par type et par liste serialisee.
+
+        Dans une liste, ce serialiseur est le meme objet pour toutes les
+        lignes : la grille est donc lue une fois par page, pas par trajet.
+        """
+        from ..pricing import get_pricing_grid
+
+        if not hasattr(self, '_grilles'):
+            self._grilles = {}
+        if job_type not in self._grilles:
+            self._grilles[job_type] = get_pricing_grid(job_type)
+        return self._grilles[job_type]
+
+    def _calculer_prix_dedie(self, obj):
         from ..pricing import estimate_price, GOVERNORATE_CENTROIDS
 
         depart = (obj.pickup_lat, obj.pickup_lng)
@@ -104,6 +136,7 @@ class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
             pickup_lat=depart[0], pickup_lng=depart[1],
             dropoff_lat=arrivee[0], dropoff_lng=arrivee[1],
             job_type=obj.job_type,
+            grid=self._grille(obj.job_type),
         )
         # `estimate_price` signale ses echecs par un `grid_source` d'erreur
         # plutot que par une exception : on ne masque donc rien avec un

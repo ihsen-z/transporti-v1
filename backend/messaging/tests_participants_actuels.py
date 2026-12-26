@@ -19,6 +19,7 @@ from rest_framework.test import APITestCase
 from logistics.models import Offer, ReturnTripRequest, TransportJob
 from messaging.models import Conversation, Message
 from notifications.models import Notification
+from logistics.tests.aides_commit import ClientQuiEnregistre
 
 User = get_user_model()
 SANS_LIMITEUR = {'DEFAULT_THROTTLE_CLASSES': [], 'DEFAULT_THROTTLE_RATES': {}}
@@ -38,6 +39,9 @@ def _offer(job, transporter, status='ACCEPTED'):
 
 @override_settings(REST_FRAMEWORK=SANS_LIMITEUR)
 class ParticipantsActuelsTests(APITestCase):
+    # Les messages d'annulation partent après l'enregistrement : ce client les
+    # joue à la fin de chaque requête, comme en production.
+    client_class = ClientQuiEnregistre
 
     def setUp(self):
         cache.clear()

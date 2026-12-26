@@ -23,6 +23,7 @@ from logistics.models import TransportJob, Offer, ReturnTripRequest
 from trust.models import TrustProfile, VerificationStatus
 from payments.models import Booking
 from notifications.models import Notification
+from logistics.tests.aides_commit import ClientQuiEnregistre
 
 User = get_user_model()
 
@@ -32,6 +33,10 @@ User = get_user_model()
     PAYMENT_GATEWAY='SANDBOX',
 )
 class TripRequestTestBase(APITestCase):
+    # Les notifications partent après l'enregistrement : ce client les joue à
+    # la fin de chaque requête, comme en production (voir aides_commit.py).
+    client_class = ClientQuiEnregistre
+
     def setUp(self):
         self.client_user = User.objects.create_user(
             username='tr_client', email='trclient@test.tn',

@@ -1,4 +1,5 @@
 """Dépôt, acceptation et retrait d'une offre."""
+import logging
 from rest_framework import serializers
 from ..models import TransportJob, Offer
 from payments.online import (
@@ -6,6 +7,9 @@ from payments.online import (
     default_payment_method,
     online_payment_enabled,
 )
+
+
+logger = logging.getLogger('transporti')
 
 
 class OfferCreateSerializer(serializers.ModelSerializer):
@@ -98,15 +102,18 @@ class OfferCreateSerializer(serializers.ModelSerializer):
         try:
             from notifications.emails import notify_offer_received
             notify_offer_received(job, offer)
-        except Exception:
-            pass  # Email failure must never block business logic
+        except Exception as exc:
+            # Email failure must never block business logic
+            logger.error(
+                'OFFER_RECEIVED_EMAIL_FAILED: offer_id=%s error=%s', offer.id, type(exc).__name__,
+            )
 
         # DB notification (P0 Fix)
         try:
             from notifications.services import notify_offer_received as db_notify_offer
             db_notify_offer(job, offer)
         except Exception:
-            pass
+            logger.exception('OFFER_RECEIVED_NOTIFICATION_FAILED: offer_id=%s', offer.id)
 
         return offer
 

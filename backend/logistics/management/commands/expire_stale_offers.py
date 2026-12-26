@@ -78,7 +78,8 @@ class Command(BaseCommand):
                     category="JOB",
                 )
         except Exception:
-            pass  # Notification failure must never block maintenance
+            # Notification failure must never block maintenance
+            logger.exception('OFFER_EXPIRY_NOTIFICATION_FAILED: expired=%s', updated)
 
         self.stdout.write(
             self.style.SUCCESS(

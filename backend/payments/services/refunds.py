@@ -119,6 +119,6 @@ def refund_escrow(job: TransportJob, reason: str = "") -> 'EscrowTransaction | N
         from notifications.services import notify_escrow_refunded
         notify_escrow_refunded(escrow)
     except Exception:
-        pass
+        logger.exception('ESCROW_REFUND_NOTIFICATION_FAILED: escrow_id=%s', escrow.id)
 
     return escrow

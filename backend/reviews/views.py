@@ -1,3 +1,4 @@
+import logging
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -6,6 +7,9 @@ from django.contrib.auth import get_user_model
 from .models import Review
 from .serializers import ReviewCreateSerializer, ReviewListSerializer, AdminReviewSerializer
 from users.permissions import IsOwnerOrReadOnly, RequireRole
+
+
+logger = logging.getLogger('transporti')
 
 User = get_user_model()
 
@@ -26,7 +30,7 @@ class ReviewCreateView(generics.CreateAPIView):
             from notifications.services import notify_review_received
             notify_review_received(review)
         except Exception:
-            pass
+            logger.exception('REVIEW_NOTIFICATION_FAILED: review_id=%s', review.id)
 
 
 class ReviewListView(generics.ListAPIView):

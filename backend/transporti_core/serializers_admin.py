@@ -2,6 +2,7 @@
 Admin Serializers — Transporti V1
 Sprint 2: Dedicated serializers for admin panel endpoints.
 """
+from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Sum
 from rest_framework import serializers
 from logistics.models import TransportJob, Offer
@@ -151,14 +152,14 @@ class AdminUserSerializer(serializers.ModelSerializer):
             trust = obj.trust_profile
             if trust.verification_status == 'PENDING':
                 return 'PENDING_VERIFICATION'
-        except Exception:
+        except ObjectDoesNotExist:
             pass
         return 'ACTIVE'
 
     def get_trustScore(self, obj):
         try:
             return obj.trust_profile.trust_score
-        except Exception:
+        except ObjectDoesNotExist:
             return 50
 
     def get_trustLevel(self, obj) -> str:
@@ -172,7 +173,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
             if score >= 70:
                 return 'TRUSTED'
             return 'NEW'
-        except Exception:
+        except ObjectDoesNotExist:
             return 'NEW'
 
     def get_jobsCompleted(self, obj) -> int:
