@@ -240,11 +240,37 @@ jobs:
         E2E_BACKEND_REQUIS: "1"
 
     # Le journal du serveur explique un parcours rouge (500, 403...).
+    # On affiche les requêtes qui écrivent et celles qui échouent : la fin du
+    # journal seule ne montrait que les dernières lectures.
     - name: Journal du serveur des parcours
       if: always()
       continue-on-error: true
       run: |
-        tail -n 150 "$RUNNER_TEMP/serveur-parcours.log" || echo "Aucun journal, le serveur n'a pas été lancé."
+        journal="$RUNNER_TEMP/serveur-parcours.log"
+        if [ ! -f "$journal" ]; then
+          echo "Aucun journal, le serveur n'a pas été lancé."
+          exit 0
+        fi
+        echo "--- Écritures et réponses en erreur ---"
+        grep -E 'django\.server.*"(POST|PUT|PATCH|DELETE) |django\.server.*" [45][0-9][0-9] |Traceback|Error' "$journal" | tail -n 200 || true
+        echo "--- Fin du journal ---"
+        tail -n 60 "$journal"
+
+    # Traces des parcours (état de la page au moment de l'échec) et journal
+    # complet du serveur, téléchargeables depuis la page de l'exécution. Sans
+    # elles, un parcours rouge ne peut pas être diagnostiqué. Données de
+    # démonstration uniquement (comptes créés par seed_test_data).
+    - name: Conserver les traces des parcours
+      if: always()
+      continue-on-error: true
+      uses: actions/upload-artifact@v4
+      with:
+        name: traces-parcours
+        path: |
+          frontend/test-results/
+          ${{ runner.temp }}/serveur-parcours.log
+        if-no-files-found: ignore
+        retention-days: 7
 
     - name: Check bundle size
       if: success()
