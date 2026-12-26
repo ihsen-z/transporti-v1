@@ -1,6 +1,11 @@
 """Profil public d'un transporteur."""
+import logging
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 from ..models import TransportJob, Offer
+
+
+logger = logging.getLogger('transporti')
 
 
 class TransporterProfileSerializer(serializers.ModelSerializer):
@@ -112,7 +117,7 @@ class TransporterProfileSerializer(serializers.ModelSerializer):
         """Bio from user Profile (UX-T5)."""
         try:
             return obj.user.profile.bio or ''
-        except Exception:
+        except ObjectDoesNotExist:
             return ''
 
     def get_avatar_url(self, obj) -> str:
@@ -126,8 +131,10 @@ class TransporterProfileSerializer(serializers.ModelSerializer):
                 return profile.avatar.url
             if profile.avatar_url:
                 return profile.avatar_url
+        except ObjectDoesNotExist:
+            pass  # pas de profil : cas normal, rien à signaler
         except Exception:
-            pass
+            logger.exception('TRANSPORTER_AVATAR_URL_FAILED: trust_profile_id=%s', obj.id)
         return ''
 
     def get_rating(self, obj) -> float:
@@ -154,6 +161,7 @@ class TransporterProfileSerializer(serializers.ModelSerializer):
             result = compute_transporter_trust_score(obj)
             return result['score']
         except Exception:
+            logger.exception('TRUST_SCORE_COMPUTE_FAILED: trust_profile_id=%s', obj.id)
             return obj.trust_score  # fallback to cached DB field
 
     def get_return_trips_completed(self, obj) -> int:
@@ -165,6 +173,7 @@ class TransporterProfileSerializer(serializers.ModelSerializer):
                 status='COMPLETED'
             ).count()
         except Exception:
+            logger.exception('RETURN_TRIPS_COUNT_FAILED: trust_profile_id=%s', obj.id)
             return 0
 
     def get_active_return_trips(self, obj) -> int:
@@ -176,4 +185,5 @@ class TransporterProfileSerializer(serializers.ModelSerializer):
                 status='PUBLISHED'
             ).count()
         except Exception:
+            logger.exception('ACTIVE_RETURN_TRIPS_COUNT_FAILED: trust_profile_id=%s', obj.id)
             return 0

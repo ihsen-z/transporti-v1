@@ -33,7 +33,7 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {
-            "context": "build-and-test (18.x)",
+            "context": "build-and-test (20.x)",
             "integration_id": 15368
           },
           {

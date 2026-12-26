@@ -1,10 +1,13 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { Loader2, AlertCircle, Unlock, RotateCcw, X } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { type AdminPayment } from "@/lib/services/types";
+import { Modal } from "@/components/ui/Modal";
+import { useI18n } from "@/lib/i18n/useAppI18n";
 
 interface EscrowActionModalProps {
   escrowModal: {
@@ -30,11 +33,22 @@ export default function EscrowActionModal({
   escrowLoading,
   handleEscrowAction,
 }: EscrowActionModalProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
+  const { t } = useI18n();
   return (
     <>
       {escrowModal.open && escrowModal.payment && (
-        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/50">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-neutral-200 dark:border-neutral-700">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-titre`}
+          onClose={closeEscrowModal}
+          closeDisabled={escrowLoading}
+          size="md"
+          panelClassName="dark:bg-[#1e293b] border border-neutral-200 dark:border-neutral-700"
+        >
+          <>
             {/* Modal Header */}
             <div
               className={`px-6 py-4 ${escrowModal.type === "release" ? "bg-green-50 dark:bg-green-900/20" : "bg-error-50 dark:bg-red-900/20"}`}
@@ -51,7 +65,10 @@ export default function EscrowActionModal({
                     </div>
                   )}
                   <div>
-                    <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white">
+                    <h3
+                      id={`${uid}-titre`}
+                      className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white"
+                    >
                       {escrowModal.type === "release"
                         ? "Libérer l'Escrow"
                         : "Rembourser l'Escrow"}
@@ -63,7 +80,10 @@ export default function EscrowActionModal({
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={closeEscrowModal}
+                  disabled={escrowLoading}
+                  aria-label={t.common.close}
                   className="p-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
                 >
                   <X className="w-5 h-5 text-neutral-500" />
@@ -103,10 +123,14 @@ export default function EscrowActionModal({
 
               {/* Reason field */}
               <div>
-                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+                <label
+                  htmlFor={`${uid}-raison`}
+                  className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                >
                   Raison <span className="text-error-500">*</span>
                 </label>
                 <textarea
+                  id={`${uid}-raison`}
                   value={escrowReason}
                   onChange={(e) => setEscrowReason(e.target.value)}
                   placeholder={
@@ -154,8 +178,8 @@ export default function EscrowActionModal({
                   : "Confirmer le remboursement"}
               </button>
             </div>
-          </div>
-        </div>
+          </>
+        </Modal>
       )}
     </>
   );

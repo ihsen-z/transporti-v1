@@ -14,6 +14,7 @@ import {
 import { Txt } from '@/shared/ui/Txt';
 import { useOnBlue } from '@/shared/ui/SurfaceTone';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { Card } from '@/shared/ui/Card';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
@@ -105,6 +106,8 @@ export function NotificationBell() {
       >
         {list.isLoading ? (
           <SkeletonList />
+        ) : loadFailed(list) ? (
+          <LoadError testID="notifications-load-error" onRetry={() => void list.refetch()} />
         ) : (
           <FlatList
             data={items}

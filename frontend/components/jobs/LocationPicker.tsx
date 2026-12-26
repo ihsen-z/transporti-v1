@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useId } from "react";
 import {
   MapPin,
   Navigation,
@@ -36,6 +36,8 @@ interface GpsState {
 }
 
 export function LocationPicker({ data, onChange }: LocationPickerProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville } = useVilles();
   const { t } = useAppI18n();
 
@@ -265,10 +267,14 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
 
         <div className="flex flex-col gap-3">
           <div>
-            <label className="block text-sm text-neutral-600 mb-1">
+            <label
+              htmlFor={`${uid}-${target}-adresse`}
+              className="block text-sm text-neutral-600 mb-1"
+            >
               {t.jobsComponents.location.addressLabel}
             </label>
             <input
+              id={`${uid}-${target}-adresse`}
               type="text"
               value={data[addressField] || ""}
               onChange={(e) => handleChange(addressField, e.target.value)}
@@ -283,10 +289,14 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">
+              <label
+                htmlFor={`${uid}-${target}-gouvernorat`}
+                className="block text-xs text-neutral-500 mb-1"
+              >
                 {t.jobsComponents.location.governorate}
               </label>
               <select
+                id={`${uid}-${target}-gouvernorat`}
                 // `target` vaut "pickup" ou "dropoff" : un seul testid par
                 // role, construit, plutot que deux blocs dupliques.
                 data-testid={`demandes-nouvelle-${
@@ -305,10 +315,14 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">
+              <label
+                htmlFor={`${uid}-${target}-code-postal`}
+                className="block text-xs text-neutral-500 mb-1"
+              >
                 {t.jobsComponents.location.postalCode}
               </label>
               <input
+                id={`${uid}-${target}-code-postal`}
                 type="text"
                 value={data[postalField] || ""}
                 onChange={(e) => handleChange(postalField, e.target.value)}
@@ -324,7 +338,10 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
 
           {/* ========== ASTUCE DE LOCALISATION ========== */}
           <div className="border-t pt-3 mt-1">
-            <label className="block text-sm font-medium text-neutral-700 mb-2 flex items-center gap-1.5">
+            <label
+              htmlFor={`${uid}-${target}-repere`}
+              className="block text-sm font-medium text-neutral-700 mb-2 flex items-center gap-1.5"
+            >
               <Navigation className="w-4 h-4 text-brand-600" />
               {t.jobsComponents.location.hintLabel}
             </label>
@@ -347,6 +364,7 @@ export function LocationPicker({ data, onChange }: LocationPickerProps) {
             {/* Free-text hint input */}
             <div className="relative">
               <input
+                id={`${uid}-${target}-repere`}
                 type="text"
                 value={data[hintField] || ""}
                 onChange={(e) => handleChange(hintField, e.target.value)}

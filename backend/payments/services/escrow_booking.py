@@ -37,7 +37,7 @@ def activate_job_on_payment(escrow: EscrowTransaction) -> bool:
             code='PAYMENT_SECURED',
         )
     except Exception:
-        pass
+        logger.exception('PAYMENT_SECURED_MESSAGE_FAILED: job_id=%s', job.id)
 
     try:
         from notifications.services import notify
@@ -51,7 +51,7 @@ def activate_job_on_payment(escrow: EscrowTransaction) -> bool:
                 metadata={'job_id': job.id},
             )
     except Exception:
-        pass
+        logger.exception('PAYMENT_SECURED_NOTIFICATION_FAILED: job_id=%s', job.id)
 
     return True
 

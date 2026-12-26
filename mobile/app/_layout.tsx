@@ -14,6 +14,8 @@ import { useAuthStore } from '@/core/auth/authStore';
 import { fontsToLoad } from '@/shared/theme/typography';
 import { ToastHost } from '@/shared/ui/ToastHost';
 import { OfflineBanner } from '@/shared/ui/OfflineBanner';
+import { ServerWakeBanner } from '@/shared/ui/ServerWakeBanner';
+import { retryWakeIfUnreachable, wakeServer } from '@/core/api/serverWake';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { initObservability } from '@/core/observability';
 import { DeepLinkRouter } from '@/core/deeplink/DeepLinkRouter';
@@ -31,6 +33,17 @@ onlineManager.setEventListener((setOnline) => {
   return NetInfo.addEventListener((state) => {
     setOnline(!!state.isConnected);
   });
+});
+
+// Réveil du serveur, dès le chargement du module et sans rien attendre :
+// l'hébergement l'endort après une période sans visite, et son premier appel
+// met alors jusqu'à une minute (voir core/api/serverWake.ts). Le lancer ici
+// fait courir ce délai pendant le splash et la saisie des identifiants.
+void wakeServer();
+// Lancée hors réseau, la tentative échoue aussitôt : on la rejoue au retour
+// de la connexion, sans quoi le serveur resterait réputé injoignable.
+onlineManager.subscribe((online) => {
+  if (online) retryWakeIfUnreachable();
 });
 
 // Layout racine : providers globaux (React Query, safe area), init i18n,
@@ -105,6 +118,7 @@ export default function RootLayout() {
               à arbitrer et masquait la barre sur un appareil en mode sombre. */}
           <StatusBar style="dark" />
           <OfflineBanner />
+          <ServerWakeBanner />
           <DeepLinkRouter />
           <Stack key={langTick} screenOptions={{ headerShown: false }} />
           <ToastHost />

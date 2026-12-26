@@ -2,6 +2,7 @@ import { tokenService } from './tokenService';
 import { queryClient } from '@/core/api/queryClient';
 import { clearPersistedQueries } from '@/core/api/queryPersister';
 import { revokeRefreshToken } from './serverLogout';
+import { unregisterDevice } from '@/core/push/unregisterDevice';
 import { useAuthStore } from './authStore';
 
 // Tout est mocke : on teste le contrat de deconnexion, pas le stockage natif
@@ -16,6 +17,10 @@ jest.mock('./tokenService', () => ({
 
 jest.mock('./serverLogout', () => ({
   revokeRefreshToken: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('@/core/push/unregisterDevice', () => ({
+  unregisterDevice: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock('@/core/api/queryClient', () => ({
@@ -65,5 +70,31 @@ describe('logout : révocation serveur', () => {
     await useAuthStore.getState().logout();
     expect(useAuthStore.getState().status).toBe('unauthenticated');
     expect(clearTokens).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Sans désenregistrement, ce téléphone continue de recevoir les notifications
+// du compte qui vient de le quitter.
+describe('logout : désenregistrement du push', () => {
+  const unregister = unregisterDevice as jest.MockedFunction<typeof unregisterDevice>;
+
+  it('demande le désenregistrement avec le jeton d accès, AVANT d effacer la session', async () => {
+    await useAuthStore.getState().logout();
+
+    expect(unregister).toHaveBeenCalledWith('access-1');
+    const ordreAppel = unregister.mock.invocationCallOrder[0] ?? Infinity;
+    const ordreEffacement = clearTokens.mock.invocationCallOrder[0] ?? -Infinity;
+    expect(ordreAppel).toBeLessThan(ordreEffacement);
+    expect(useAuthStore.getState().status).toBe('unauthenticated');
+  });
+
+  it('se déconnecte quand même si le serveur ne répond jamais', async () => {
+    unregister.mockReturnValueOnce(new Promise(() => undefined));
+
+    await useAuthStore.getState().logout();
+
+    expect(clearTokens).toHaveBeenCalledTimes(1);
+    expect(clearCache).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().status).toBe('unauthenticated');
   });
 });

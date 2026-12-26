@@ -1,9 +1,11 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { type DisputeResolutionOutcome } from "@/lib/services/admin";
 import { DollarSign, Loader2 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 
 interface DisputeResolveModalProps {
   showResolveModal: boolean;
@@ -35,19 +37,37 @@ export default function DisputeResolveModal({
   confirmResolve,
   actionLoading,
 }: DisputeResolveModalProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   return (
     <>
       {showResolveModal && (
-        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
-            <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-titre`}
+          onClose={() => setShowResolveModal(false)}
+          closeDisabled={actionLoading}
+          size="md"
+          layer="over"
+          panelClassName="dark:bg-[#1e293b] border border-neutral-200 dark:border-neutral-700"
+        >
+          <div className="p-6">
+            <h3
+              id={`${uid}-titre`}
+              className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2"
+            >
               Résoudre le litige #{pendingActionId}
             </h3>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
+            <p
+              id={`${uid}-consigne`}
+              className="text-sm text-neutral-500 dark:text-neutral-400 mb-4"
+            >
               Décrivez la résolution. Le résultat sera enregistré dans
               l&apos;audit trail.
             </p>
             <textarea
+              aria-labelledby={`${uid}-consigne`}
               value={resolveNotes}
               onChange={(e) => setResolveNotes(e.target.value)}
               placeholder="Notes de résolution (min. 10 caractères)..."
@@ -57,10 +77,14 @@ export default function DisputeResolveModal({
 
             {/* L1 — financial outcome that drives the escrow movement */}
             <div className="mt-4">
-              <label className="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
+              <label
+                htmlFor={`${uid}-issue`}
+                className="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5"
+              >
                 Issue financière
               </label>
               <select
+                id={`${uid}-issue`}
                 value={resolveOutcome}
                 onChange={(e) =>
                   setResolveOutcome(e.target.value as DisputeResolutionOutcome)
@@ -92,10 +116,14 @@ export default function DisputeResolveModal({
 
               {resolveOutcome === "SPLIT" && (
                 <div className="mt-3">
-                  <label className="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
+                  <label
+                    htmlFor={`${uid}-remboursement`}
+                    className="block text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5"
+                  >
                     Part remboursée au client (TND)
                   </label>
                   <input
+                    id={`${uid}-remboursement`}
                     type="number"
                     min="0"
                     step="0.01"
@@ -136,7 +164,7 @@ export default function DisputeResolveModal({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );

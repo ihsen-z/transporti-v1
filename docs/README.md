@@ -10,7 +10,7 @@ tient à jour. Ce qui est dans `archive/` est daté et ne bouge plus.
 | [`ROADMAP.md`](./ROADMAP.md) | Où va le projet, dans quel ordre, et qui fait quoi |
 | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | La charte « Verre & Lumière » : couleurs, composants, mouvement, arabe |
 | [`DICTIONNAIRE_KPI.md`](./DICTIONNAIRE_KPI.md) | Définition de chaque chiffre affiché (cité par le code) |
-| [`BACKLOG.md`](./BACKLOG.md) | Historique des sprints de juillet 2026 ; remplacé par la feuille de route pour la suite |
+| [`PLAN_LANCEMENT_PILOTE.md`](./PLAN_LANCEMENT_PILOTE.md) | Le chemin le plus court et le moins cher vers un pilote de moins de 500 utilisateurs |
 
 ## `guides/` — comment faire
 
@@ -37,8 +37,9 @@ tient à jour. Ce qui est dans `archive/` est daté et ne bouge plus.
 
 ## `archive/` — audits, plans et rapports datés
 
-Vingt et un documents de juillet à octobre 2026 : audits (mobile, web,
-parcours transporteur), plans d'exécution, rapports de lots. Ils expliquent
+Documents de juillet à octobre 2026 : audits (mobile, web, parcours
+transporteur), plans d'exécution, rapports de lots, et l'ancien `BACKLOG.md`
+des sprints de juillet. Ils expliquent
 comment on est arrivé à l'état actuel ; **aucun ne décrit le travail à faire**.
 Quelques fichiers du code y renvoient encore pour justifier un choix.
 

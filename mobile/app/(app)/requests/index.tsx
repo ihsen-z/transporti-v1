@@ -11,6 +11,7 @@ import { AppHeader } from '@/shared/ui/AppHeader';
 import { Txt } from '@/shared/ui/Txt';
 import { Pill } from '@/shared/ui/Pill';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { Card } from '@/shared/ui/Card';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
@@ -80,6 +81,8 @@ export default function RequestsScreen() {
 
       {demandes.isLoading ? (
         <SkeletonList />
+      ) : loadFailed(demandes) ? (
+        <LoadError testID="requests-load-error" onRetry={() => void demandes.refetch()} />
       ) : (
         <FlatList
           data={liste}

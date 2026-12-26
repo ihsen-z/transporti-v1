@@ -1,4 +1,7 @@
 """Return trip views: creation by transporters and direct booking by clients."""
+import logging
+from functools import partial
+
 from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -64,6 +67,49 @@ class ReturnTripCreateView(generics.CreateAPIView):
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+logger = logging.getLogger('transporti')
+
+
+def _annoncer_reservation(job, offer, client, proposed_price, payment_method):
+    """Message de conversation, e-mail et notification d'une réservation directe.
+
+    Appelée après l'enregistrement : rien n'est annoncé si la réservation est
+    annulée, et un serveur d'e-mail lent ne retient plus le verrou du trajet.
+    Un échec ici est journalisé, jamais propagé.
+    """
+    try:
+        from messaging.services import send_system_message
+        from messaging.system_messages import (
+            etape_suivante, libelle_paiement, montant_lisible,
+        )
+        client_name = f"{client.first_name} {client.last_name}".strip()
+        send_system_message(
+            job,
+            f"Réservation directe — Trajet retour réservé !\n"
+            f"Client : {client_name}\n"
+            f"Montant proposé : {montant_lisible(proposed_price)} TND, "
+            f"{libelle_paiement(payment_method)}\n"
+            f"{etape_suivante(payment_method)}\n"
+            f"Vous pouvez désormais échanger librement.",
+            actor=client,
+            code=f'RETURN_TRIP_BOOKED_{payment_method}',
+            params={'name': client_name, 'amount': str(proposed_price)},
+        )
+    except Exception:
+        logger.exception('RETURN_TRIP_BOOKED_MESSAGE_FAILED: job_id=%s', job.id)
+
+    try:
+        from notifications.emails import notify_offer_accepted as email_notify
+        email_notify(offer)
+    except Exception:
+        logger.exception('RETURN_TRIP_BOOKED_EMAIL_FAILED: job_id=%s', job.id)
+
+    try:
+        from notifications.services import notify_offer_accepted as db_notify
+        db_notify(offer)
+    except Exception:
+        logger.exception('RETURN_TRIP_BOOKED_NOTIFICATION_FAILED: job_id=%s', job.id)
+
 
 class BookReturnTripView(APIView):
     """
@@ -77,7 +123,11 @@ class BookReturnTripView(APIView):
     def post(self, request, job_id):
         from payments.services import derive_net_from_total
 
-        job = get_object_or_404(TransportJob, id=job_id)
+        # Ligne verrouillée jusqu'à la fin de la transaction : deux clients qui
+        # réservent en même temps passent l'un après l'autre, et le second
+        # relit un trajet déjà MATCHED (refusé plus bas). Sans ce verrou, les
+        # deux recevaient une confirmation pour le même trajet.
+        job = get_object_or_404(TransportJob.objects.select_for_update(), id=job_id)
 
         # --- Validations ---
         if not job.is_return_trip:
@@ -125,13 +175,26 @@ class BookReturnTripView(APIView):
             )
 
         try:
-            from decimal import Decimal
+            from decimal import Decimal, InvalidOperation
             proposed_price = Decimal(str(proposed_price))
-            if proposed_price <= 0:
+            # « NaN » et « Infinity » sont des Decimal valides, pas des prix.
+            if not proposed_price.is_finite() or proposed_price <= 0:
                 raise ValueError()
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, InvalidOperation):
             return Response(
                 {'error': 'Le prix proposé doit être un nombre positif.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Réservation immédiate = personne ne valide le prix côté transporteur.
+        # Elle ne peut donc pas se faire en dessous du prix qu'il a annoncé
+        # (sinon n'importe qui bloquait un trajet pour 0,01 TND). Pour
+        # négocier, le client passe par une demande.
+        if job.price_tnd_min is not None and proposed_price < job.price_tnd_min:
+            return Response(
+                {'error': f'Le prix minimum de ce trajet est {job.price_tnd_min} TND. '
+                          'Pour proposer moins, envoyez une demande au transporteur.',
+                 'code': 'PRICE_BELOW_MINIMUM'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -177,7 +240,7 @@ class BookReturnTripView(APIView):
         # client d'une réservation directe ne voyait jamais son code de
         # livraison, et la mission ne pouvait pas être terminée.
         from ..models import ReturnTripRequest
-        ReturnTripRequest.objects.create(
+        demande = ReturnTripRequest.objects.create(
             job=job,
             client=request.user,
             description=(request.data.get('description') or 'Réservation directe')[:1000],
@@ -185,6 +248,11 @@ class BookReturnTripView(APIView):
             payment_method=payment_method,
             status=ReturnTripRequest.Status.ACCEPTED,
         )
+
+        # Le trajet est pris : les demandes encore en attente sont refusées et
+        # leurs auteurs prévenus, comme quand le transporteur accepte une demande.
+        from .trip_requests import reject_other_requests
+        reject_other_requests(job, keep_id=demande.id)
 
         # --- D3 (escrow strict): job becomes MATCHED, never IN_PROGRESS here.
         # DIGITAL → starts when the escrow is HELD (payments/initiate + verify).
@@ -195,7 +263,9 @@ class BookReturnTripView(APIView):
         # --- Booking contract (freezes price, rate, payment method) ---
         from payments.models import Booking
         from payments.services import get_commission_rate
-        Booking.objects.get_or_create(
+        # update_or_create : un contrat resté d'une réservation précédente
+        # (trajet republié) est remplacé, jamais réutilisé avec l'ancien prix.
+        Booking.objects.update_or_create(
             job=job,
             defaults={
                 'accepted_offer': offer,
@@ -206,42 +276,20 @@ class BookReturnTripView(APIView):
             }
         )
 
-        # --- Create conversation + system message ---
+        # --- Conversation : elle fait partie de l'état du trajet réservé, donc
+        # de la transaction. Participants synchronisés depuis la demande
+        # ACCEPTED ci-dessus. La fonction ouvre son propre point de sauvegarde :
+        # un échec ne casse pas la réservation.
         try:
-            from messaging.services import get_or_create_conversation, send_system_message
-            # Participants synchronisés depuis la demande ACCEPTED ci-dessus.
+            from messaging.services import get_or_create_conversation
             get_or_create_conversation(job)
-            client_name = f"{request.user.first_name} {request.user.last_name}".strip()
-            from messaging.system_messages import (
-                etape_suivante, libelle_paiement, montant_lisible,
-            )
-            send_system_message(
-                job,
-                f"Réservation directe — Trajet retour réservé !\n"
-                f"Client : {client_name}\n"
-                f"Montant proposé : {montant_lisible(proposed_price)} TND, "
-                f"{libelle_paiement(payment_method)}\n"
-                f"{etape_suivante(payment_method)}\n"
-                f"Vous pouvez désormais échanger librement.",
-                actor=request.user,
-                code=f'RETURN_TRIP_BOOKED_{payment_method}',
-                params={'name': client_name, 'amount': str(proposed_price)},
-            )
         except Exception:
-            pass  # Conversation failure must never block booking
+            logger.exception('RETURN_TRIP_BOOKED_CONVERSATION_FAILED: job_id=%s', job.id)
 
-        # --- Notify transporter ---
-        try:
-            from notifications.emails import notify_offer_accepted as email_notify
-            email_notify(offer)
-        except Exception:
-            pass
-
-        try:
-            from notifications.services import notify_offer_accepted as db_notify
-            db_notify(offer)
-        except Exception:
-            pass
+        # --- Message, e-mail et notification partent APRÈS l'enregistrement.
+        transaction.on_commit(partial(
+            _annoncer_reservation, job, offer, request.user, proposed_price, payment_method,
+        ))
 
         # --- Response ---
         response_data = {

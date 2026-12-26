@@ -1,7 +1,10 @@
 "use client";
 
+import { useId } from "react";
 import { type AdminUser } from "@/lib/services/types";
 import { Ban, CheckCircle, KeyRound, X } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { useI18n } from "@/lib/i18n/useAppI18n";
 
 // roleTabs moved inside component for i18n
 
@@ -30,6 +33,9 @@ export function ActionModal({
   onClose,
   loading,
 }: ActionModalProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
+  const { t } = useI18n();
   if (!action || !user) return null;
 
   const config = {
@@ -62,20 +68,36 @@ export function ActionModal({
   const c = config[action];
 
   return (
-    <div className="fixed inset-0 animate-overlay-in bg-black/40 flex items-center justify-center z-50">
-      <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-neutral-200 dark:border-neutral-700">
+    // `Modal` apporte le rôle, le nom accessible, Échap, le piège de focus et
+    // le retour du focus ; `bare` garde l'en-tête et le pied d'origine.
+    <Modal
+      open
+      bare
+      labelledBy={`${uid}-titre`}
+      onClose={onClose}
+      closeDisabled={loading}
+      size="md"
+      panelClassName="dark:bg-[#1e293b] border border-neutral-200 dark:border-neutral-700"
+    >
+      <>
         {/* Header */}
         <div className="flex items-center gap-3 p-6 border-b border-neutral-200 dark:border-neutral-700">
           <div className="p-2 bg-app dark:bg-neutral-800 rounded-chip">
             {c.icon}
           </div>
           <div className="flex-1">
-            <h3 className="font-bold text-lg text-neutral-900 dark:text-white">
+            <h3
+              id={`${uid}-titre`}
+              className="font-bold text-lg text-neutral-900 dark:text-white"
+            >
               {c.title}
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            disabled={loading}
+            aria-label={t.common.close}
             className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
           >
             <X className="w-5 h-5 text-neutral-400" />
@@ -90,10 +112,14 @@ export function ActionModal({
 
           {c.showReason && (
             <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+              <label
+                htmlFor={`${uid}-raison`}
+                className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              >
                 Raison (optionnel)
               </label>
               <textarea
+                id={`${uid}-raison`}
                 value={reason}
                 onChange={(e) => onReasonChange(e.target.value)}
                 rows={2}
@@ -128,7 +154,7 @@ export function ActionModal({
             )}
           </button>
         </div>
-      </div>
-    </div>
+      </>
+    </Modal>
   );
 }

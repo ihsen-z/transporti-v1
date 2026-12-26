@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback, useId } from "react";
 import { Camera, ImagePlus, X, Loader2 } from "lucide-react";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
 import { uploadPhoto } from "@/lib/services/media";
@@ -39,6 +39,8 @@ export function PhotoUploader({
   maxPhotos = 5,
 }: PhotoUploaderProps) {
   const { t } = useAppI18n();
+  // Identifiant du libellé : il nomme le groupe des boutons d'ajout.
+  const uid = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -209,13 +211,20 @@ export function PhotoUploader({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <label className="block text-sm font-medium text-neutral-700">
+    <div
+      role="group"
+      aria-labelledby={`${uid}-photos`}
+      className="flex flex-col gap-3"
+    >
+      <p
+        id={`${uid}-photos`}
+        className="block text-sm font-medium text-neutral-700"
+      >
         {interpolate(t.jobsComponents.photos.label, {
           n: photos.length,
           max: maxPhotos,
         })}
-      </label>
+      </p>
 
       {/* Action buttons */}
       <div className="flex gap-2">

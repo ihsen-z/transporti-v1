@@ -20,6 +20,7 @@ tout le lancement, qui se fait en especes seules. Toute autre base de calcul
 produirait deux chiffres divergents pour la meme realite, ce que le
 `DICTIONNAIRE_KPI.md` interdit explicitement.
 """
+from django.core.exceptions import ObjectDoesNotExist
 from decimal import Decimal
 
 from django.db.models import Sum, Count, Q
@@ -105,7 +106,7 @@ def underserved_corridors(transporter, limit: int = 3) -> list[dict]:
     """
     try:
         zones = transporter.trust_profile.service_areas or []
-    except Exception:
+    except ObjectDoesNotExist:
         zones = []
 
     if not zones:

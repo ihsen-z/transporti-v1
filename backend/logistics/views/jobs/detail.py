@@ -1,4 +1,5 @@
 """Détail d'une demande et journal de ses événements."""
+import logging
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -11,6 +12,9 @@ from ...position_sharing import record_position
 from ...participants import get_job_client, is_job_participant
 from ...serializers import TransportJobDetailSerializer
 from users.permissions import RequireRole
+
+
+logger = logging.getLogger('transporti')
 
 
 class JobDetailView(APIView):
@@ -115,7 +119,8 @@ class JobEventsView(APIView):
                 record_position(job, request.user, *coords,
                                 source=JobPosition.Source.MILESTONE)
             except Exception:
-                pass  # un jalon ne doit jamais échouer à cause de la position
+                # un jalon ne doit jamais échouer à cause de la position
+                logger.exception('MILESTONE_POSITION_FAILED: job_id=%s', job.id)
 
         # Tell the client where their goods are (best effort)
         try:
@@ -135,7 +140,7 @@ class JobEventsView(APIView):
                 metadata={'job_id': job.id, 'event': event, 'i18n': f'TRACKING_{event}'},
             )
         except Exception:
-            pass
+            logger.exception('MILESTONE_NOTIFICATION_FAILED: job_id=%s', job.id)
 
         return Response({
             'message': 'Étape enregistrée.',

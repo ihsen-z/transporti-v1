@@ -14,6 +14,7 @@ import { BackButton } from '@/shared/ui/BackButton';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { RouteUnavailable } from '@/shared/ui/RouteUnavailable';
+import { LoadError, loadFailed, routeMissing } from '@/shared/ui/LoadError';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { Txt } from '@/shared/ui/Txt';
 import { FavoriteButton } from '@/features/favorites/components/FavoriteButton';
@@ -55,8 +56,13 @@ export default function TransporterProfileScreen() {
     >
       {/* 7.6 — meme squelette perpetuel que sur mission/[id] quand
           l'identifiant ne mene nulle part. */}
-      {!valid || profile.isError ? (
+      {!valid || routeMissing(profile) ? (
         <RouteUnavailable />
+      ) : loadFailed(profile) ? (
+        <LoadError
+          testID="transporter-profile-load-error"
+          onRetry={() => void profile.refetch()}
+        />
       ) : profile.isLoading || !p ? (
         <SkeletonList />
       ) : (

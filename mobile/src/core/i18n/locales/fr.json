@@ -37,7 +37,13 @@
     "back": "Retour",
     "offline": "Hors ligne — les données affichées peuvent être périmées",
     "search_in_list": "Rechercher…",
-    "no_match": "Aucun résultat"
+    "no_match": "Aucun résultat",
+    "load_error": {
+      "title": "Chargement impossible",
+      "body": "Vérifiez votre connexion, puis réessayez."
+    },
+    "server_waking": "Le serveur se réveille, cela peut prendre jusqu'à une minute.",
+    "offline_action": "Vous êtes hors connexion. Rétablissez le réseau, puis réessayez."
   },
   "auth": {
     "login": {
@@ -58,7 +64,10 @@
       "submit": "Créer mon compte",
       "submitting": "Création…",
       "have_account": "Déjà un compte ?",
-      "login_link": "Se connecter"
+      "login_link": "Se connecter",
+      "legal_notice": "En créant un compte, vous acceptez les Conditions d'utilisation et la Politique de confidentialité.",
+      "legal_terms": "Lire les Conditions",
+      "legal_privacy": "Lire la Politique de confidentialité"
     },
     "forgot": {
       "title": "Mot de passe oublié",
@@ -427,7 +436,8 @@
       "optional_note": "Facultatif, mais c'est ce qui vous défend en cas de litige.",
       "permission_refused": "Accès à la caméra refusé. Autorisez-le pour joindre une preuve.",
       "camera_failed": "Impossible d'ouvrir la caméra. Réessayez.",
-      "upload_failed": "Photo non envoyée. Réessayez."
+      "upload_failed": "Photo non envoyée. Réessayez.",
+      "pending_note": "Photo prise, pas encore envoyée."
     },
     "detail": {
       "client": "Client : {{nom}}",
@@ -492,7 +502,8 @@
       "from": "De",
       "until": "À",
       "time_ph": "--:--",
-      "price_title": "Votre proposition"
+      "price_title": "Votre proposition",
+      "photos_retry": "Renvoyer les photos"
     },
     "errors": {
       "route_required": "Choisissez départ et arrivée.",
@@ -608,7 +619,8 @@
     "errors": {
       "locked": "Envoi impossible : conversation verrouillée.",
       "forbidden": "Vous ne participez pas à cette conversation.",
-      "network": "Connexion impossible. Réessayez."
+      "network": "Connexion impossible. Réessayez.",
+      "unknown": "Message non envoyé. Réessayez."
     },
     "send_a11y": "Envoyer le message"
   },
@@ -1120,6 +1132,10 @@
       "title": "Cette page n'est pas accessible",
       "subtitle": "Le lien que vous avez suivi ne mène nulle part. Il a peut-être expiré.",
       "back": "Retour"
+    },
+    "crash": {
+      "title": "Une erreur inattendue est survenue",
+      "subtitle": "L'application a rencontré un problème et n'a pas pu afficher cet écran. Vos données sont intactes."
     }
   },
   "refusals": {

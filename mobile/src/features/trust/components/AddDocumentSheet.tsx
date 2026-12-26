@@ -36,13 +36,11 @@ export function AddDocumentSheet({ visible, onClose }: Props) {
   }));
 
   const pickImage = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      setFormError(t('trust.errors.permission'));
-      return;
-    }
+    // Aucune permission à demander : le sélecteur de photos du système n'en
+    // exige pas (documentation Expo SDK 54). La demander faisait pire que rien :
+    // un refus bloquait l'envoi des pièces de vérification sans raison.
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       quality: 0.7,
     });
     if (res.canceled) return;

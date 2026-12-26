@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Modal } from "@/components/ui/Modal";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useToast } from "@/components/ui/Toast";
 import DataTable from "@/components/admin/DataTable";
 import StatusBadge from "@/components/admin/StatusBadge";
@@ -62,6 +64,14 @@ export default function AdminReviewsPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const { showToast } = useToast();
   const { t } = useI18n();
+  // Identifiants des titres : ils nomment le tiroir et la fenêtre.
+  const uid = useId();
+  // Tiroir de détail : Échap, piège de focus et retour du focus partagés
+  // avec `Modal`.
+  const tiroirRef = useDialogA11y<HTMLDivElement>({
+    open: selectedReview !== null,
+    onClose: () => setSelectedReview(null),
+  });
 
   const { data: allReviews, loading, error, refetch } = useAdminReviews();
 
@@ -380,13 +390,24 @@ export default function AdminReviewsPage() {
       {/* Detail Drawer */}
       {selectedReview && (
         <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex justify-end">
-          <div className="animate-slide-in-r bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl">
+          <div
+            ref={tiroirRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`${uid}-avis`}
+            className="animate-slide-in-r bg-surface dark:bg-[#1e293b] w-full max-w-lg h-full overflow-y-auto shadow-2xl"
+          >
             <div className="p-6 border-b border-line dark:border-neutral-700 flex items-center justify-between">
-              <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white">
+              <h2
+                id={`${uid}-avis`}
+                className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white"
+              >
                 Avis #{selectedReview.id}
               </h2>
               <button
+                type="button"
                 onClick={() => setSelectedReview(null)}
+                aria-label={t.common.close}
                 className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 text-xl"
               >
                 ×
@@ -535,20 +556,33 @@ export default function AdminReviewsPage() {
 
       {/* R1: Warn User Modal */}
       {warnModalOpen && warnTarget && (
-        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/50">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl p-6 w-full max-w-md mx-4 shadow-xl">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-avertir`}
+          onClose={() => setWarnModalOpen(false)}
+          closeDisabled={warnLoading}
+          size="md"
+          layer="over"
+          panelClassName="dark:bg-[#1e293b]"
+        >
+          <div className="p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5 text-orange-600" />
               </div>
               <div>
-                <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white">
+                <h3
+                  id={`${uid}-avertir`}
+                  className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white"
+                >
                   Avertir l&apos;utilisateur
                 </h3>
                 <p className="text-sm text-neutral-500">{warnTarget.email}</p>
               </div>
             </div>
             <textarea
+              aria-labelledby={`${uid}-avertir`}
               value={warnReason}
               onChange={(e) => setWarnReason(e.target.value)}
               placeholder="Raison de l'avertissement (obligatoire)..."
@@ -571,7 +605,7 @@ export default function AdminReviewsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

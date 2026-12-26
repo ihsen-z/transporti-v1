@@ -2,6 +2,7 @@ import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing } from '@/shared/theme';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useFlatInfiniteList } from '@/core/api/useFlatInfiniteList';
@@ -34,6 +35,8 @@ export function ReviewsPanel({ visible, onClose }: Props) {
     >
       {reviews.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
+      ) : loadFailed(reviews) ? (
+        <LoadError testID="reviews-load-error" onRetry={() => void reviews.refetch()} />
       ) : (
         <FlatList
           data={items}

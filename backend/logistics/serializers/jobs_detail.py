@@ -1,4 +1,5 @@
 """Détail complet d'une demande de transport."""
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 from django.utils import timezone
 from ..models import TransportJob
@@ -85,7 +86,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
             return None
         try:
             return obj.booking.delivery_pin
-        except Exception:
+        except ObjectDoesNotExist:
             return None
 
     def get_is_expired(self, obj) -> bool:
@@ -127,7 +128,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
         """DIGITAL/COD once a Booking exists (D3), null before acceptance."""
         try:
             return obj.booking.payment_method
-        except Exception:
+        except ObjectDoesNotExist:
             return None
 
     def get_commission_rate(self, obj) -> float:

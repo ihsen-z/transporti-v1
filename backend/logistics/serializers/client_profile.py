@@ -1,6 +1,11 @@
 """Profil d'un client."""
+import logging
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 from ..models import TransportJob, Offer
+
+
+logger = logging.getLogger('transporti')
 
 
 class ClientProfileUpdateSerializer(serializers.Serializer):
@@ -84,20 +89,22 @@ class ClientProfileSerializer(serializers.Serializer):
                 return profile.avatar.url
             if profile.avatar_url:
                 return profile.avatar_url
+        except ObjectDoesNotExist:
+            pass  # pas de profil : cas normal, rien à signaler
         except Exception:
-            pass
+            logger.exception('CLIENT_AVATAR_URL_FAILED: user_id=%s', obj.id)
         return ''
 
     def get_bio(self, obj) -> str:
         try:
             return obj.profile.bio or ''
-        except Exception:
+        except ObjectDoesNotExist:
             return ''
 
     def get_address_summary(self, obj) -> str:
         try:
             return obj.profile.address_summary or ''
-        except Exception:
+        except ObjectDoesNotExist:
             return ''
 
     def get_total_jobs_posted(self, obj) -> int:

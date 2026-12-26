@@ -31,6 +31,7 @@ import type { GoodsFilterValues } from '@/features/search/components/GoodsFilter
 import { TripResultCard } from '@/features/search/components/TripResultCard';
 import { SendRequestSheet } from '@/features/search/components/SendRequestSheet';
 import { SearchEmptyState } from '@/features/search/components/SearchEmptyState';
+import { LoadError } from '@/shared/ui/LoadError';
 import { ResultsMap } from '@/features/search/components/ResultsMap';
 import { CorridorAlertsPanel } from '@/features/search/components/CorridorAlertsPanel';
 import { useReturnTripMatch } from '@/features/search/api/useReturnTripMatch';
@@ -263,7 +264,13 @@ export default function SearchScreen() {
           </View>
         }
         ListEmptyComponent={
-          showEmpty && lastParams ? (
+          // Une recherche en échec ne laissait RIEN à l'écran : ni résultat, ni
+          // message. La cliente relançait sans savoir si c'était vide ou cassé.
+          match.isError && lastParams ? (
+            <Card>
+              <LoadError testID="search-load-error" onRetry={() => onSearch(lastParams)} />
+            </Card>
+          ) : showEmpty && lastParams ? (
             <View key={rechercheNo} onLayout={revelerEtatVide}>
               <SearchEmptyState
                 params={lastParams}

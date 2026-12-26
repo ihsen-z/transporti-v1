@@ -4,8 +4,13 @@
 # collectstatic (MissingFileError sur une source map du paquet DRF) venait du
 # stockage « Manifest » de whitenoise, corrigé en passant à
 # CompressedStaticFilesStorage (transporti_core/settings.py, STORAGES).
-Django==5.2.9
-djangorestframework==3.16.1
+#
+# 25/12/2026 — correctifs de sécurité (audit) : Django 5.2.9 -> 5.2.20,
+# djangorestframework 3.16.1 -> 3.18.3, Pillow 12.0.0 -> 13.0.0.
+# Les trois failles élevées de DRF ne sont corrigées qu'à partir de 3.18.2.
+# Pillow 13 exige Python 3.11 ou plus (image Docker : 3.12, CI : 3.11).
+Django==5.2.20
+djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 django-cors-headers==4.9.0
 django-filter==25.2
@@ -13,12 +18,19 @@ dj-database-url==3.1.2
 django-storages[s3]==1.14.6
 psycopg2-binary==2.9.11
 drf-spectacular==0.29.0
-python-dotenv==1.2.1
-Pillow==12.0.0
+python-dotenv==1.2.4
+Pillow==13.0.0
 whitenoise==6.12.0
 redis==7.1.0
-requests==2.32.5
+requests==2.34.2
 markdown==3.10
-# Absents du venv de développement (non relevables) : bornes inchangées.
-daphne>=4.1.0
-sentry-sdk[django]>=2.0.0
+# 25/12/2026 — audit des dépendances (pip-audit, bloquant en CI) :
+# python-dotenv 1.2.1 -> 1.2.4 et requests 2.32.5 -> 2.34.2 (une faille
+# modérée chacun). daphne et sentry-sdk étaient de simples bornes « >= » :
+# chaque build prenait la dernière version, sans qu'aucun test l'ait vue.
+daphne==4.2.3
+# Dernière version 2.x, volontairement. sentry-sdk 3.x a retiré l'option
+# « send_default_pii » que passe settings.py (remplacée par « data_collection »,
+# qui collecte davantage par défaut) et l'extra « [django] » (le paquet de base
+# suffit). Monter en 3.x demande d'adapter settings.py d'abord.
+sentry-sdk==2.78.0

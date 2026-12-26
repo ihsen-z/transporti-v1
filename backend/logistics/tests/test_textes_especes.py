@@ -16,6 +16,7 @@ from rest_framework.test import APITestCase
 from logistics.acceptance_messages import client_next_step, transporter_next_step
 from logistics.models import Offer, ReturnTripRequest, TransportJob
 from notifications.models import Notification
+from logistics.tests.aides_commit import ClientQuiEnregistre
 from logistics.tests.aides_kyc import verify_transporter
 
 User = get_user_model()
@@ -34,6 +35,9 @@ class TextesParModeTests(SimpleTestCase):
 
 @override_settings(REST_FRAMEWORK=SANS_LIMITEUR, PAYMENT_GATEWAY='DISABLED')
 class AcceptationEnEspecesTests(APITestCase):
+    # Les notifications partent après l'enregistrement : ce client les joue à
+    # la fin de chaque requête, comme en production (voir aides_commit.py).
+    client_class = ClientQuiEnregistre
 
     def setUp(self):
         self.client_user = User.objects.create_user(

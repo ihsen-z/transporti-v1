@@ -1,5 +1,9 @@
+import logging
 from rest_framework import serializers
 from .models import EscrowTransaction, CommissionLedger
+
+
+logger = logging.getLogger('payments')
 
 
 class EscrowReleaseSerializer(serializers.Serializer):
@@ -54,6 +58,7 @@ class EscrowDetailSerializer(serializers.ModelSerializer):
             name = f"{owner.first_name} {owner.last_name}".strip()
             return name or owner.email
         except Exception:
+            logger.exception('ESCROW_CLIENT_NAME_FAILED: escrow_id=%s', getattr(obj, 'id', None))
             return '-'
 
     def get_transporter_name(self, obj) -> str:
@@ -69,6 +74,9 @@ class EscrowDetailSerializer(serializers.ModelSerializer):
                 return name or t.email
             return '-'
         except Exception:
+            logger.exception(
+                'ESCROW_TRANSPORTER_NAME_FAILED: escrow_id=%s', getattr(obj, 'id', None),
+            )
             return '-'
 
 

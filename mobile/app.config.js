@@ -21,7 +21,35 @@ const path = require('path');
 // identifiants publics : il peut être commité.
 const FICHIER_FIREBASE = './google-services.json';
 
+// Profils EAS dont le binaire sort de l'équipe : l'APK « pilote » remis aux
+// testeurs et le bundle envoyé à Google Play.
+const PROFILS_DIFFUSES = ['pilote', 'production'];
+
+/**
+ * Refuse de construire un binaire diffusé sans lien de confidentialité.
+ *
+ * Sans `EXPO_PUBLIC_PRIVACY_URL`, l'application retire d'elle-même le lien du
+ * profil et de l'inscription (voir src/core/env.ts) : le build réussit, et
+ * c'est Google qui refuse la fiche des jours plus tard. Mieux vaut échouer
+ * ici, en une seconde, avec la marche à suivre.
+ *
+ * Ne lève rien hors de ces profils : en développement et sous Jest,
+ * `EAS_BUILD_PROFILE` n'existe pas.
+ */
+function verifierPagesLegales(profil, urlConfidentialite) {
+  if (!PROFILS_DIFFUSES.includes(profil)) return;
+  if (/^https:\/\/\S+$/.test(urlConfidentialite ?? '')) return;
+  throw new Error(
+    `[transporti] Le profil EAS « ${profil} » exige EXPO_PUBLIC_PRIVACY_URL ` +
+      '(adresse https de la politique de confidentialité). Ajoutez-la au bloc ' +
+      '`env` de ce profil dans mobile/eas.json : sans elle, le lien disparaît ' +
+      "de l'application et Google Play refuse la fiche.",
+  );
+}
+
 module.exports = ({ config }) => {
+  verifierPagesLegales(process.env.EAS_BUILD_PROFILE, process.env.EXPO_PUBLIC_PRIVACY_URL);
+
   const apiKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? '';
   // Présent : le build l'embarque. Absent : le build reste valide, l'app
   // fonctionne sans push (même repli que la clé Google Maps).
@@ -62,3 +90,6 @@ module.exports = ({ config }) => {
     },
   };
 };
+
+// Exposée pour son test (src/core/appConfig.test.ts).
+module.exports.verifierPagesLegales = verifierPagesLegales;

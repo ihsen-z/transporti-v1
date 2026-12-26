@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import {
   Home,
   ArrowUpDown,
@@ -31,6 +31,8 @@ const HELPER_OPTIONS = [1, 2, 3, 4];
 /* -------------------------------------------------------------------------- */
 
 export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
   const specs = data.specifications || {};
 
@@ -78,10 +80,11 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Room count */}
           <div>
-            <label className="label mb-[7px]">
+            <label htmlFor={`${uid}-pieces`} className="label mb-[7px]">
               {t.jobsComponents.moving.roomCount}
             </label>
             <select
+              id={`${uid}-pieces`}
               value={specs.room_count || ""}
               onChange={(e) => update("room_count", e.target.value)}
               className="field focus:border-brand-600 transition-colors"
@@ -97,11 +100,12 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
 
           {/* Estimated volume */}
           <div>
-            <label className="label mb-[7px]">
+            <label htmlFor={`${uid}-volume`} className="label mb-[7px]">
               <Box className="inline w-4 h-4 me-1 text-neutral-500" />
               {t.jobsComponents.moving.volumeLabel}
             </label>
             <input
+              id={`${uid}-volume`}
               type="number"
               min="0"
               step="0.5"
@@ -133,10 +137,14 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
               {t.jobsComponents.moving.departure}
             </p>
             <div>
-              <label className="block text-xs font-medium text-neutral-600 mb-1">
+              <label
+                htmlFor={`${uid}-etage-depart`}
+                className="block text-xs font-medium text-neutral-600 mb-1"
+              >
                 {t.jobsComponents.moving.floor}
               </label>
               <input
+                id={`${uid}-etage-depart`}
                 type="number"
                 min="0"
                 max="30"
@@ -149,10 +157,14 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-neutral-600 mb-1">
+              <label
+                htmlFor={`${uid}-ascenseur-depart`}
+                className="block text-xs font-medium text-neutral-600 mb-1"
+              >
                 {t.jobsComponents.moving.elevator}
               </label>
               <select
+                id={`${uid}-ascenseur-depart`}
                 value={specs.elevator_departure || ""}
                 onChange={(e) => update("elevator_departure", e.target.value)}
                 className="field"
@@ -173,10 +185,14 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
               {t.jobsComponents.moving.arrival}
             </p>
             <div>
-              <label className="block text-xs font-medium text-neutral-600 mb-1">
+              <label
+                htmlFor={`${uid}-etage-arrivee`}
+                className="block text-xs font-medium text-neutral-600 mb-1"
+              >
                 {t.jobsComponents.moving.floor}
               </label>
               <input
+                id={`${uid}-etage-arrivee`}
                 type="number"
                 min="0"
                 max="30"
@@ -189,10 +205,14 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-neutral-600 mb-1">
+              <label
+                htmlFor={`${uid}-ascenseur-arrivee`}
+                className="block text-xs font-medium text-neutral-600 mb-1"
+              >
                 {t.jobsComponents.moving.elevator}
               </label>
               <select
+                id={`${uid}-ascenseur-arrivee`}
                 value={specs.elevator_arrival || ""}
                 onChange={(e) => update("elevator_arrival", e.target.value)}
                 className="field"
@@ -294,11 +314,16 @@ export function MovingDetailsForm({ data, onChange }: MovingDetailsFormProps) {
 
         {/* Helpers count */}
         <div className="mt-4">
-          <label className="label mb-[7px]">
+          {/* Rangée de boutons : le libellé nomme le groupe. */}
+          <p id={`${uid}-aides`} className="label mb-[7px]">
             <Users className="inline w-4 h-4 me-1 text-neutral-500" />
             {t.jobsComponents.moving.helpersLabel}
-          </label>
-          <div className="flex gap-2">
+          </p>
+          <div
+            role="group"
+            aria-labelledby={`${uid}-aides`}
+            className="flex gap-2"
+          >
             {HELPER_OPTIONS.map((n) => (
               <button
                 key={n}

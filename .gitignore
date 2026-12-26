@@ -82,3 +82,12 @@ graphify-out/cache/
 # Clé de compte de service Firebase (secret) : jamais dans le dépôt.
 *service-account*.json
 *firebase-adminsdk*.json
+
+# Outillage d'agents (compétences, règles) : propre à chaque poste, pas au produit.
+.agents/
+
+# Graphe de connaissances : on suit le graphe courant (graphify-out/graph.json),
+# pas ses instantanés datés ni les caches par dossier, qui se régénèrent.
+graphify-out/20*/
+backend/graphify-out/
+frontend/graphify-out/

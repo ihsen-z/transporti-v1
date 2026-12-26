@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
 import { Txt } from '@/shared/ui/Txt';
 import { colors, spacing, fontSize, radii, TOUCH_TARGET } from '@/shared/theme';
+import { Button } from '@/shared/ui/Button';
 import { PhotoUploadError, useUploadPhoto, type PhotoAsset } from '@/core/api/usePhotoUpload';
+import { PHOTO_PICK_QUALITY } from '@/core/api/uploadConfig';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 
 interface Props {
   /** URL rendue par `upload/photo/`, ou `null` tant qu'aucune preuve n'est jointe. */
@@ -29,6 +32,29 @@ export function DeliveryProofPicker({ photoUrl, onChange }: Props) {
   const { t } = useTranslation();
   const upload = useUploadPhoto();
   const [erreur, setErreur] = useState<string | null>(null);
+  // Photo prise mais pas encore arrivée au serveur. On la GARDE après un
+  // échec : sur le pas de la porte du client, en 3G, on ne refait pas la
+  // photo d'un colis déjà remis — on renvoie celle qu'on a.
+  const [enAttente, setEnAttente] = useState<PhotoAsset | null>(null);
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
+
+  const envoyer = async (fichier: PhotoAsset) => {
+    setErreur(null);
+    try {
+      const url = await upload.mutateAsync(fichier);
+      setEnAttente(null);
+      onChange(url);
+    } catch (err) {
+      setErreur(
+        err instanceof PhotoUploadError && err.serverMessage
+          ? err.serverMessage
+          : err instanceof PhotoUploadError && err.kind === 'network' && connexion
+            ? connexion
+            : t('missions.proof.upload_failed'),
+      );
+    }
+  };
 
   const photographier = async () => {
     setErreur(null);
@@ -40,7 +66,10 @@ export function DeliveryProofPicker({ photoUrl, onChange }: Props) {
         setErreur(t('missions.proof.permission_refused'));
         return;
       }
-      resultat = await ImagePicker.launchCameraAsync({ allowsEditing: false });
+      resultat = await ImagePicker.launchCameraAsync({
+        allowsEditing: false,
+        quality: PHOTO_PICK_QUALITY,
+      });
     } catch {
       // Toute API native déclenchée par un geste doit rendre sa panne visible :
       // un rejet avalé laisse un écran muet et se lit comme un bouton mort.
@@ -56,15 +85,8 @@ export function DeliveryProofPicker({ photoUrl, onChange }: Props) {
       fileName: asset.fileName ?? `preuve-${Date.now()}.jpg`,
       mimeType: asset.mimeType ?? 'image/jpeg',
     };
-    try {
-      onChange(await upload.mutateAsync(fichier));
-    } catch (err) {
-      setErreur(
-        err instanceof PhotoUploadError && err.serverMessage
-          ? err.serverMessage
-          : t('missions.proof.upload_failed'),
-      );
-    }
+    setEnAttente(fichier);
+    await envoyer(fichier);
   };
 
   return (
@@ -89,6 +111,45 @@ export function DeliveryProofPicker({ photoUrl, onChange }: Props) {
           >
             <Txt style={s.retirerTexte}>{t('missions.proof.remove')}</Txt>
           </Pressable>
+        </View>
+      ) : enAttente ? (
+        <View style={s.rangee}>
+          <Image
+            testID="mission-proof-pending"
+            source={{ uri: enAttente.uri }}
+            style={s.vignette}
+            accessibilityIgnoresInvertColors
+            accessible
+            accessibilityLabel={t('missions.proof.photo_alt')}
+          />
+          {upload.isPending ? (
+            <ActivityIndicator color={colors.brand[600]} />
+          ) : (
+            <View style={s.reprise}>
+              <Txt style={s.note}>{t('missions.proof.pending_note')}</Txt>
+              <View style={s.rangee}>
+                <Button
+                  testID="mission-proof-retry"
+                  label={t('common.retry')}
+                  onPress={() => void envoyer(enAttente)}
+                  variant="primary"
+                  size="sm"
+                />
+                <Pressable
+                  testID="mission-proof-discard"
+                  onPress={() => {
+                    setEnAttente(null);
+                    setErreur(null);
+                  }}
+                  style={s.retirer}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('missions.proof.remove')}
+                >
+                  <Txt style={s.retirerTexte}>{t('missions.proof.remove')}</Txt>
+                </Pressable>
+              </View>
+            </View>
+          )}
         </View>
       ) : (
         <Pressable
@@ -124,6 +185,7 @@ const s = StyleSheet.create({
   bloc: { gap: spacing.sm },
   titre: { fontSize: fontSize.md, fontWeight: '700', color: colors.neutral[700] },
   rangee: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  reprise: { flex: 1, gap: spacing.xs },
   vignette: {
     width: 72,
     height: 72,

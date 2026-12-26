@@ -19,6 +19,7 @@ from rest_framework.test import APITestCase
 from logistics.models import Offer, ReturnTripRequest, TransportJob
 from notifications.models import Notification
 from payments.models import Booking
+from logistics.tests.aides_commit import ClientQuiEnregistre
 from logistics.tests.aides_kyc import verify_transporter
 
 User = get_user_model()
@@ -65,6 +66,10 @@ class CanauxMixin:
 
 @override_settings(REST_FRAMEWORK={'DEFAULT_THROTTLE_CLASSES': [], 'DEFAULT_THROTTLE_RATES': {}})
 class NotificationsMissionDeuxCanauxTests(CanauxMixin, APITestCase):
+    # Les notifications partent après l'enregistrement : ce client les joue à
+    # la fin de chaque requête, comme en production (voir aides_commit.py).
+    client_class = ClientQuiEnregistre
+
     def setUp(self):
         self._users()
         self.client.force_authenticate(user=self.transporter)
@@ -96,6 +101,10 @@ class NotificationsMissionDeuxCanauxTests(CanauxMixin, APITestCase):
     def test_livraison_notifie_chacun_une_fois(self):
         def scenario(return_trip):
             job = self._mission(return_trip, 'IN_PROGRESS')
+            # Les notifications de livraison partent après l'enregistrement
+            # (transaction.on_commit) : le client de test de cette classe
+            # (ClientQuiEnregistre) les joue à la fin de la requête. Ne pas
+            # les rejouer à la main ici, elles partiraient deux fois.
             r = self.client.post(f'/api/jobs/{job.id}/complete/', {'pin': '1234'}, format='json')
             self.assertEqual(r.status_code, 200, r.data)
             self.assertEqual(self._types_pour(self.client_user, job), ['JOB_COMPLETED'])

@@ -9,6 +9,7 @@ Le calcul (flou, région, distance) vit dans `position.py`. Ici, les règles :
 """
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 from typing import Optional
 
@@ -17,6 +18,9 @@ from django.utils import timezone
 from .models import JobEvent, JobPosition, PositionRequest
 from .participants import get_job_client, get_job_transporter
 from .position import approximate
+
+
+logger = logging.getLogger('transporti')
 
 # Une demande par quart d'heure : le transporteur conduit.
 REQUEST_COOLDOWN = timedelta(minutes=15)
@@ -33,7 +37,7 @@ def _notify(user, title: str, message: str, metadata: dict) -> None:
         notify(user=user, notification_type='JOB_STARTED',
                title=title, message=message, metadata=metadata)
     except Exception:
-        pass
+        logger.exception('POSITION_NOTIFICATION_FAILED: user_id=%s', user.id)
 
 
 def open_request(job) -> Optional[PositionRequest]:

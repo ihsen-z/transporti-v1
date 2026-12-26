@@ -1,4 +1,5 @@
 """Miscellaneous views: favorites, cross-role dashboard metrics, price estimation."""
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -127,7 +128,7 @@ class FavoriteListView(APIView):
                     'total_jobs_completed': tp.total_jobs_completed,
                     'trust_score': tp.trust_score,
                 }
-            except Exception:
+            except ObjectDoesNotExist:
                 pass
 
             results.append({

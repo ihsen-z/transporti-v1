@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { TextField } from '@/shared/ui/TextField';
 import { Button } from '@/shared/ui/Button';
 import { FormMessage } from '@/shared/ui/FormMessage';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 import { spacing } from '@/shared/theme';
 import { useLogin } from '../api/useLogin';
 
@@ -24,6 +25,8 @@ type FormValues = z.infer<typeof schema>;
 export function LoginForm() {
   const { t } = useTranslation();
   const login = useLogin();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
 
   const {
     control,
@@ -43,6 +46,10 @@ export function LoginForm() {
   // Erreur serveur/réseau normalisée -> message i18n.
   const serverError = useMemo(() => {
     if (!login.error) return null;
+    // Serveur qui se réveille (ou appareil hors connexion) : ce n'est pas une
+    // panne, et surtout pas une faute de frappe. On le dit, pour que
+    // l'utilisateur patiente au lieu de retaper un mot de passe correct.
+    if (login.error.kind === 'network' && connexion) return connexion;
     const key =
       login.error.kind === 'invalid_credentials'
         ? 'auth.errors.invalid_credentials'
@@ -50,7 +57,7 @@ export function LoginForm() {
           ? 'auth.errors.locked'
           : 'auth.errors.network';
     return t(key);
-  }, [login.error, t]);
+  }, [login.error, t, connexion]);
 
   return (
     <View style={styles.form}>

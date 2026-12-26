@@ -1,4 +1,5 @@
 """Retour de la passerelle : notification, vérification, état."""
+import logging
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -9,6 +10,9 @@ from ..gateway import get_payment_gateway
 from ..online import online_payment_enabled
 from logistics.models import TransportJob
 from logistics.participants import get_paying_client, is_job_participant
+
+
+logger = logging.getLogger('payments')
 
 
 class PaymentWebhookView(APIView):
@@ -50,7 +54,7 @@ class PaymentWebhookView(APIView):
             try:
                 activate_job_on_payment(escrow)
             except Exception:
-                pass
+                logger.exception('PAYMENT_ACTIVATION_FAILED: escrow_id=%s', escrow.id)
             return Response({'status': 'escrow_held'})
         elif payment_status == 'failed' and escrow.status == EscrowTransaction.Status.INITIATED:
             escrow.status = EscrowTransaction.Status.FAILED
@@ -99,7 +103,7 @@ class VerifyPaymentView(APIView):
                 try:
                     activate_job_on_payment(escrow)
                 except Exception:
-                    pass
+                    logger.exception('PAYMENT_ACTIVATION_FAILED: escrow_id=%s', escrow.id)
             elif result.status == 'failed':
                 escrow.status = EscrowTransaction.Status.FAILED
                 escrow.save()

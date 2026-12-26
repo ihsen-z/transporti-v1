@@ -89,7 +89,9 @@ class Command(BaseCommand):
                         from notifications.services import notify_escrow_released
                         notify_escrow_released(escrow)
                     except Exception:
-                        pass
+                        logger.exception(
+                            'AUTO_RELEASE_NOTIFICATION_FAILED: escrow_id=%s', escrow.id,
+                        )
 
             except Exception as e:
                 error_count += 1

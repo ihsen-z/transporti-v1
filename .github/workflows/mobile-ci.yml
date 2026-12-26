@@ -64,6 +64,28 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
+    # INFORMATIF — décompte des failles connues des dépendances livrées
+    # (--omit=dev), écrit dans le résumé de l'exécution. Non bloquant :
+    # 1 critique et 14 élevées le 25/12/2026, dont axios, expo-router et zod
+    # en direct ; plusieurs correctifs demandent une montée majeure (Expo).
+    # À rendre bloquant ensuite : retirer « continue-on-error » et remplacer
+    # le script par « npm audit --omit=dev --audit-level=critical ».
+    - name: Audit des dépendances npm (informatif)
+      continue-on-error: true
+      run: |
+        npm audit --omit=dev --json > "$RUNNER_TEMP/npm-audit.json" || true
+        node -e '
+          const rapport = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+          const failles = (rapport.metadata || {}).vulnerabilities;
+          const titre = "## Audit npm : mobile (hors devDependencies)";
+          if (!failles) {
+            console.log([titre, "", "Rapport illisible : " + JSON.stringify(rapport).slice(0, 300)].join("\n"));
+          } else {
+            const lignes = ["critical", "high", "moderate", "low"].map((g) => "| " + g + " | " + failles[g] + " |");
+            console.log([titre, "", "| Gravité | Paquets |", "| --- | --- |", ...lignes, "", "Total : " + failles.total + " (contrôle non bloquant pour le moment)"].join("\n"));
+          }
+        ' "$RUNNER_TEMP/npm-audit.json" >> "$GITHUB_STEP_SUMMARY"
+
     - name: Check formatting (Prettier)
       run: npx prettier --check "**/*.{ts,tsx,json,md}"
       continue-on-error: true

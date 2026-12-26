@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { Card } from '@/shared/ui/Card';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { formatAmount } from '@/shared/format/money';
@@ -71,6 +72,8 @@ export function ClientWalletPanel({ visible, onClose }: Props) {
     >
       {portefeuille.isLoading ? (
         <ActivityIndicator style={styles.chargement} color={colors.brand[500]} />
+      ) : loadFailed(portefeuille) ? (
+        <LoadError testID="portefeuille-client-load-error" onRetry={() => void portefeuille.refetch()} />
       ) : (
         <FlatList
           data={d?.history ?? []}

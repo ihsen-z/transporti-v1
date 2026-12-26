@@ -6,11 +6,17 @@ on:
     paths:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
+      # render.yaml décrit le déploiement du serveur : une modification doit
+      # repasser par les contrôles.
+      - 'render.yaml'
   pull_request:
     branches: [ "master" ]
     paths:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
+      # render.yaml décrit le déploiement du serveur : une modification doit
+      # repasser par les contrôles.
+      - 'render.yaml'
 
 concurrency:
   group: backend-${{ github.ref }}
@@ -78,8 +84,32 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    # BLOQUANT — aucune faille connue dans les dépendances Python, y compris
+    # celles tirées indirectement (pip-audit résout tout l'arbre).
+    # Dans un venv à part : pip-audit a ses propres dépendances, qui ne doivent
+    # pas se mêler à celles du serveur que les tests exercent ensuite.
+    # Base OSV : c'est elle qui a servi à vérifier, le 25/12/2026, qu'il ne
+    # reste que l'exception ci-dessous (56 paquets résolus pour Python 3.11).
+    #
+    # EXCEPTION, à retirer dès qu'une version corrigée de Pillow paraît :
+    #   GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940, modérée) — division entière dans
+    #   PIL.ImageMath. Aucune version corrigée au 25/12/2026 (Pillow 13.0.0 est
+    #   la dernière) et le serveur n'utilise pas ImageMath
+    #   (« grep -rn ImageMath backend --include=*.py » ne trouve rien).
+    - name: Audit des dépendances Python (pip-audit, bloquant)
+      id: audit
+      run: |
+        python -m venv "$RUNNER_TEMP/venv-audit"
+        "$RUNNER_TEMP/venv-audit/bin/pip" install --quiet pip-audit==2.10.1
+        "$RUNNER_TEMP/venv-audit/bin/pip-audit" \
+          --requirement requirements.txt \
+          --vulnerability-service osv \
+          --progress-spinner off \
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9
+
     # BLOQUANT — la config doit être valide
     - name: Run Django System Checks
+      id: checks
       run: python manage.py check
 
     # Informatif — durcissement production (warnings attendus en env de test)
@@ -88,28 +118,28 @@ jobs:
       continue-on-error: true
 
     - name: Verify Migrations
+      id: migrations
       run: |
         python manage.py migrate --run-syncdb
         python manage.py showmigrations --list | head -50
 
     - name: Check for Missing Migrations
+      id: missing_migrations
       run: python manage.py makemigrations --check --dry-run
 
-    # BLOQUANT — suites saines (doivent rester vertes)
-    # logistics.tests.test_parcours_retour est cité nommément : il couvre le
-    # parcours client du canal « trajet retour », qui était cassé côté serveur
-    # (403/404) sans qu'aucun test ne s'en aperçoive. Il ne doit PAS hériter du
-    # caractère non bloquant de la suite logistics ci-dessous.
-    - name: Run Tests (blocking)
-      run: python manage.py test trust payments messaging notifications reviews support logistics.tests.test_parcours_retour --verbosity=2
-
-    # NON BLOQUANT — tests obsolètes connus (assertions périmées vs serializers
-    # actuels + flux register modifié par le social-auth). À corriger en
-    # Sprint 2 §6 de la roadmap, puis à basculer dans l'étape bloquante.
-    - name: Run Tests (stale suites — Sprint 2)
-      run: python manage.py test users logistics --verbosity=2 || echo "::warning::Suites users/logistics obsolètes — voir roadmap Sprint 2"
+    # BLOQUANT — toute la suite, toutes les applications.
+    # Sans liste d'applications : une application ajoutée plus tard est testée
+    # d'office, et aucune ne peut être oubliée (transporti_core, analytics et
+    # admin_audit ne tournaient nulle part). Sans « || echo » : un test rouge
+    # fait échouer le contrôle. Les suites users et logistics, longtemps
+    # tenues pour obsolètes et non bloquantes, passent (700 tests verts le
+    # 25/12/2026).
+    - name: Run Tests (blocking, all apps)
+      id: tests
+      run: python manage.py test --verbosity=2
 
     - name: Validate Management Commands
+      id: commands
       run: |
         python manage.py expire_stale_offers --dry-run
         python manage.py auto_release_escrow --dry-run
@@ -118,11 +148,16 @@ jobs:
     - name: Collect Static Files
       run: python manage.py collectstatic --noinput --clear 2>/dev/null || echo "::notice::Static collection skipped (no static dir)"
 
-    - name: Security Audit Summary
+    # Résumé : le résultat RÉEL de chaque étape (success, failure, skipped),
+    # jamais une coche écrite d'avance.
+    - name: CI Summary
       if: always()
       run: |
-        echo "## 🔒 Security Summary" >> $GITHUB_STEP_SUMMARY
+        echo "## Backend CI" >> $GITHUB_STEP_SUMMARY
         echo "- Python: ${{ matrix.python-version }}" >> $GITHUB_STEP_SUMMARY
-        echo "- Django checks: ✅" >> $GITHUB_STEP_SUMMARY
-        echo "- Migrations: ✅" >> $GITHUB_STEP_SUMMARY
-        echo "- Management commands: ✅" >> $GITHUB_STEP_SUMMARY
+        echo "- Audit des dépendances (pip-audit): ${{ steps.audit.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Django checks: ${{ steps.checks.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Migrations: ${{ steps.migrations.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Missing migrations check: ${{ steps.missing_migrations.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Tests (all apps): ${{ steps.tests.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Management commands: ${{ steps.commands.outcome }}" >> $GITHUB_STEP_SUMMARY

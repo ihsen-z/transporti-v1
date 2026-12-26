@@ -7,6 +7,7 @@ import { AppHeader } from '@/shared/ui/AppHeader';
 import { BackButton } from '@/shared/ui/BackButton';
 import { RouteUnavailable } from '@/shared/ui/RouteUnavailable';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed, routeMissing } from '@/shared/ui/LoadError';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useJobRequests } from '@/features/requests/api/useJobRequests';
@@ -46,8 +47,10 @@ export default function JobRequestsScreen() {
           demande » : le hook etant desactive, la liste etait vide et l'ecran
           concluait a une absence de demandes au lieu d'un lien casse. Pire
           qu'un ecran blanc, parce que c'est faux. */}
-      {!valid || requests.isError ? (
+      {!valid || routeMissing(requests) ? (
         <RouteUnavailable />
+      ) : loadFailed(requests) ? (
+        <LoadError testID="job-requests-load-error" onRetry={() => void requests.refetch()} />
       ) : requests.isLoading ? (
         <SkeletonList />
       ) : (

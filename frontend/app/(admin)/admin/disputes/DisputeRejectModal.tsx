@@ -1,8 +1,10 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { Loader2 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 
 interface DisputeRejectModalProps {
   showRejectModal: boolean;
@@ -24,18 +26,36 @@ export default function DisputeRejectModal({
   confirmReject,
   actionLoading,
 }: DisputeRejectModalProps) {
+  // Identifiants du titre (nom de la fenêtre) et de la consigne (nom du champ).
+  const uid = useId();
   return (
     <>
       {showRejectModal && (
-        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
-            <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-titre`}
+          onClose={() => setShowRejectModal(false)}
+          closeDisabled={actionLoading}
+          size="md"
+          layer="over"
+          panelClassName="dark:bg-[#1e293b] border border-neutral-200 dark:border-neutral-700"
+        >
+          <div className="p-6">
+            <h3
+              id={`${uid}-titre`}
+              className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2"
+            >
               Rejeter le litige #{pendingActionId}
             </h3>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
+            <p
+              id={`${uid}-consigne`}
+              className="text-sm text-neutral-500 dark:text-neutral-400 mb-4"
+            >
               Indiquez la raison du rejet. Les deux parties seront notifiées.
             </p>
             <textarea
+              aria-labelledby={`${uid}-consigne`}
               value={resolveNotes}
               onChange={(e) => setResolveNotes(e.target.value)}
               placeholder="Raison du rejet (min. 10 caractères)..."
@@ -59,7 +79,7 @@ export default function DisputeRejectModal({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );

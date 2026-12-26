@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from ...models import TransportJob, Offer
 from users.permissions import RequireRole
@@ -22,8 +23,14 @@ class JobCompleteView(APIView):
     """
     permission_classes = [IsAuthenticated, RequireRole.for_roles('TRANSPORTER')]
 
+    # Tout ou rien : statut « livrée », dette de commission et événement sont
+    # écrits ensemble. Avant, une erreur après le changement de statut laissait
+    # une mission livrée sans commission, impossible à rejouer.
+    @transaction.atomic
     def post(self, request, job_id):
-        job = get_object_or_404(TransportJob, id=job_id)
+        # Ligne verrouillée : deux envois simultanés, ou une annulation en
+        # même temps, passent l'un après l'autre et relisent le vrai statut.
+        job = get_object_or_404(TransportJob.objects.select_for_update(), id=job_id)
 
         # Verify transporter is the assignee
         offer = job.offers.filter(status=Offer.Status.ACCEPTED, transporter=request.user).first()
@@ -93,40 +100,47 @@ class JobCompleteView(APIView):
                     'COD_COMMISSION_DEBT_DUPLICATE: job_id=%s reason=%s', job.id, exc
                 )
 
-        # Timeline: DELIVERED event carries the proof
-        try:
-            from ...models import JobEvent
-            JobEvent.objects.create(
-                job=job, event='DELIVERED', actor=request.user,
-                metadata={'pod_photo_url': pod_photo_url, 'pin_verified': bool(booking)},
-            )
-        except Exception:
-            pass
+        # L'événement DELIVERED porte la preuve : il fait partie de la livraison,
+        # donc de la même transaction (pas d'erreur avalée ici).
+        from ...models import JobEvent
+        JobEvent.objects.create(
+            job=job, event='DELIVERED', actor=request.user,
+            metadata={'pod_photo_url': pod_photo_url, 'pin_verified': bool(booking)},
+        )
 
-        # Auto-lock conversation (#7) + system message
-        try:
-            from messaging.models import Conversation
-            from messaging.services import send_system_message
-            conv = Conversation.objects.filter(job=job).first()
-            if conv:
-                conv.lock()
-                send_system_message(
-                    job=job,
-                    content=(
-                        "Mission terminée — La livraison a été confirmée.\n"
-                        "La conversation est maintenant verrouillée.\n"
-                        "En cas de problème, vous pouvez ouvrir un litige."
-                    ),
-                    code='JOB_COMPLETED',
-                )
-        except Exception:
-            pass  # Don't block completion if messaging fails
-
-        # DB notification (P0 Fix)
-        try:
-            from notifications.services import notify_job_completed
-            notify_job_completed(job)
-        except Exception:
-            pass
+        # Messages et notifications partent APRÈS l'enregistrement : rien n'est
+        # annoncé si la transaction est annulée, et leur échec ne la casse pas.
+        transaction.on_commit(lambda: _annoncer_livraison(job))
 
         return Response({'message': 'Job marked as completed.'})
+
+
+def _annoncer_livraison(job):
+    """Verrouille la conversation et prévient les deux parties.
+
+    Appelée après l'enregistrement de la livraison. Un échec ici ne doit
+    jamais remettre la livraison en cause : il est journalisé, pas propagé.
+    """
+    try:
+        from messaging.models import Conversation
+        from messaging.services import send_system_message
+        conv = Conversation.objects.filter(job=job).first()
+        if conv:
+            conv.lock()
+            send_system_message(
+                job=job,
+                content=(
+                    "Mission terminée — La livraison a été confirmée.\n"
+                    "La conversation est maintenant verrouillée.\n"
+                    "En cas de problème, vous pouvez ouvrir un litige."
+                ),
+                code='JOB_COMPLETED',
+            )
+    except Exception:
+        logger.exception('JOB_COMPLETED_MESSAGE_FAILED: job_id=%s', job.id)
+
+    try:
+        from notifications.services import notify_job_completed
+        notify_job_completed(job)
+    except Exception:
+        logger.exception('JOB_COMPLETED_NOTIFICATION_FAILED: job_id=%s', job.id)
