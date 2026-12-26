@@ -84,6 +84,29 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    # BLOQUANT — aucune faille connue dans les dépendances Python, y compris
+    # celles tirées indirectement (pip-audit résout tout l'arbre).
+    # Dans un venv à part : pip-audit a ses propres dépendances, qui ne doivent
+    # pas se mêler à celles du serveur que les tests exercent ensuite.
+    # Base OSV : c'est elle qui a servi à vérifier, le 25/12/2026, qu'il ne
+    # reste que l'exception ci-dessous (56 paquets résolus pour Python 3.11).
+    #
+    # EXCEPTION, à retirer dès qu'une version corrigée de Pillow paraît :
+    #   GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940, modérée) — division entière dans
+    #   PIL.ImageMath. Aucune version corrigée au 25/12/2026 (Pillow 13.0.0 est
+    #   la dernière) et le serveur n'utilise pas ImageMath
+    #   (« grep -rn ImageMath backend --include=*.py » ne trouve rien).
+    - name: Audit des dépendances Python (pip-audit, bloquant)
+      id: audit
+      run: |
+        python -m venv "$RUNNER_TEMP/venv-audit"
+        "$RUNNER_TEMP/venv-audit/bin/pip" install --quiet pip-audit==2.10.1
+        "$RUNNER_TEMP/venv-audit/bin/pip-audit" \
+          --requirement requirements.txt \
+          --vulnerability-service osv \
+          --progress-spinner off \
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9
+
     # BLOQUANT — la config doit être valide
     - name: Run Django System Checks
       id: checks
@@ -132,6 +155,7 @@ jobs:
       run: |
         echo "## Backend CI" >> $GITHUB_STEP_SUMMARY
         echo "- Python: ${{ matrix.python-version }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Audit des dépendances (pip-audit): ${{ steps.audit.outcome }}" >> $GITHUB_STEP_SUMMARY
         echo "- Django checks: ${{ steps.checks.outcome }}" >> $GITHUB_STEP_SUMMARY
         echo "- Migrations: ${{ steps.migrations.outcome }}" >> $GITHUB_STEP_SUMMARY
         echo "- Missing migrations check: ${{ steps.missing_migrations.outcome }}" >> $GITHUB_STEP_SUMMARY

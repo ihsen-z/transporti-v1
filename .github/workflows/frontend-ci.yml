@@ -19,7 +19,10 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 30 et non 15 : les parcours tournent désormais contre un vrai serveur.
+    # Chaque étape longue porte en plus son propre délai, pour qu'un blocage
+    # des parcours (non bloquants) ne fasse jamais expirer le job entier.
+    timeout-minutes: 30
 
     defaults:
       run:
@@ -28,6 +31,22 @@ jobs:
     strategy:
       matrix:
         node-version: [20.x]
+
+    # Base du serveur des parcours Playwright (même image que backend-ci.yml).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: transporti_e2e
+          POSTGRES_USER: transporti
+          POSTGRES_PASSWORD: transporti_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
     - name: Checkout repository
@@ -42,6 +61,28 @@ jobs:
 
     - name: Install dependencies
       run: npm ci
+
+    # INFORMATIF — décompte des failles connues des dépendances livrées
+    # (--omit=dev), écrit dans le résumé de l'exécution. Non bloquant :
+    # Next.js 14.2.35 porte une faille critique dont le correctif demande la
+    # version 16 ; un contrôle bloquant serait rouge dès aujourd'hui.
+    # À rendre bloquant ensuite : retirer « continue-on-error » et remplacer
+    # le script par « npm audit --omit=dev --audit-level=critical ».
+    - name: Audit des dépendances npm (informatif)
+      continue-on-error: true
+      run: |
+        npm audit --omit=dev --json > "$RUNNER_TEMP/npm-audit.json" || true
+        node -e '
+          const rapport = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+          const failles = (rapport.metadata || {}).vulnerabilities;
+          const titre = "## Audit npm : site (hors devDependencies)";
+          if (!failles) {
+            console.log([titre, "", "Rapport illisible : " + JSON.stringify(rapport).slice(0, 300)].join("\n"));
+          } else {
+            const lignes = ["critical", "high", "moderate", "low"].map((g) => "| " + g + " | " + failles[g] + " |");
+            console.log([titre, "", "| Gravité | Paquets |", "| --- | --- |", ...lignes, "", "Total : " + failles.total + " (contrôle non bloquant pour le moment)"].join("\n"));
+          }
+        ' "$RUNNER_TEMP/npm-audit.json" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Check formatting (Prettier)
       run: npx prettier --check .
@@ -61,6 +102,14 @@ jobs:
     # BLOQUANT — le typecheck strict doit passer (gate de merge)
     - name: Type checking (TypeScript)
       run: npm run typecheck
+
+    # BLOQUANT — tests unitaires des modules purs de lib/ (Vitest, sans
+    # navigateur ni serveur) : redirection après connexion, cellules de CSV,
+    # décision de session entre onglets, routes fermées, montants et dates.
+    # 107 tests verts le 25/12/2026.
+    - name: Unit tests (Vitest)
+      id: unit
+      run: npm run test:unit
 
     - name: Build Next.js application
       run: npm run build
@@ -116,15 +165,86 @@ jobs:
         NEXT_PUBLIC_API_URL: http://localhost:8000
         NEXT_PUBLIC_API_TIMEOUT: 5000
 
-    # NON BLOQUANT pour l instant : les parcours s auto-ignorent sans backend
-    # joignable, et les ecrans a creer sont marques `fixme`. A rendre bloquant
-    # quand le lot 1 livre ses ecrans et qu un backend de recette est dispo.
+    # --- Serveur des parcours -------------------------------------------
+    # Constat de l'audit du 25/12/2026 : sans serveur joignable, les 22
+    # parcours s'ignoraient tous (« 22 skipped ») et le contrôle restait vert
+    # sans rien vérifier. On démarre donc un vrai serveur Django ici, APRÈS
+    # les contrôles bloquants ci-dessus, qui n'en ont pas besoin.
+    #
+    # Les trois étapes sont NON bloquantes (continue-on-error) : cette chaîne
+    # n'a encore jamais tourné en CI. Si le serveur ne démarre pas, l'étape
+    # est rouge dans le journal et les parcours échouent (E2E_BACKEND_REQUIS),
+    # mais la fusion n'est pas bloquée.
+    - name: Set up Python (serveur des parcours)
+      continue-on-error: true
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: 'pip'
+        cache-dependency-path: './backend/requirements.txt'
+
+    # ENV=test et DEBUG=True : hors production, donc « seed_test_data » est
+    # accepté (il refuse quand IS_PRODUCTION est vrai) et les clés ci-dessous,
+    # sans valeur, suffisent. THROTTLING_DISABLED=1 : interrupteur prévu par
+    # settings.py pour les machines de test, sinon les parcours finissent en 429.
+    # Pas de REDIS_URL : le cache retombe en mémoire, suffisant ici.
+    - name: Démarrer le serveur des parcours (migrate, seed, runserver)
+      id: serveur_parcours
+      continue-on-error: true
+      timeout-minutes: 8
+      working-directory: ./backend
+      env:
+        DATABASE_URL: postgres://transporti:transporti_dev@localhost:5432/transporti_e2e
+        SECRET_KEY: ci-e2e-secret-key-not-for-production-use-12345
+        JWT_SECRET_KEY: ci-e2e-jwt-secret-key-not-for-production-12345
+        DEBUG: "True"
+        ENV: test
+        THROTTLING_DISABLED: "1"
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        python manage.py migrate --noinput
+        # Comptes et trajets attendus par e2e/fixtures/backend.ts (COMPTES).
+        python manage.py seed_test_data
+        # En arrière-plan : le processus survit à l'étape, jusqu'à la fin du job.
+        nohup python manage.py runserver 0.0.0.0:8000 --noreload > "$RUNNER_TEMP/serveur-parcours.log" 2>&1 &
+        for essai in $(seq 1 30); do
+          if curl -fsS http://127.0.0.1:8000/health/; then
+            echo
+            echo "Serveur prêt après $essai essai(s)."
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "::error::Le serveur des parcours ne répond pas sur /health/ après 60 s."
+        tail -n 80 "$RUNNER_TEMP/serveur-parcours.log" || true
+        exit 1
+
+    # NON BLOQUANT pour cette première livraison — « continue-on-error » est À
+    # RETIRER APRÈS UNE PREMIÈRE EXÉCUTION VERTE de cette étape en CI (elle n'a
+    # pas pu être jouée avant la fusion).
+    # E2E_BACKEND_REQUIS=1 : la fixture ÉCHOUE au lieu d'ignorer quand le
+    # serveur ou les comptes de test manquent ; un « 22 skipped » silencieux
+    # n'est plus possible ici.
+    # Délai propre à l'étape : un parcours bloqué ne doit pas faire expirer le
+    # job (un job expiré est rouge, même avec continue-on-error).
     - name: Critical journey tests (Playwright, Chromium)
+      id: parcours
       run: npm run test:parcours
       continue-on-error: true
+      timeout-minutes: 12
       env:
         NEXT_PUBLIC_API_URL: http://localhost:8000
         NEXT_PUBLIC_API_TIMEOUT: 5000
+        E2E_BACKEND_URL: http://127.0.0.1:8000
+        E2E_BACKEND_REQUIS: "1"
+
+    # Le journal du serveur explique un parcours rouge (500, 403...).
+    - name: Journal du serveur des parcours
+      if: always()
+      continue-on-error: true
+      run: |
+        tail -n 150 "$RUNNER_TEMP/serveur-parcours.log" || echo "Aucun journal, le serveur n'a pas été lancé."
 
     - name: Check bundle size
       if: success()
@@ -147,3 +267,6 @@ jobs:
         echo "## 🚀 Frontend CI Summary" >> $GITHUB_STEP_SUMMARY
         echo "- Node: ${{ matrix.node-version }}" >> $GITHUB_STEP_SUMMARY
         echo "- Next.js build: ${{ job.status == 'success' && '✅' || '❌' }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Tests unitaires (Vitest): ${{ steps.unit.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Serveur des parcours (non bloquant): ${{ steps.serveur_parcours.outcome }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Parcours Playwright (non bloquant): ${{ steps.parcours.outcome }}" >> $GITHUB_STEP_SUMMARY

@@ -18,12 +18,19 @@ dj-database-url==3.1.2
 django-storages[s3]==1.14.6
 psycopg2-binary==2.9.11
 drf-spectacular==0.29.0
-python-dotenv==1.2.1
+python-dotenv==1.2.4
 Pillow==13.0.0
 whitenoise==6.12.0
 redis==7.1.0
-requests==2.32.5
+requests==2.34.2
 markdown==3.10
-# Absents du venv de développement (non relevables) : bornes inchangées.
-daphne>=4.1.0
-sentry-sdk[django]>=2.0.0
+# 25/12/2026 — audit des dépendances (pip-audit, bloquant en CI) :
+# python-dotenv 1.2.1 -> 1.2.4 et requests 2.32.5 -> 2.34.2 (une faille
+# modérée chacun). daphne et sentry-sdk étaient de simples bornes « >= » :
+# chaque build prenait la dernière version, sans qu'aucun test l'ait vue.
+daphne==4.2.3
+# Dernière version 2.x, volontairement. sentry-sdk 3.x a retiré l'option
+# « send_default_pii » que passe settings.py (remplacée par « data_collection »,
+# qui collecte davantage par défaut) et l'extra « [django] » (le paquet de base
+# suffit). Monter en 3.x demande d'adapter settings.py d'abord.
+sentry-sdk==2.78.0

@@ -36,6 +36,35 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
+      # Vitest 5 exige Node 22.12 ; la CI du site tourne en Node 20.
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+
+  # Mobile — Expo / React Native (npm)
+  - package-ecosystem: "npm"
+    directory: "/mobile"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    reviewers: []
+    labels:
+      - "dependencies"
+      - "mobile"
+    commit-message:
+      prefix: "deps(mobile):"
+    # Les versions majeures d'Expo, de React et de React Native se montent
+    # ensemble, à la main (« npx expo install --fix ») : le SDK Expo fixe
+    # lui-même les versions compatibles, et expo-doctor bloque la CI sinon.
+    ignore:
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
