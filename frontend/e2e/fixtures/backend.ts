@@ -370,7 +370,7 @@ export async function preparerDemandesEnAttente(
   // PUBLISHED mais `JobPublicListView` les ecarte, si bien qu'une demande
   // creee sur l'un d'eux n'apparaissait nulle part. La preparation croyait
   // avoir couvert deux trajets, le test n'en voyait qu'un, et il s'ignorait.
-  const publies: { id: number }[] = [];
+  const publies: { id: number; pickup_governorate?: string }[] = [];
   for (const depart of [CORRIDOR.depart, CORRIDOR.departSecondaire]) {
     const parametres = new URLSearchParams({
       is_return_trip: "true",
@@ -383,14 +383,44 @@ export async function preparerDemandesEnAttente(
       { headers: enTete(jetonClient) },
     );
     publies.push(
-      ...(await listeDe<{ id: number }>(
+      ...(await listeDe<{ id: number; pickup_governorate?: string }>(
         visibles,
         `GET /api/jobs/public/ (${depart} vers ${CORRIDOR.arrivee})`,
       )),
     );
   }
 
-  for (const trajet of publies) {
+  // Seuls les trajets DU transporteur de test comptent : la liste publique
+  // contient aussi ceux des autres transporteurs du jeu de donnees. Une
+  // demande posee chez l'un d'eux reussit (201) mais n'arrive jamais dans la
+  // boite de reception testee — la preparation se croyait complete et le test
+  // echouait sur un compteur vide (vu en CI le 26/12/2026).
+  const possedes = await request.get(
+    `${BACKEND_URL}/api/jobs/transporter/?type=owned`,
+    { headers: enTete(jetonTransporteur) },
+  );
+  const lesSiens = new Set<number>(
+    (
+      await listeDe<{ id: number }>(
+        possedes,
+        "GET /api/jobs/transporter/?type=owned",
+      )
+    ).map((t) => t.id),
+  );
+  const candidats = publies.filter((trajet) => lesSiens.has(trajet.id));
+
+  // `garantirTrajetsRetourPublies` se contente d'un trajet visible sur le
+  // corridor, quel qu'en soit le proprietaire. Ici il en faut un DU
+  // transporteur de test sur chaque corridor : on le publie s'il manque.
+  for (const depart of [CORRIDOR.depart, CORRIDOR.departSecondaire]) {
+    if (candidats.some((trajet) => trajet.pickup_governorate === depart)) {
+      continue;
+    }
+    const id = await publierTrajetRetour(request, depart, CORRIDOR.arrivee, 4);
+    candidats.push({ id, pickup_governorate: depart });
+  }
+
+  for (const trajet of candidats) {
     if (dejaLa.size >= minimum) break;
     if (dejaLa.has(trajet.id)) continue;
     const creation = await request.post(
@@ -413,11 +443,59 @@ export async function preparerDemandesEnAttente(
     // alors lui-meme, et la suite paraissait verte sans avoir rien verifie.
     throw new Error(
       `Impossible de preparer ${minimum} demandes en attente sur des trajets ` +
-        `distincts : ${dejaLa.size} obtenue(s) sur ${publies.length} trajet(s) ` +
-        "visible(s). Verifier POST /api/jobs/<id>/requests/.",
+        `distincts : ${dejaLa.size} obtenue(s) sur ${candidats.length} trajet(s) ` +
+        `du transporteur de test (${publies.length} visibles en tout). ` +
+        "Verifier POST /api/jobs/<id>/requests/.",
     );
   }
   return dejaLa.size;
+}
+
+/**
+ * Publie un trajet retour au nom du transporteur de test et rend son
+ * identifiant. Leve si le serveur refuse.
+ */
+async function publierTrajetRetour(
+  request: APIRequestContext,
+  depart: string,
+  arrivee: string,
+  joursDansLeFutur: number,
+): Promise<number> {
+  // Date volontairement lointaine : un trajet trop proche peut etre refuse
+  // par le delai minimum de planification.
+  const date = new Date(Date.now() + joursDansLeFutur * 24 * 3_600_000);
+  const reponse = await request.post(`${BACKEND_URL}/api/jobs/return-trip/`, {
+    headers: { Authorization: `Bearer ${jetonDe("transporteur")}` },
+    data: {
+      job_type: "TRANSPORT",
+      pickup_address: `${depart} centre`,
+      pickup_governorate: depart,
+      dropoff_address: `${arrivee} centre`,
+      dropoff_governorate: arrivee,
+      scheduled_time: date.toISOString(),
+      description: "Trajet de test provisionne par la suite e2e",
+      available_capacity: "Volume disponible",
+      available_capacity_kg: 800,
+      // Un prix EST necessaire : sans lui l'economie estimee vaut `None`
+      // (on ne soustrait rien d'un prix absent) et le badge C1.2 ne
+      // s'affiche pas. Valeur volontairement basse devant l'estimation d'un
+      // dedie sur ces corridors — c'est la promesse meme du trajet retour.
+      price_tnd_min: "120.00",
+    },
+  });
+  if (!reponse.ok()) {
+    throw new Error(
+      `Publication d'un trajet ${depart} vers ${arrivee} refusee ` +
+        `(HTTP ${reponse.status()}) : ${await reponse.text()}`,
+    );
+  }
+  const corps = (await reponse.json()) as { job?: { id?: number } };
+  if (typeof corps.job?.id !== "number") {
+    throw new Error(
+      `Publication d'un trajet ${depart} vers ${arrivee} : identifiant absent de la reponse.`,
+    );
+  }
+  return corps.job.id;
 }
 
 /**
@@ -580,8 +658,6 @@ export async function garantirTrajetsRetourPublies(
    */
   exigerUnPrix = false,
 ): Promise<number> {
-  const enTete = { Authorization: `Bearer ${jetonDe("transporteur")}` };
-
   // On libere d'abord les missions appariees des executions PASSEES. Sans
   // cela, chaque passage republie par-dessus les restes et le jeu de donnees
   // grossit indefiniment — 66 missions identiques accumulees au 01/09/2026.
@@ -625,34 +701,7 @@ export async function garantirTrajetsRetourPublies(
 
   let publies = 0;
   for (let i = surLeCorridor.length; i < minimum; i += 1) {
-    // Date volontairement lointaine : un trajet trop proche peut etre refuse
-    // par le delai minimum de planification.
-    const date = new Date(Date.now() + (i + 3) * 24 * 3_600_000);
-    const reponse = await request.post(`${BACKEND_URL}/api/jobs/return-trip/`, {
-      headers: enTete,
-      data: {
-        job_type: "TRANSPORT",
-        pickup_address: `${depart} centre`,
-        pickup_governorate: depart,
-        dropoff_address: `${arrivee} centre`,
-        dropoff_governorate: arrivee,
-        scheduled_time: date.toISOString(),
-        description: "Trajet de test provisionne par la suite e2e",
-        available_capacity: "Volume disponible",
-        available_capacity_kg: 800,
-        // Un prix EST necessaire : sans lui l'economie estimee vaut `None`
-        // (on ne soustrait rien d'un prix absent) et le badge C1.2 ne
-        // s'affiche pas. Valeur volontairement basse devant l'estimation d'un
-        // dedie sur ces corridors — c'est la promesse meme du trajet retour.
-        price_tnd_min: "120.00",
-      },
-    });
-    if (!reponse.ok()) {
-      throw new Error(
-        `Publication d'un trajet ${depart} vers ${arrivee} refusee ` +
-          `(HTTP ${reponse.status()}) : ${await reponse.text()}`,
-      );
-    }
+    await publierTrajetRetour(request, depart, arrivee, i + 3);
     publies += 1;
   }
   return publies;
