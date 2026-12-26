@@ -3,6 +3,7 @@ import { tokenService } from './tokenService';
 import { revokeRefreshToken } from './serverLogout';
 import { queryClient } from '@/core/api/queryClient';
 import { clearPersistedQueries } from '@/core/api/queryPersister';
+import { unregisterDevice } from '@/core/push/unregisterDevice';
 
 // Rôles portés par l'utilisateur backend (l'autorisation reste autoritative
 // côté serveur via RequireRole ; le mobile ne fait que de l'affichage conditionnel).
@@ -61,6 +62,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       tokenService.getRefresh().catch(() => null),
       tokenService.getAccess().catch(() => null),
     ]);
+    // Même règle pour le push : ce téléphone ne doit plus recevoir les
+    // notifications du compte qui le quitte. Le serveur exige le jeton d'accès,
+    // donc l'appel part AVANT l'effacement — et avant la révocation ci-dessous.
+    // Jamais attendu : `unregisterDevice` n'échoue pas et a son propre délai.
+    void unregisterDevice(access);
     void revokeRefreshToken(refresh, access);
     await tokenService.clear();
     // Le cache React Query est persisté dans MMKV, en clair : sans cette purge,

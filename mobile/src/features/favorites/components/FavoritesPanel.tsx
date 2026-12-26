@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { Card } from '@/shared/ui/Card';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { colors, spacing, fontSize, TOUCH_TARGET } from '@/shared/theme';
@@ -75,6 +76,8 @@ export function FavoritesPanel({ visible, onClose }: Props) {
     >
       {favoris.isLoading ? (
         <ActivityIndicator style={styles.chargement} color={colors.brand[500]} />
+      ) : loadFailed(favoris) ? (
+        <LoadError testID="favoris-load-error" onRetry={() => void favoris.refetch()} />
       ) : (
         <FlatList
           data={favoris.data ?? []}

@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 import { TextField } from '@/shared/ui/TextField';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
@@ -33,6 +34,8 @@ interface Props {
 
 export function RequestCard({ request, jobId, montrerCorridor = false }: Props) {
   const { t } = useTranslation();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
   const router = useRouter();
   const respond = useRespondRequest();
   const [counterOpen, setCounterOpen] = useState(false);
@@ -65,7 +68,9 @@ export function RequestCard({ request, jobId, montrerCorridor = false }: Props) 
   // affiche son texte, et le message localisé sert de repli.
   const errorFallback = `requests.errors.${respond.error?.kind === 'forbidden' ? 'forbidden' : respond.error?.kind === 'network' ? 'network' : 'validation'}`;
   const errorMsg = respond.error
-    ? refusalText(respond.error.serverMessage, respond.error.code, t, errorFallback)
+    ? respond.error.kind === 'network' && connexion
+      ? connexion
+      : refusalText(respond.error.serverMessage, respond.error.code, t, errorFallback)
     : null;
   const kycRequired = isKycRequired(respond.error?.code);
 

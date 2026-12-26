@@ -19,6 +19,7 @@ import { useCompleteJob } from '../api/useCompleteJob';
 import { completeErrorText } from '../api/completeErrorText';
 import { DeliveryProofPicker } from './DeliveryProofPicker';
 import { Txt } from '@/shared/ui/Txt';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 
 function formatWhen(iso: string): string {
   const d = new Date(iso);
@@ -38,6 +39,8 @@ interface MissionCardProps {
 
 export function MissionCard({ mission, dansLeDetail = false }: MissionCardProps) {
   const { t } = useTranslation();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
   const router = useRouter();
   const confirmStart = useConfirmStart();
   const complete = useCompleteJob();
@@ -138,7 +141,9 @@ export function MissionCard({ mission, dansLeDetail = false }: MissionCardProps)
           />
           {confirmErrKey ? (
             <Txt testID={`mission-${mission.id}-confirm-start-error`} style={styles.error}>
-              {t(`missions.errors.${confirmErrKey}`)}
+              {confirmErrKey === 'network' && connexion
+                ? connexion
+                : t(`missions.errors.${confirmErrKey}`)}
             </Txt>
           ) : null}
         </View>
@@ -168,7 +173,11 @@ export function MissionCard({ mission, dansLeDetail = false }: MissionCardProps)
           />
           {completeErrKey ? (
             <Txt testID={`mission-${mission.id}-complete-error`} style={styles.error}>
-              {complete.error ? completeErrorText(complete.error, t) : null}
+              {complete.error
+                ? complete.error.kind === 'network' && connexion
+                  ? connexion
+                  : completeErrorText(complete.error, t)
+                : null}
             </Txt>
           ) : null}
           <Pressable

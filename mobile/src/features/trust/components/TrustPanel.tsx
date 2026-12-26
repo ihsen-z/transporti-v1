@@ -7,6 +7,7 @@ import { TextField } from '@/shared/ui/TextField';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { statusVariant } from '@/shared/ui/statusVariant';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import type { DocumentDto, VehicleSubmitBody, VerificationStatus } from '../api/dto';
@@ -123,6 +124,8 @@ export function TrustPanel({ visible, onClose }: Props) {
           <Txt style={styles.section}>{t('trust.docs_title')}</Txt>
           {documents.isLoading ? (
             <ActivityIndicator color={colors.brand[500]} />
+          ) : loadFailed(documents) ? (
+            <LoadError testID="trust-docs-load-error" onRetry={() => void documents.refetch()} />
           ) : docs.length === 0 ? (
             <Txt style={styles.empty}>{t('trust.docs_empty')}</Txt>
           ) : (

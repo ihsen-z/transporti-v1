@@ -1,6 +1,8 @@
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
+import { Button } from '@/shared/ui/Button';
+import type { PhotoAsset } from '@/core/api/usePhotoUpload';
 import { colors } from '@/shared/theme';
 import { requestStyles as s } from './requestStyles';
 import { MAX_PHOTOS } from './requestSchema';
@@ -8,6 +10,9 @@ import { MAX_PHOTOS } from './requestSchema';
 interface Props {
   photos: string[];
   photoError: string | null;
+  /** Photos choisies dont l'envoi a échoué : montrées, et renvoyables. */
+  enAttente: PhotoAsset[];
+  onReessayer: () => void;
   pending: boolean;
   peutAjouter: boolean;
   onAjouter: () => void;
@@ -23,6 +28,8 @@ interface Props {
 export function PhotosSection({
   photos,
   photoError,
+  enAttente,
+  onReessayer,
   pending,
   peutAjouter,
   onAjouter,
@@ -57,6 +64,22 @@ export function PhotosSection({
           </View>
         ))}
 
+        {/* URI locale, cette fois : ces photos ne sont PAS encore sur le
+            serveur. Elles restent visibles pour que l'échec ne les efface pas. */}
+        {enAttente.map((fichier, index) => (
+          <View key={fichier.uri} style={s.photoBox} testID={`send-request-photo-pending-${index}`}>
+            <Image
+              source={{ uri: fichier.uri }}
+              style={s.photoImage}
+              accessibilityIgnoresInvertColors
+              accessible
+              accessibilityLabel={t('search.request.photo_alt', {
+                n: photos.length + index + 1,
+              })}
+            />
+          </View>
+        ))}
+
         {peutAjouter ? (
           <Pressable
             testID="send-request-photo-add"
@@ -82,6 +105,15 @@ export function PhotosSection({
         <Txt testID="send-request-photo-error" style={s.error}>
           {photoError}
         </Txt>
+      ) : null}
+      {enAttente.length > 0 && !pending ? (
+        <Button
+          testID="send-request-photo-retry"
+          label={t('search.request.photos_retry')}
+          onPress={onReessayer}
+          variant="ghost"
+          size="sm"
+        />
       ) : null}
     </>
   );

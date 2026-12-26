@@ -7,6 +7,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { statusVariant } from '@/shared/ui/statusVariant';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { RouteUnavailable } from '@/shared/ui/RouteUnavailable';
+import { LoadError, loadFailed, routeMissing } from '@/shared/ui/LoadError';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import { useJobDetail } from '@/features/tracking/api/useJobDetail';
 import { useJobRequests } from '@/features/requests/api/useJobRequests';
@@ -52,7 +53,10 @@ export function TransporterMissionView({ jobId }: Props) {
   // Les missions actives portent le net et l'etat d'action (DTO de la carte).
   const actives = useMyMissions();
 
-  if (job.isError) return <RouteUnavailable />;
+  if (routeMissing(job)) return <RouteUnavailable />;
+  if (loadFailed(job)) {
+    return <LoadError testID="mission-load-error" onRetry={() => void job.refetch()} />;
+  }
   if (job.isLoading || !job.data) return <SkeletonList />;
 
   const d = job.data;

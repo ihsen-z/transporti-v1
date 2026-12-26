@@ -20,8 +20,9 @@ export function ProfileAvatar() {
     `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || user?.email || '';
 
   const onPick = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return; // permission refusée : on n'ouvre pas la galerie
+    // Aucune permission à demander : le sélecteur de photos du système n'en
+    // exige pas (documentation Expo SDK 54), et un refus bloquait le changement
+    // de photo sans raison.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,

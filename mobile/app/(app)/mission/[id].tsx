@@ -28,6 +28,8 @@ import { ActionBar } from '@/shared/ui/ActionBar';
 import { InfoBanner } from '@/shared/ui/InfoBanner';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { RouteUnavailable } from '@/shared/ui/RouteUnavailable';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
+import { LoadError, loadFailed, routeMissing } from '@/shared/ui/LoadError';
 import { statusVariant } from '@/shared/ui/statusVariant';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { showToast } from '@/shared/ui/toastStore';
@@ -42,6 +44,8 @@ import { colors, spacing, fontSize } from '@/shared/theme';
 // L'écran compose ; toute la logique vit dans les hooks des features.
 export default function MissionScreen() {
   const { t } = useTranslation();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const jobId = Number(id);
@@ -85,14 +89,18 @@ export default function MissionScreen() {
           showToast(t('tracking.pay_opened'));
         }
       },
-      onError: () => showToast(t('tracking.errors.pay')),
+      onError: (err) =>
+        showToast(err.kind === 'network' && connexion ? connexion : t('tracking.errors.pay')),
     });
   };
 
   const onConfirm = () => {
     confirm.mutate(jobId, {
       onSuccess: () => showToast(t('tracking.confirm_success')),
-      onError: () => showToast(t('tracking.errors.confirm')),
+      onError: (err) =>
+        showToast(
+          err.kind === 'network' && connexion ? connexion : t('tracking.errors.confirm'),
+        ),
     });
   };
 
@@ -147,8 +155,10 @@ export default function MissionScreen() {
             de travailler — pire qu'un ecran blanc. Le second cas est le plus
             frequent : c'est celui d'une notification qui pointe une mission
             supprimee. */}
-        {!valid || job.isError ? (
+        {!valid || routeMissing(job) ? (
           <RouteUnavailable />
+        ) : loadFailed(job) ? (
+          <LoadError testID="mission-load-error" onRetry={() => void job.refetch()} />
         ) : job.isLoading || !d ? (
           <SkeletonList />
         ) : (
