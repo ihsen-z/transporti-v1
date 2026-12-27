@@ -71,6 +71,7 @@ La base de données gratuite de Render **expire le 05/01/2027**. C'est la seule
 Au 25/12, 2.1 et 2.2 ne sont pas faits : la bascule de la base est la première
 action du plan de lancement. Attention, `DB_URL_OVERRIDE` passe avant
 `DATABASE_URL` : il faut le retirer sur Render, sinon la bascule n'a aucun effet.
+Marche à suivre : [`guides/GUIDE_BASCULE_NEON.md`](./guides/GUIDE_BASCULE_NEON.md).
 
 Tant que 2.5 n'est pas fait, les fichiers envoyés disparaissent à chaque
 redémarrage du serveur, donc à chaque réveil et pas seulement à chaque
