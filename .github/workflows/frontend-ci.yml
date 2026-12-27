@@ -171,12 +171,9 @@ jobs:
     # sans rien vérifier. On démarre donc un vrai serveur Django ici, APRÈS
     # les contrôles bloquants ci-dessus, qui n'en ont pas besoin.
     #
-    # Les trois étapes sont NON bloquantes (continue-on-error) : cette chaîne
-    # n'a encore jamais tourné en CI. Si le serveur ne démarre pas, l'étape
-    # est rouge dans le journal et les parcours échouent (E2E_BACKEND_REQUIS),
-    # mais la fusion n'est pas bloquée.
+    # BLOQUANT depuis le 27/12/2026, après une exécution verte (21 parcours
+    # réussis) : un serveur qui ne démarre pas rend le contrôle rouge.
     - name: Set up Python (serveur des parcours)
-      continue-on-error: true
       uses: actions/setup-python@v5
       with:
         python-version: "3.11"
@@ -190,7 +187,6 @@ jobs:
     # Pas de REDIS_URL : le cache retombe en mémoire, suffisant ici.
     - name: Démarrer le serveur des parcours (migrate, seed, runserver)
       id: serveur_parcours
-      continue-on-error: true
       timeout-minutes: 8
       working-directory: ./backend
       env:
@@ -220,18 +216,16 @@ jobs:
         tail -n 80 "$RUNNER_TEMP/serveur-parcours.log" || true
         exit 1
 
-    # NON BLOQUANT pour cette première livraison — « continue-on-error » est À
-    # RETIRER APRÈS UNE PREMIÈRE EXÉCUTION VERTE de cette étape en CI (elle n'a
-    # pas pu être jouée avant la fusion).
+    # BLOQUANT : un parcours cassé (publier, demander, négocier, réserver) fait
+    # échouer le contrôle. En cas de rouge, voir l'artefact « traces-parcours ».
     # E2E_BACKEND_REQUIS=1 : la fixture ÉCHOUE au lieu d'ignorer quand le
     # serveur ou les comptes de test manquent ; un « 22 skipped » silencieux
     # n'est plus possible ici.
-    # Délai propre à l'étape : un parcours bloqué ne doit pas faire expirer le
-    # job (un job expiré est rouge, même avec continue-on-error).
+    # Délai propre à l'étape : un parcours figé s'arrête ici, et le job garde
+    # le temps d'envoyer les traces.
     - name: Critical journey tests (Playwright, Chromium)
       id: parcours
       run: npm run test:parcours
-      continue-on-error: true
       timeout-minutes: 12
       env:
         NEXT_PUBLIC_API_URL: http://localhost:8000
