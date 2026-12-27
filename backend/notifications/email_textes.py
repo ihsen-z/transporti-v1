@@ -82,27 +82,6 @@ TEXTES = {
             'corps': 'تم تحويل المبلغ إلى الناقل.',
         },
     },
-    'verification_approved': {
-        'fr': {
-            'sujet': 'Compte vérifié — Transporti',
-            'corps': "Votre compte a été vérifié avec succès ! "
-                     "Vous pouvez maintenant recevoir des missions.",
-        },
-        'ar': {
-            'sujet': 'تم توثيق حسابك — Transporti',
-            'corps': 'تم توثيق حسابك بنجاح. يمكنك الآن استقبال المهام.',
-        },
-    },
-    'verification_rejected': {
-        'fr': {
-            'sujet': 'Vérification rejetée — Transporti',
-            'corps': 'Votre vérification a été rejetée.\nRaison : {reason}',
-        },
-        'ar': {
-            'sujet': 'لم يتم قبول التوثيق — Transporti',
-            'corps': 'لم يتم قبول توثيق حسابك.\nالسبب: {reason}',
-        },
-    },
     'review_received': {
         'fr': {
             'sujet': 'Nouvel avis reçu — Transporti',

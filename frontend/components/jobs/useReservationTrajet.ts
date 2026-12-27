@@ -110,6 +110,14 @@ export function useReservationTrajet({
     setCounterActionLoading(true);
     try {
       const resultat = await accepterContreProposition(reqId);
+      // En espèces il n'y a rien à payer maintenant : l'écran de paiement était
+      // une impasse. On reste ici, où s'affichent le prix, le téléphone, le
+      // code de livraison et la suite.
+      if (job!.my_trip_request!.payment_method === "COD") {
+        showToast("success", t.jobDetail.counterAcceptedCod);
+        await fetchJob();
+        return;
+      }
       showToast("success", t.jobDetail.counterAccepted);
       // C2.1 — accepter une contre-proposition CREE la reservation : le
       // paiement est l'etape suivante et immediate. Sans cette redirection, le

@@ -7,6 +7,7 @@ import { User, Truck, AlertCircle } from "lucide-react";
 import { useAuth, getDefaultRedirect } from "@/contexts/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { telephoneValide } from "@/lib/telephone";
 
 /* -------------------------------------------------------------------------- */
 /*  Inscription — FAMILLE APPLICATIVE (charte §7)                             */
@@ -90,7 +91,11 @@ export default function RegisterPage() {
       setError(t.auth.passwordsDoNotMatch);
       return;
     }
-    if (password.length < 6) {
+    if (!telephoneValide(phone)) {
+      setError(t.auth.phoneInvalid);
+      return;
+    }
+    if (password.length < 8) {
       setError(t.auth.passwordTooShort);
       return;
     }
@@ -111,7 +116,13 @@ export default function RegisterPage() {
       showToast("success", t.auth.registerSuccess);
       router.push(getDefaultRedirect(selectedRole));
     } else {
-      setError(result.error || t.auth.registerError);
+      const messages = {
+        email: t.auth.emailRefused,
+        phone: t.auth.phoneRefused,
+        password: t.auth.passwordRefused,
+        inconnue: t.auth.registerError,
+      };
+      setError(messages[result.error ?? "inconnue"]);
     }
 
     setIsLoading(false);

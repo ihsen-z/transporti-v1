@@ -53,15 +53,18 @@ export default function MesRetoursPage() {
   }, [charger]);
 
   /** Exécute une action sur une ligne, puis recharge l'inventaire. */
-  const agir = async (
+  const agir = async <T,>(
     trajet: ReturnTrip,
-    action: () => Promise<unknown>,
-    succes: string,
+    action: () => Promise<T>,
+    succes: string | ((resultat: T) => string),
   ) => {
     setEnCours(trajet.id);
     try {
-      await action();
-      showToast("success", succes);
+      const resultat = await action();
+      showToast(
+        "success",
+        typeof succes === "function" ? succes(resultat) : succes,
+      );
       await charger();
     } catch {
       showToast("error", t.ecrans.commun.actionEchouee);
@@ -74,7 +77,15 @@ export default function MesRetoursPage() {
     router.push(`/retours/nouveau?edit=${trajet.id}`);
 
   const onProlonger = (trajet: ReturnTrip) =>
-    agir(trajet, () => extendReturnTrip(trajet), t.ecrans.retours.prolonge);
+    agir(
+      trajet,
+      () => extendReturnTrip(trajet),
+      // Une demande portait sur l'ancienne date : le serveur l'a fermée.
+      (resultat) =>
+        resultat.closed_requests
+          ? t.ecrans.retours.prolongeDemandesFermees
+          : t.ecrans.retours.prolonge,
+    );
 
   const onDupliquer = (trajet: ReturnTrip) =>
     agir(trajet, () => duplicateReturnTrip(trajet), t.ecrans.retours.duplique);

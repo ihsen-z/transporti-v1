@@ -3,7 +3,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 from django.utils import timezone
 from ..models import TransportJob
-from ..participants import get_paying_client, is_job_participant
+from ..participants import get_job_client, get_paying_client, is_job_participant
 from ..position_sharing import position_state
 from ..address_privacy import ExactAddressesAfterAgreementMixin
 
@@ -15,6 +15,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
     """
     owner = serializers.SerializerMethodField()
     accepted_transporter = serializers.SerializerMethodField()
+    client_contact = serializers.SerializerMethodField()
     has_reviewed = serializers.SerializerMethodField()
     client_confirmed = serializers.SerializerMethodField()
     commission_rate = serializers.SerializerMethodField()
@@ -39,7 +40,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
             'is_return_trip', 'available_capacity', 'instant_booking',
             'available_capacity_kg', 'available_capacity_m3',
             'distance_km', 'is_expired',
-            'accepted_transporter', 'has_reviewed', 'client_confirmed',
+            'accepted_transporter', 'client_contact', 'has_reviewed', 'client_confirmed',
             'commission_rate', 'my_offer', 'booking_payment_method',
             'my_trip_request', 'pending_requests_count',
             'events', 'delivery_pin', 'position',
@@ -169,7 +170,7 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
         }
 
     def get_accepted_transporter(self, obj) -> dict | None:
-        """Return accepted transporter info for IN_PROGRESS/COMPLETED jobs."""
+        """Transporteur retenu ; son téléphone va au client engagé, dès l'accord."""
         offer = obj.accepted_offer
         if not offer:
             return None
@@ -182,8 +183,33 @@ class TransportJobDetailSerializer(ExactAddressesAfterAgreementMixin,
             # pourtant d'etre creee par son acceptation.
             'offer_id': offer.id,
             'name': f"{t.first_name} {t.last_name}",
-            'phone': t.phone if obj.status in ('IN_PROGRESS', 'COMPLETED') else None,
+            'phone': t.phone if self._echange_les_contacts(obj) else None,
             'total_price': float(offer.total_price),
+        }
+
+    def _echange_les_contacts(self, obj) -> bool:
+        """Dès l'accord, et seulement entre les deux personnes engagées."""
+        request = self.context.get('request')
+        return bool(
+            obj.status in ('MATCHED', 'IN_PROGRESS', 'COMPLETED')
+            and request and is_job_participant(request.user, obj)
+        )
+
+    def get_client_contact(self, obj) -> dict | None:
+        """Le client, pour le transporteur engagé : il doit pouvoir l'appeler.
+
+        Sur un trajet retour, `owner` est le transporteur lui-même : il ne
+        voyait donc que son propre numéro.
+        """
+        if not self._echange_les_contacts(obj):
+            return None
+        client = get_job_client(obj)
+        if client is None or client.id == self.context['request'].user.id:
+            return None
+        return {
+            'id': client.id,
+            'name': f'{client.first_name} {client.last_name}'.strip(),
+            'phone': client.phone,
         }
 
     def get_has_reviewed(self, obj) -> bool:

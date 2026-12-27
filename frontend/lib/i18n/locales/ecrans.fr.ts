@@ -60,6 +60,8 @@ export const ecransFr = {
     videDetail:
       "Publiez le trajet que vous faites déjà : les clients du corridor le verront.",
     prolonge: "Trajet prolongé d'une semaine.",
+    prolongeDemandesFermees:
+      "Trajet prolongé. Les demandes en attente ont été fermées et leurs clients prévenus.",
     duplique: "Trajet dupliqué à la semaine suivante.",
     depublie: "Trajet dépublié.",
     editer: "Éditer",

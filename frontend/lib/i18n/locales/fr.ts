@@ -375,7 +375,13 @@ export const fr = {
     socialLoginError: "Échec de la connexion sociale. Veuillez réessayer.",
     socialLoginCancelled: "Connexion annulée.",
     passwordsDoNotMatch: "Les mots de passe ne correspondent pas.",
-    passwordTooShort: "Le mot de passe doit contenir au moins 6 caractères.",
+    passwordTooShort: "Le mot de passe doit contenir au moins 8 caractères.",
+    phoneInvalid: "Numéro de téléphone invalide. Exemple : +216 20 123 456.",
+    emailRefused: "Cette adresse e-mail est déjà utilisée ou n'est pas valide.",
+    phoneRefused:
+      "Ce numéro de téléphone est déjà utilisé ou n'est pas valide.",
+    passwordRefused:
+      "Mot de passe trop simple : au moins 8 caractères, pas seulement des chiffres ni un mot courant.",
     registerSuccess: "Inscription réussie !",
     registerError: "Erreur lors de l'inscription.",
     registerTitle: "Créer un compte",
@@ -1553,6 +1559,8 @@ export const fr = {
     paymentFailed:
       "Le paiement a échoué. Veuillez réessayer depuis votre réservation.",
     matchedTitle: "Mission assignée — paiement à sécuriser",
+    matchedTitleCod: "Mission confirmée — paiement en espèces",
+    callPerson: "Appeler {name}",
     matchedClientPay:
       "Votre transporteur est confirmé. Procédez au paiement sécurisé : le montant est séquestré et libéré uniquement après la livraison confirmée.",
     matchedClientCod:
@@ -1574,6 +1582,8 @@ export const fr = {
     requestDescriptionRequired: "Décrivez ce que vous voulez transporter.",
     requestSent: "Demande envoyée ! Le transporteur va vous répondre.",
     requestCancelled: "Demande annulée.",
+    counterAcceptedCod:
+      "Contre-proposition acceptée. Vous paierez en espèces à la livraison.",
     counterAccepted:
       "Contre-proposition acceptée — finalisez le paiement pour démarrer.",
     myRequestTitle: "Votre demande sur ce trajet",

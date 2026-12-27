@@ -2,8 +2,10 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.utils.translation import override
 
 from .langue import LANGUES
+from .telephone import valider_telephone
 
 User = get_user_model()
 
@@ -38,24 +40,31 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'first_name': {'required': True},
             'last_name': {'required': True},
+            # Le contrôle d'unicité automatique compare à la casse près et
+            # répond en anglais : validate_email et validate_phone le remplacent.
+            'email': {'validators': []},
+            'phone': {'validators': []},
         }
 
     def validate_email(self, value):
-        if User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("Email already registered.")
+        # `iexact` : « Leila@… » et « leila@… » sont la même adresse. Comparer
+        # avant de passer en minuscules menait à une erreur 500.
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "Cette adresse e-mail est déjà utilisée.", code='email_taken')
         return value.lower()
 
     def validate_phone(self, value):
-        if value and User.objects.filter(phone=value).exists():
-            raise serializers.ValidationError("Phone number already registered.")
-        return value
+        return valider_telephone(value)
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password_confirm']:
-            raise serializers.ValidationError({"password_confirm": "Passwords do not match."})
+            raise serializers.ValidationError({"password_confirm": "Les mots de passe ne correspondent pas."})
         
         try:
-            validate_password(attrs['password'])
+            # Le serveur tourne en anglais ; Django a ces messages en français.
+            with override('fr'):
+                validate_password(attrs['password'])
         except ValidationError as e:
             raise serializers.ValidationError({"password": list(e.messages)})
         
@@ -176,6 +185,10 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'phone', 'profile']
+        extra_kwargs = {'phone': {'validators': []}}
+
+    def validate_phone(self, value):
+        return valider_telephone(value, compte=self.instance)
 
     def update(self, instance, validated_data):
         profile_data = validated_data.pop('profile', {})

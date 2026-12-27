@@ -73,9 +73,11 @@ const SIZE_CLASSES = {
   "2xl": "max-w-2xl",
 } as const;
 
+// Au-dessus du menu du bas et de la barre d'action (`z-fixed`), qui
+// recouvraient les boutons des fenêtres sur téléphone.
 const LAYER_CLASSES = {
-  base: "z-50",
-  over: "z-[60]",
+  base: "z-modal",
+  over: "z-popover",
 } as const;
 
 export function Modal({

@@ -15,6 +15,7 @@ import {
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { formatDateTime } from "@/lib/format";
 import type { JobDetail } from "@/lib/types/jobs";
+import { DeliveryPinBox } from "./DeliveryPinBox";
 
 interface Props {
   job: JobDetail;
@@ -92,19 +93,7 @@ export function MissionInProgressPanel({
       )}
 
       {/* D7 — the paying client holds the delivery code */}
-      {job.delivery_pin && !estLeTransporteurAssigne && (
-        <div className="mt-3 p-3 bg-white border-2 border-dashed border-brand-300 rounded-lg text-center">
-          <p className="text-xs text-neutral-500 mb-1">
-            {t.jobDetail.deliveryPinLabel}
-          </p>
-          <p className="text-2xl font-bold tracking-[0.4em] text-brand-700">
-            {job.delivery_pin}
-          </p>
-          <p className="text-[11px] text-neutral-400 mt-1">
-            {t.jobDetail.deliveryPinHint}
-          </p>
-        </div>
-      )}
+      {!estLeTransporteurAssigne && <DeliveryPinBox pin={job.delivery_pin} />}
 
       <div className="mt-3 flex flex-col gap-2">
         {/* D2' — next milestone for the assigned transporter */}

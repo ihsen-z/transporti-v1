@@ -16,6 +16,7 @@ from .serializers import (
     AdminVerificationDocumentSerializer,
     AdminTrustProfileSerializer,
 )
+from .annonces import annoncer_refus_de_piece, annoncer_verification
 from .fichiers import piece_presente
 from .services import recalculate_profile_status
 from admin_audit.services import log_admin_action
@@ -159,14 +160,7 @@ class AdminVerificationApproveView(APIView):
         notes = request.data.get('notes', '')
         verification.approve(admin_user=request.user, notes=notes)
 
-        # Send verification approved email
-        try:
-            from notifications.emails import notify_verification_status
-            notify_verification_status(verification.trust_profile.user, approved=True)
-        except Exception as exc:
-            logger.error(
-                'VERIFICATION_EMAIL_FAILED: verification_id=%s error=%s', verification.id, type(exc).__name__,
-            )
+        annoncer_verification(verification.trust_profile.user, approved=True)
 
         return Response({
             'message': f'Vérification #{pk} approuvée.',
@@ -199,14 +193,7 @@ class AdminVerificationRejectView(APIView):
 
         verification.reject(admin_user=request.user, reason=reason)
 
-        # Send verification rejected email
-        try:
-            from notifications.emails import notify_verification_status
-            notify_verification_status(verification.trust_profile.user, approved=False, reason=reason)
-        except Exception as exc:
-            logger.error(
-                'VERIFICATION_EMAIL_FAILED: verification_id=%s error=%s', verification.id, type(exc).__name__,
-            )
+        annoncer_verification(verification.trust_profile.user, approved=False, reason=reason)
 
         return Response({
             'message': f'Vérification #{pk} rejetée.',
@@ -292,7 +279,15 @@ class AdminDocumentReviewView(APIView):
         doc.save()
 
         # Recalculate global profile status
+        ancien_statut = doc.profile.verification_status
         new_status = recalculate_profile_status(doc.profile)
+
+        # Chaque refus est annoncé avec son motif : le transporteur doit savoir
+        # quelle pièce refaire. L'accord, lui, une seule fois, à la dernière.
+        if action == 'reject':
+            annoncer_refus_de_piece(doc, reason)
+        elif new_status == 'VERIFIED' and ancien_statut != 'VERIFIED':
+            annoncer_verification(doc.profile.user, approved=True)
 
         # Piste d'audit : qui, quel document, quel transporteur, décision, motif.
         # La réponse contient aussi un lien signé vers la pièce (fileUrl).

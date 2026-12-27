@@ -121,6 +121,7 @@
       "first_name_required": "Le prénom est requis",
       "last_name_required": "Le nom est requis",
       "phone_required": "Le téléphone est requis",
+      "phone_invalid": "Numéro invalide. Exemple : +216 20 123 456",
       "invalid_credentials": "E-mail ou mot de passe incorrect",
       "email_taken": "Cet e-mail est déjà utilisé",
       "phone_taken": "Ce numéro est déjà utilisé",
@@ -284,6 +285,7 @@
       "subtitle": "Un trajet expiré disparaît de la recherche client.",
       "expired": "Expiré — invisible dans la recherche",
       "extend": "Prolonger d'une semaine",
+      "requests_closed": "Trajet prolongé. Les demandes en attente ont été fermées et leurs clients prévenus.",
       "duplicate": "Dupliquer",
       "unpublish": "Dépublier",
       "unpublish_title": "Dépublier ce trajet ?",
@@ -386,6 +388,8 @@
     }
   },
   "missions": {
+    "call_a11y": "Appeler {{name}}, {{phone}}",
+    "call_failed": "Impossible d'ouvrir l'appel sur cet appareil.",
     "title": "Mes missions",
     "empty": "Aucune mission active.",
     "status": {
@@ -1193,6 +1197,10 @@
     "TRIP_WITHDRAWN": {
       "title": "Trajet retiré",
       "body": "Le transporteur a retiré le trajet retour sur lequel vous aviez une demande."
+    },
+    "TRIP_CHANGED": {
+      "title": "Trajet modifié",
+      "body": "Le transporteur a changé la date ou le parcours de ce trajet. Votre demande est fermée : renvoyez-en une si le nouveau trajet vous convient."
     },
     "JOB_STARTED_COD": {
       "title": "Mission démarrée",

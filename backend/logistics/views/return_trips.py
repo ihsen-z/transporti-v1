@@ -16,6 +16,7 @@ from ..serializers import (
 )
 from users.permissions import RequireRole
 from ..acceptance_messages import client_next_step
+from ..expiration import refus_si_expire
 from ..cancellation import refuser_demandes_en_attente
 from payments.online import (
     PAIEMENT_EN_LIGNE_INDISPONIBLE,
@@ -150,6 +151,10 @@ class BookReturnTripView(APIView):
                 {'error': f'Ce trajet n\'est plus disponible. Statut actuel : {job.status}'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        expire = refus_si_expire(job)
+        if expire:
+            return expire
 
         if job.owner == request.user:
             return Response(
@@ -312,7 +317,10 @@ class ReturnTripManageView(APIView):
     permission_classes = [IsAuthenticated, RequireRole.for_roles('TRANSPORTER')]
 
     def _get_own_trip(self, request, job_id):
-        job = get_object_or_404(TransportJob, id=job_id, is_return_trip=True)
+        # Verrou : une acceptation en cours et une modification du trajet passent
+        # l'une après l'autre, sinon le client serait engagé sur une autre date.
+        job = get_object_or_404(
+            TransportJob.objects.select_for_update(), id=job_id, is_return_trip=True)
         if job.owner_id != request.user.id:
             return None, Response(
                 {'error': "Vous n'êtes pas le propriétaire de ce trajet."},
@@ -325,6 +333,13 @@ class ReturnTripManageView(APIView):
             )
         return job, None
 
+    # Ce sur quoi le client s'est décidé : quand, d'où, vers où.
+    CHAMPS_ENGAGEANTS = (
+        'scheduled_time', 'pickup_address', 'pickup_governorate',
+        'dropoff_address', 'dropoff_governorate',
+    )
+
+    @transaction.atomic
     def patch(self, request, job_id):
         from ..serializers import ReturnTripUpdateSerializer
         job, error = self._get_own_trip(request, job_id)
@@ -336,9 +351,26 @@ class ReturnTripManageView(APIView):
         ensure_transporter_verified(request.user)
         serializer = ReturnTripUpdateSerializer(job, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
+        avant = [getattr(job, champ) for champ in self.CHAMPS_ENGAGEANTS]
         serializer.save()
+
+        # Une demande porte sur un départ précis. Si le trajet change, elle est
+        # close et son client prévenu : à lui de renvoyer une demande si le
+        # nouveau trajet lui convient.
+        fermees = 0
+        if avant != [getattr(job, champ) for champ in self.CHAMPS_ENGAGEANTS]:
+            fermees = refuser_demandes_en_attente(
+                job,
+                response_message='Le transporteur a modifié ce trajet.',
+                title='Trajet modifié',
+                message="Le transporteur a changé la date ou le parcours de ce trajet. "
+                        "Votre demande est fermée : renvoyez-en une si le nouveau "
+                        "trajet vous convient.",
+                i18n='TRIP_CHANGED',
+            )
         return Response({
             'message': 'Trajet retour mis à jour.',
+            'closed_requests': fermees,
             'job': TransportJobDetailSerializer(job, context={'request': request}).data,
         })
 

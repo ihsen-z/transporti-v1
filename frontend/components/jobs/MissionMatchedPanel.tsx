@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, FileText, MessageSquare } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import type { JobDetail } from "@/lib/types/jobs";
+import { DeliveryPinBox } from "./DeliveryPinBox";
 
 interface Props {
   job: JobDetail;
-  estLeProprietaire: boolean;
+  /** Le client engagé. Pas « le propriétaire » : sur un trajet retour, c'est
+   *  le transporteur qui possède l'annonce. */
+  estLeClient: boolean;
   estLeTransporteurAssigne: boolean;
   paiementEnCours: boolean;
   demarrageEnCours: boolean;
@@ -31,7 +34,7 @@ interface Props {
  */
 export function MissionMatchedPanel({
   job,
-  estLeProprietaire,
+  estLeClient,
   estLeTransporteurAssigne,
   paiementEnCours,
   demarrageEnCours,
@@ -42,13 +45,18 @@ export function MissionMatchedPanel({
   const router = useRouter();
 
   return (
-    <div className="bg-warning-50 border border-amber-300 rounded-xl p-4 text-warning-800">
+    <div
+      data-testid="mission-matched"
+      className="bg-warning-50 border border-amber-300 rounded-xl p-4 text-warning-800"
+    >
       <h3 className="font-bold flex items-center gap-2 mb-2">
         <Clock className="w-5 h-5" />
-        {t.jobDetail.matchedTitle}
+        {job.booking_payment_method === "COD"
+          ? t.jobDetail.matchedTitleCod
+          : t.jobDetail.matchedTitle}
       </h3>
       {/* Client + DIGITAL → pay now */}
-      {estLeProprietaire && job.booking_payment_method === "DIGITAL" && (
+      {estLeClient && job.booking_payment_method === "DIGITAL" && (
         <>
           <p className="text-sm mb-3">{t.jobDetail.matchedClientPay}</p>
           <button
@@ -66,7 +74,7 @@ export function MissionMatchedPanel({
         </>
       )}
       {/* Client + COD → waiting for transporter confirmation */}
-      {estLeProprietaire && job.booking_payment_method === "COD" && (
+      {estLeClient && job.booking_payment_method === "COD" && (
         <p className="text-sm">{t.jobDetail.matchedClientCod}</p>
       )}
       {/* Transporter + COD → confirm start */}
@@ -93,6 +101,7 @@ export function MissionMatchedPanel({
       {estLeTransporteurAssigne && job.booking_payment_method === "DIGITAL" && (
         <p className="text-sm">{t.jobDetail.matchedTransporterDigital}</p>
       )}
+      {estLeClient && <DeliveryPinBox pin={job.delivery_pin} />}
       <div className="mt-3 flex flex-col gap-2">
         <button
           onClick={() => router.push(`/messages/${job.id}`)}

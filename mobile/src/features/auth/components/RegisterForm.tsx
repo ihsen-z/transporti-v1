@@ -10,6 +10,7 @@ import { Txt } from '@/shared/ui/Txt';
 import { FormMessage } from '@/shared/ui/FormMessage';
 import { PasswordStrength } from '@/shared/ui/PasswordStrength';
 import { colors, radii, spacing, fontSize, TOUCH_TARGET } from '@/shared/theme';
+import { telephoneValide } from '../model/telephone';
 import { useRegister } from '../api/useRegister';
 import { LegalNotice } from './LegalNotice';
 
@@ -18,8 +19,14 @@ const schema = z
   .object({
     first_name: z.string().min(1, 'auth.errors.first_name_required'),
     last_name: z.string().min(1, 'auth.errors.last_name_required'),
-    phone: z.string().min(1, 'auth.errors.phone_required'),
-    email: z.string().min(1, 'auth.errors.email_required').email('auth.errors.email_invalid'),
+    phone: z
+      .string()
+      .min(1, 'auth.errors.phone_required')
+      .refine(telephoneValide, 'auth.errors.phone_invalid'),
+    email: z
+      .string()
+      .min(1, 'auth.errors.email_required')
+      .email('auth.errors.email_invalid'),
     password: z.string().min(8, 'auth.errors.password_min'),
     password_confirm: z.string().min(1, 'auth.errors.password_required'),
     role: z.enum(['CLIENT', 'TRANSPORTER']),
@@ -66,9 +73,11 @@ export function RegisterForm() {
         ? 'auth.errors.email_taken'
         : k === 'phone_taken'
           ? 'auth.errors.phone_taken'
-          : k === 'network'
-            ? 'auth.errors.network'
-            : 'auth.errors.validation';
+          : k === 'password_weak'
+            ? 'auth.errors.new_password_weak'
+            : k === 'network'
+              ? 'auth.errors.network'
+              : 'auth.errors.validation';
     return t(key);
   }, [register.error, t]);
 
@@ -97,7 +106,11 @@ export function RegisterForm() {
                     style={[styles.segItem, active && styles.segItemActive]}
                   >
                     <Txt style={[styles.segText, active && styles.segTextActive]}>
-                      {t(r === 'CLIENT' ? 'auth.register.role_client' : 'auth.register.role_transporter')}
+                      {t(
+                        r === 'CLIENT'
+                          ? 'auth.register.role_client'
+                          : 'auth.register.role_transporter',
+                      )}
                     </Txt>
                   </Pressable>
                 );
@@ -227,7 +240,9 @@ export function RegisterForm() {
 
       <Button
         testID="register-submit"
-        label={register.isPending ? t('auth.register.submitting') : t('auth.register.submit')}
+        label={
+          register.isPending ? t('auth.register.submitting') : t('auth.register.submit')
+        }
         onPress={onSubmit}
         variant="cta"
         loading={register.isPending}

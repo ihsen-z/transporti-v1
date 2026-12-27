@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import '@/core/i18n'; // init i18n (effet de bord) : les libellés viennent de là.
 import { TransporterMissionView } from './TransporterMissionView';
 import type { TripRequestDto } from '@/features/requests/api/dto';
@@ -88,6 +89,31 @@ describe('TransporterMissionView', () => {
     expect(screen.getByTestId('demande-marchandise')).toBeTruthy();
     expect(screen.getByText('450,5 kg')).toBeTruthy();
     expect(screen.getByText('Client : Leila B.')).toBeTruthy();
+  });
+
+  it('permet d appeler le client une fois d accord, pas avant', () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    mockUseJobDetail.mockReturnValue({
+      data: {
+        ...DETAIL,
+        status: 'MATCHED',
+        client_contact: { id: 3, name: 'Leila B.', phone: '+21620111222' },
+      },
+      isLoading: false,
+      isError: false,
+    });
+    const { unmount } = render(<TransporterMissionView jobId={8} />);
+    fireEvent.press(screen.getByTestId('mission-call-client'));
+    expect(openURL).toHaveBeenCalledWith('tel:+21620111222');
+    unmount();
+
+    mockUseJobDetail.mockReturnValue({
+      data: { ...DETAIL, client_contact: null },
+      isLoading: false,
+      isError: false,
+    });
+    render(<TransporterMissionView jobId={8} />);
+    expect(screen.queryByTestId('mission-call-client')).toBeNull();
   });
 
   it('ignore les demandes non acceptees', () => {

@@ -20,6 +20,7 @@ import { Txt } from '@/shared/ui/Txt';
 import { Card } from '@/shared/ui/Card';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
+import { PhoneLink } from '@/shared/ui/PhoneLink';
 import { RouteRow } from '@/shared/ui/RouteRow';
 import { AppScreen } from '@/shared/ui/AppScreen';
 import { AppHeader } from '@/shared/ui/AppHeader';
@@ -184,13 +185,19 @@ export default function MissionScreen() {
               {d.accepted_transporter ? (
                 <Txt style={styles.transporter}>
                   {t('tracking.transporter', { name: d.accepted_transporter.name })}
-                  {d.accepted_transporter.phone ? ` · ${d.accepted_transporter.phone}` : ''}
                 </Txt>
               ) : null}
               {d.accepted_transporter ? (
                 <Txt style={styles.price}>
                   {formatAmount(d.accepted_transporter.total_price)} {t('common.currency')}
                 </Txt>
+              ) : null}
+              {d.accepted_transporter ? (
+                <PhoneLink
+                  testID="mission-call-transporter"
+                  name={d.accepted_transporter.name}
+                  phone={d.accepted_transporter.phone}
+                />
               ) : null}
             </Card>
 

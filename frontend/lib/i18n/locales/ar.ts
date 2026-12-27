@@ -340,7 +340,12 @@ export const ar = {
     socialLoginError: "ما نجحش الربط. عاود حاول.",
     socialLoginCancelled: "تلغات الكونكسيون.",
     passwordsDoNotMatch: "الباسوورد موش كيف كيف.",
-    passwordTooShort: "الباسوورد يلزم يكون فيه 6 حروف على الأقل.",
+    passwordTooShort: "الباسوورد يلزم يكون فيه 8 حروف على الأقل.",
+    phoneInvalid: "نومرو التليفون غالط. مثال: ‎+216 20 123 456",
+    emailRefused: "الإيميل هذا مستعمل من قبل ولا ما هوش صحيح.",
+    phoneRefused: "نومرو التليفون هذا مستعمل من قبل ولا ما هوش صحيح.",
+    passwordRefused:
+      "الباسوورد ساهل برشا: 8 حروف على الأقل، موش أرقام بركة ولا كلمة معروفة.",
     registerSuccess: "تمّ التسجيل بنجاح!",
     registerError: "صار مشكل وقت التسجيل.",
     registerTitle: "اصنع كونت",
@@ -1439,6 +1444,8 @@ export const ar = {
     paymentSuccess: "الخلاص تمّ بنجاح! الأمانة (escrow) متاعك مفعّلة.",
     paymentFailed: "الخلاص فشل. عاود جرّب من الحجز متاعك.",
     matchedTitle: "الخدمة تسندت — الخلاص لازم يتأمّن",
+    matchedTitleCod: "الخدمة تأكّدت — الخلاص كاش",
+    callPerson: "كلّم {name}",
     matchedClientPay:
       "الناقل متاعك تأكّد. كمّل الخلاص المؤمّن: الفلوس تقعد محجوزة و ما تتسرّح كان بعد ما تأكّد التوصيلة.",
     matchedClientCod:
@@ -1460,6 +1467,7 @@ export const ar = {
     requestDescriptionRequired: "اكتب شنوة تحب تهزّ.",
     requestSent: "الطلب تبعث! الناقل باش يجاوبك.",
     requestCancelled: "الطلب تلغى.",
+    counterAcceptedCod: "الاقتراح تقبل. تخلّص كاش عند التوصيل.",
     counterAccepted: "الاقتراح تقبل — كمّل الخلاص باش تنطلق الخدمة.",
     myRequestTitle: "طلبك على الرحلة هاذي",
     myRequestPending: "في انتظار رد الناقل",

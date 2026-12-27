@@ -11,6 +11,7 @@ import { mapUserDto } from './mapper';
 export type RegisterErrorKind =
   | 'email_taken'
   | 'phone_taken'
+  | 'password_weak'
   | 'validation'
   | 'network'
   | 'unknown';
@@ -29,6 +30,7 @@ function mapValidation(data: unknown): RegisterErrorKind {
     const errors = data as Record<string, unknown>;
     if ('email' in errors) return 'email_taken';
     if ('phone' in errors) return 'phone_taken';
+    if ('password' in errors) return 'password_weak';
   }
   return 'validation';
 }

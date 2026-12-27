@@ -3,6 +3,9 @@ Ce qu'une annulation doit aux autres : fermer les demandes en attente et
 prévenir les personnes concernées.
 """
 import logging
+from functools import partial
+
+from django.db import transaction
 
 logger = logging.getLogger('transporti')
 
@@ -26,13 +29,15 @@ def refuser_demandes_en_attente(job, response_message, title, message, i18n) -> 
         response_message=response_message,
     )
     for demande in en_attente:
-        _safe_notify(
+        # Après l'enregistrement : un push lent ne doit pas retenir le verrou.
+        transaction.on_commit(partial(
+            _safe_notify,
             user=demande.client,
             notification_type='TRIP_REQUEST_REJECTED',
             title=title,
             message=message,
             metadata={'job_id': job.id, 'request_id': demande.id, 'i18n': i18n},
-        )
+        ))
     return len(en_attente)
 
 

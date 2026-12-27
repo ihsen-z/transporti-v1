@@ -194,7 +194,9 @@ class ClotureCompteEngagementsTests(TestCase):
     def test_retire_les_trajets_du_transporteur_et_previent_le_client(self):
         trajet = _job(self.transporteur, 'PUBLISHED', is_return_trip=True)
         demande = self._demande(trajet)
-        cloturer_compte(self.transporteur)
+        # Le client est prévenu une fois la clôture enregistrée.
+        with self.captureOnCommitCallbacks(execute=True):
+            cloturer_compte(self.transporteur)
 
         trajet.refresh_from_db()
         demande.refresh_from_db()

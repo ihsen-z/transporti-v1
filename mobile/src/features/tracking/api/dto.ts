@@ -29,9 +29,16 @@ export interface JobEventDto {
 export interface AcceptedTransporterDto {
   id: number;
   name: string;
-  // Le téléphone n'est servi qu'à partir de IN_PROGRESS (décision backend).
+  // Servi dès l'accord (MATCHED), au seul client engagé.
   phone: string | null;
   total_price: number;
+}
+
+// Le client, servi au seul transporteur engagé, dès l'accord.
+export interface ClientContactDto {
+  id: number;
+  name: string;
+  phone: string | null;
 }
 
 export interface JobDetailDto {
@@ -46,6 +53,7 @@ export interface JobDetailDto {
   is_return_trip: boolean;
   distance_km: string | null;
   accepted_transporter: AcceptedTransporterDto | null;
+  client_contact?: ClientContactDto | null;
   booking_payment_method: PaymentMethod | null;
   // Révélé au seul client payeur. C'est le code que le transporteur doit
   // saisir pour clore la mission : sans lui, elle ne peut jamais se terminer.

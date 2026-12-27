@@ -82,7 +82,7 @@ export async function updateReturnTrip(
       | "available_capacity"
     >
   > & { available_capacity_kg?: number; available_capacity_m3?: number },
-): Promise<unknown> {
+): Promise<{ closed_requests?: number }> {
   return apiClient.patch(`/api/jobs/${id}/return-trip/`, champs);
 }
 
@@ -97,7 +97,7 @@ export async function updateReturnTrip(
 export async function extendReturnTrip(
   trajet: ReturnTrip,
   jours = 7,
-): Promise<unknown> {
+): Promise<{ closed_requests?: number }> {
   const nouvelleDate = new Date(trajet.scheduled_time);
   nouvelleDate.setDate(nouvelleDate.getDate() + jours);
   return updateReturnTrip(trajet.id, {

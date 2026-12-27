@@ -632,6 +632,9 @@ EMAIL_HOST_PASSWORD = os.environ.get('SENDGRID_API_KEY', '')
 # gratuit bloque 25, 465 et 587) faisait attendre la requête jusqu'à ce que la
 # plateforme la coupe, au lieu d'échouer vite.
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
+# Les e-mails d'événement partent dans un fil à part, sauf pendant les tests qui
+# lisent la boîte d'envoi juste après l'action.
+EMAILS_EN_ARRIERE_PLAN = not TESTING
 
 # Défaut neutre : « transporti.tn » appartient à une autre entreprise. En
 # production, l'expéditeur vérifié vient de l'environnement (render.yaml).
