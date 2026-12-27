@@ -114,8 +114,18 @@ interface AuthContextType {
   switchRole: (role: Exclude<UserRole, "guest">) => void;
   /** Update local user data (after profile update) */
   updateUser: (updates: Partial<AuthUser>) => void;
-  /** Whether auth is loading (hydrating from tokens) */
+  /** Vrai pendant une connexion, une inscription ou un choix de rôle. */
   isLoading: boolean;
+  /**
+   * Faux tant que la session enregistrée dans le navigateur n'a pas été lue.
+   *
+   * Le serveur ne connaît pas le `localStorage` : il rend toutes les pages en
+   * « invité », et le premier rendu du navigateur fait de même pour rester
+   * identique au HTML reçu. Tout composant qui REDIRIGE selon l'état de
+   * connexion doit donc attendre `isInitialized`, sinon une personne connectée
+   * serait renvoyée vers /login à chaque rechargement.
+   */
+  isInitialized: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -433,13 +443,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     switchRole,
     updateUser,
     isLoading,
+    isInitialized,
   };
 
-  // Prevent flash of unauthenticated content
-  if (!isInitialized) {
-    return null;
-  }
-
+  // Les enfants sont TOUJOURS rendus, même avant la lecture de la session :
+  // rendre `null` ici vidait le HTML servi par le serveur sur toutes les pages
+  // (robots, aperçus de partage et lecteurs sans JavaScript ne voyaient rien).
+  // Les routes protégées patientent d'elles-mêmes dans AuthGuard.
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

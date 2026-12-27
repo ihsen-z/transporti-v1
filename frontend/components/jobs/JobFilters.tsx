@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import { Filter, MapPin, Truck, Home } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { useVilles } from "@/lib/i18n/textesServeur";
@@ -17,6 +17,8 @@ interface JobFiltersProps {
 }
 
 export function JobFilters({ filters, onChange }: JobFiltersProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville } = useVilles();
   const { t } = useAppI18n();
   const handleChange = (field: keyof JobFiltersValue, value: string) => {
@@ -33,10 +35,16 @@ export function JobFilters({ filters, onChange }: JobFiltersProps) {
       <div className="flex flex-col gap-6">
         {/* Type of Service */}
         <div>
-          <label className="label mb-[7px]">
+          {/* Un groupe de boutons radio se nomme par aria-labelledby, pas
+              par un libellé qui ne viserait aucun champ. */}
+          <p id={`${uid}-type`} className="label mb-[7px]">
             {t.jobsComponents.filters.serviceType}
-          </label>
-          <div className="flex flex-col gap-2">
+          </p>
+          <div
+            role="radiogroup"
+            aria-labelledby={`${uid}-type`}
+            className="flex flex-col gap-2"
+          >
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
@@ -76,11 +84,12 @@ export function JobFilters({ filters, onChange }: JobFiltersProps) {
 
         {/* Location (Governorate) */}
         <div>
-          <label className="label mb-[7px]">
+          <label htmlFor={`${uid}-depart`} className="label mb-[7px]">
             <MapPin className="inline w-4 h-4 me-1" />
             {t.jobsComponents.filters.pickupGov}
           </label>
           <select
+            id={`${uid}-depart`}
             value={filters.pickup_governorate || ""}
             onChange={(e) => handleChange("pickup_governorate", e.target.value)}
             className="w-full p-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-700"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { User, Truck, Check } from "lucide-react";
 import { useAuth, getDefaultRedirect } from "@/contexts/AuthContext";
@@ -37,16 +37,20 @@ export default function SelectRolePage() {
   const [selectedRole, setSelectedRole] = useState<SelectableRole>("CLIENT");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { user, setUserRole } = useAuth();
+  const { user, setUserRole, isInitialized } = useAuth();
   const { showToast } = useToast();
   const { t } = useAppI18n();
   const router = useRouter();
 
-  // If user is not authenticated, redirect to login
-  if (!user) {
-    router.push("/login");
-    return null;
-  }
+  // Sans compte connecté, retour à la connexion. Dans un effet et non pendant
+  // le rendu : le serveur rend cette page aussi, et il faut d'abord laisser
+  // la session du navigateur se relire, sinon tout le monde serait renvoyé.
+  useEffect(() => {
+    if (isInitialized && !user) router.replace("/login");
+  }, [isInitialized, user, router]);
+
+  // Rien tant que la session n'est pas connue : même rendu qu'au serveur.
+  if (!user) return null;
 
   const handleConfirmRole = async () => {
     setError(null);

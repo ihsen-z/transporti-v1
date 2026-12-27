@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { ReturnTripForm } from "./returnTripFormConfig";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 
@@ -19,6 +20,8 @@ export default function ReturnTripRouteSection({
   form,
   update,
 }: ReturnTripRouteSectionProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville } = useVilles();
   return (
     <>
@@ -31,10 +34,14 @@ export default function ReturnTripRouteSection({
         <div className="flex items-center gap-3">
           {/* Départ */}
           <div className="flex-1">
-            <label className="block text-xs font-medium text-neutral-500 mb-1.5">
+            <label
+              htmlFor={`${uid}-depart`}
+              className="block text-xs font-medium text-neutral-500 mb-1.5"
+            >
               {t.pickupGov}
             </label>
             <select
+              id={`${uid}-depart`}
               data-testid="retours-nouveau-depart"
               value={form.pickup_governorate}
               onChange={(e) => update("pickup_governorate", e.target.value)}
@@ -62,10 +69,14 @@ export default function ReturnTripRouteSection({
 
           {/* Destination */}
           <div className="flex-1">
-            <label className="block text-xs font-medium text-neutral-500 mb-1.5">
+            <label
+              htmlFor={`${uid}-arrivee`}
+              className="block text-xs font-medium text-neutral-500 mb-1.5"
+            >
               {t.dropoffGov}
             </label>
             <select
+              id={`${uid}-arrivee`}
               data-testid="retours-nouveau-arrivee"
               value={form.dropoff_governorate}
               onChange={(e) => update("dropoff_governorate", e.target.value)}

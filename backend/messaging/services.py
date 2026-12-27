@@ -216,7 +216,10 @@ def send_message(user, job: TransportJob, content: str, is_system: bool = False)
                     },
                 )
         except Exception:
-            pass  # Notification failure must never block messaging
+            # Notification failure must never block messaging
+            logger.exception(
+                'MESSAGE_NOTIFICATION_FAILED: job_id=%s message_id=%s', job.id, message.id,
+            )
 
     return message
 

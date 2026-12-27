@@ -1,6 +1,6 @@
 # Feuille de route de Transporti
 
-**Mise à jour : 10 décembre 2026.** Ce document remplace `BACKLOG.md` pour
+**Mise à jour : 25 décembre 2026**, après l'audit général. Ce document remplace `BACKLOG.md` pour
 tout ce qui reste à faire. Il se lit de haut en bas : chaque étape débloque la
 suivante.
 
@@ -10,14 +10,41 @@ juridique). **Claude** = ce qui se fait dans le code, sans attendre.
 
 ## Où en est le projet
 
-| Zone | État au 10/12/2026 |
+| Zone | État au 25/12/2026 |
 | --- | --- |
-| Serveur (`backend/`) | 11 applications Django, 582 tests verts. En ligne sur Render. |
-| Mobile (`mobile/`) | Expo 54, 19 écrans, 20 domaines fonctionnels, 456 tests verts. Recette complète sur émulateur Android 16, en français et en arabe. Pas encore sur le Play Store. |
-| Site (`frontend/`) | Next.js 14, 51 pages (public, espace connecté réduit, administration). En ligne sur Render. |
+| Serveur (`backend/`) | 11 applications Django, 793 tests. En ligne sur Render, mais endormi la plupart du temps (voir l'audit ci-dessous). |
+| Mobile (`mobile/`) | Expo 54, 19 écrans, 20 domaines fonctionnels, 555 tests verts. Recette complète sur émulateur Android 16, en français et en arabe. Pas encore sur le Play Store. |
+| Site (`frontend/`) | Next.js 14, 51 pages (public, espace connecté réduit, administration), 107 tests unitaires. En ligne sur Render. |
 | Charte | « Verre & Lumière » v2 appliquée au site et à l'application, test de parité automatique. |
-| Production | `master` = `492163b7`. Déploiement automatique. Réveil du serveur toutes les 10 minutes par GitHub Actions. |
-| Dépôt | Branches fusionnées supprimées le 11/12. |
+| Production | `master` = `0d2563a3`. Déploiement automatique à chaque fusion. Le réveil du serveur par GitHub Actions ne tient pas son rythme : une dizaine d'exécutions par jour au lieu de 144. |
+| Dépôt | Public. Outillage d'agents et instantanés du graphe sortis du suivi le 25/12 (4 406 fichiers suivis avant, 1 339 après). |
+
+## Audit du 25/12/2026 et suites
+
+Un audit complet (sécurité, logique métier, site, performance, mobile, tests,
+exploitation) a noté le projet 11/20 : code d'un bon niveau pour un MVP,
+production incapable de porter un pilote en l'état. Le chemin vers le pilote
+est dans [`PLAN_LANCEMENT_PILOTE.md`](./PLAN_LANCEMENT_PILOTE.md) ; il remplace
+les étapes 2 et 4 ci-dessous pour l'ordre et les délais.
+
+| Lot | Contenu | État |
+| --- | --- | --- |
+| P0 | Filtres de la liste publique (erreur 500), Django 5.2.20, DRF 3.18.3, Pillow 13 | PR 48 ouverte |
+| P1 | Réservation, contre-offre et livraison verrouillées ; exports CSV ; garde du jeu de test ; redirection de connexion ; en-têtes de sécurité ; CI du serveur entièrement bloquante | PR 49 ouverte |
+| P2 | Mobile : erreurs réseau, photos, serveur endormi, lien de confidentialité, permissions. Site : contenu rendu dans le HTML, `robots`, `sitemap`, modales et libellés accessibles. Tests : concurrence, rôles, accès à l'objet d'un autre, tests unitaires du site, audit des dépendances | Branche `fix/audit-p2` |
+| P3 | Ménage du dépôt et de la documentation, requêtes lentes des listes, erreurs avalées | Branche `fix/audit-p2` |
+
+Reste ouvert après ces lots :
+
+- **Connexion dédiée des administrateurs** : un jeton ordinaire ouvre encore
+  l'administration. Site et serveur sont à changer ensemble.
+- **Commission en espèces** : contournable tant que la décision 3.1 n'est pas prise.
+- **Next.js 14** porte une alerte de sécurité critique ; la montée de version
+  est un chantier à part, après le lancement.
+- **Mises à jour à distance et remontée de plantages sur mobile** : attendent
+  les comptes Expo et Sentry.
+- **Protection de `master`** : la règle est prête mais ne doit pas être
+  importée tant que les contrôles sont filtrés par dossier.
 
 ## Étape 1 — Fusionner et déployer · TERMINÉE le 10/12
 
@@ -39,9 +66,14 @@ La base de données gratuite de Render **expire le 05/01/2027**. C'est la seule
 | 2.4 | Compte Brevo et clé d'envoi : e-mails de vérification et de mot de passe oublié | Fondateur | 31/12 |
 | 2.5 | Compte Backblaze B2 : stockage durable des photos et pièces KYC, puis retirer `ALLOW_EPHEMERAL_MEDIA` | Fondateur, puis Claude | 31/12 |
 | 2.6 | Créer le compte administrateur de production (variables `ADMIN_*`) | Fondateur | 31/12 |
-| 2.7 | Sauvegarde automatique de la base (`scripts/backup_db.sh` vers B2, une fois par nuit) | Claude, après 2.5 | 05/01 |
+| 2.7 | Sauvegarde automatique de la base vers B2, une fois par nuit, et un essai de restauration. `scripts/backup_db.sh` ne convient pas : il ne vise qu'un conteneur Docker local | Claude, après 2.5 | 05/01 |
+
+Au 25/12, 2.1 et 2.2 ne sont pas faits : la bascule de la base est la première
+action du plan de lancement. Attention, `DB_URL_OVERRIDE` passe avant
+`DATABASE_URL` : il faut le retirer sur Render, sinon la bascule n'a aucun effet.
 
 Tant que 2.5 n'est pas fait, les fichiers envoyés disparaissent à chaque
+redémarrage du serveur, donc à chaque réveil et pas seulement à chaque
 redéploiement : pas de vrai utilisateur avant.
 
 ## Étape 3 — Décisions du fondateur · en parallèle de l'étape 2
@@ -63,7 +95,7 @@ Rien de ceci ne se code avant d'être tranché.
 | 4.1 | Compte Google Play Console (25 USD, une fois) et compte Expo | Fondateur |
 | 4.2 | Icône, écran de démarrage, captures d'écran FR et AR, texte de la fiche | Claude, après 3.4 |
 | 4.3 | Build `pilote` (APK) pour téléphones réels, recette sur 2 ou 3 appareils | Claude lance, fondateur teste |
-| 4.4 | Notifications push en production (clés FCM), textes traduits en arabe | Fondateur (clés), Claude (code) |
+| 4.4 | Notifications push en production : le code est prêt (PR 46, fusionnée le 25/12) et les textes sont traduits. Il manque `google-services.json` et la clé Firebase donnée à Expo, puis un nouveau build | Fondateur (clés), Claude (build) |
 | 4.5 | Build `production` (AAB), piste de test interne, puis test fermé | Claude prépare, fondateur soumet |
 | 4.6 | Formulaires Play : sécurité des données, suppression de compte, classification | Claude rédige, fondateur valide |
 | 4.7 | Passage en production | Fondateur |
@@ -102,7 +134,7 @@ Aucun n'est bloquant pour le lancement. Classés par rendement.
 | ~~T9~~ | Polices embarquées dans le dépôt | Fait le 14/12 : Inter et Cairo sont servies depuis `frontend/app/fonts`, le build ne dépend plus de Google Fonts |
 | ~~T10~~ | Défauts relevés en recette du site | Fait le 14/12 : un trajet du lendemain n'est plus annoncé « expire aujourd'hui » ; la carte véhicule n'invite plus un visiteur à ajouter une photo ; une erreur d'enregistrement des paramètres s'affiche enfin ; code mort retiré des paramètres |
 | ~~T7~~ | Parcours jamais recettés à l'écran | Fait le 16/12 sur le site (litige, suppression de compte, portefeuille et favoris du client). La recette a corrigé : un client de trajet retour ne pouvait pas ouvrir de litige ; l'autre partie n'était jamais prévenue ; un litige rejeté laissait la conversation verrouillée ; on pouvait fermer son compte en pleine mission ou avec un litige ouvert ; annonces, offres et demandes restaient en ligne après la fermeture ; biographie et adresse n'étaient pas effacées. La suppression de compte existe maintenant aussi sur le site, comme Google Play l'exige (lien à donner : `/aide#compte`) |
-| T8 | Ménage du dépôt | Branches fusionnées supprimées le 11/12 ; reste à sortir `.agents/` (2 783 fichiers d'outillage) du dépôt ; passer le site à Next.js 15 |
+| ~~T8~~ | Ménage du dépôt | Fait le 25/12 : `.agents/`, instantanés datés du graphe et caches sortis du suivi ; `deploy.yml` (qui ne déployait rien), `backend/crontab`, `docker-compose.production.yml`, `nginx/`, le gabarit `.env.production.template` et le menu de développement supprimés ; `CLAUDE.md` réécrit pour ce projet. Reste : passer le site à une version de Next.js sans alerte de sécurité |
 
 ## Après le lancement · à décider sur les chiffres du pilote
 

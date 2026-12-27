@@ -89,6 +89,8 @@ export function SendRequestSheet({ trip, onClose }: Props) {
               <PhotosSection
                 photos={f.photos}
                 photoError={f.photoError}
+                enAttente={f.photosEnAttente}
+                onReessayer={() => void f.reessayerPhotos()}
                 pending={f.photoPending}
                 peutAjouter={f.peutAjouterPhoto}
                 onAjouter={() => void f.ajouterPhotos()}

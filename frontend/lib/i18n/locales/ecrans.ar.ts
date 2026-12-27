@@ -22,6 +22,7 @@ export const ecransAr = {
     changerLangue: "بدّل للفرنسية",
     reference: "المرجع:",
     pivoter: "دوّر",
+    zoom: "تكبير الصورة",
     traitement: "قاعد يخدم...",
     valider: "أكّد",
     rafraichir: "حدّث",

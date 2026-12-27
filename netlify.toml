@@ -1,3 +1,8 @@
+# NON UTILISÉ au 25/12/2026 : le site tourne toujours sur Render. Ce fichier
+# garde la configuration prête. Avant de s'en servir, relire l'offre gratuite
+# de Netlify : elle compte désormais 15 crédits par mise en ligne sur 300 par
+# mois (voir docs/PLAN_LANCEMENT_PILOTE.md).
+#
 # Site web Next.js sur Netlify (offre gratuite, usage commercial autorisé).
 # Décision du 26/10/2026 : le site quitte Render pour laisser au serveur
 # Django les 750 heures gratuites mensuelles de Render.

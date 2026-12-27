@@ -18,12 +18,17 @@ export default function AuthGuard({
   redirectTo = "/access-denied",
 }: AuthGuardProps) {
   const { t } = useAppI18n();
-  const { role, isAuthenticated } = useAuth();
+  const { role, isAuthenticated, isInitialized } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
+    // Tant que la session du navigateur n'est pas lue, le rôle vaut « invité »
+    // pour tout le monde : décider maintenant renverrait une personne
+    // connectée vers /login à chaque rechargement. L'écran d'attente reste.
+    if (!isInitialized) return;
+
     // If specific roles are provided, check against them
     if (allowedRoles) {
       if (!allowedRoles.includes(role)) {
@@ -47,7 +52,15 @@ export default function AuthGuard({
     }
 
     setIsChecking(false);
-  }, [role, pathname, allowedRoles, redirectTo, router, isAuthenticated]);
+  }, [
+    role,
+    pathname,
+    allowedRoles,
+    redirectTo,
+    router,
+    isAuthenticated,
+    isInitialized,
+  ]);
 
   if (isChecking) {
     return (

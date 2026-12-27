@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
+import { Modal } from "@/components/ui/Modal";
 import { CheckCircle, Lock, RefreshCw } from "lucide-react";
 import { getApiErrorReason, getErrorMessage } from "@/lib/api/client";
 import {
@@ -31,6 +32,13 @@ export default function AdminCommissionsPage() {
   const [motif, setMotif] = useState("");
   const [enCours, setEnCours] = useState(false);
   const [succes, setSucces] = useState<string | null>(null);
+  // Titre de la fenêtre de règlement : il sert de nom accessible.
+  const titreReglementId = useId();
+  // Même sortie pour « Annuler », Échap et la fermeture : le motif est effacé.
+  const fermerReglement = () => {
+    setARegler(null);
+    setMotif("");
+  };
 
   const charger = useCallback(async () => {
     setErreur(null);
@@ -188,13 +196,21 @@ export default function AdminCommissionsPage() {
       )}
 
       {aRegler ? (
-        <div
-          className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40 p-4"
-          role="dialog"
-          aria-modal="true"
+        // La fenêtre avait déjà son rôle, mais ni nom, ni Échap, ni piège de
+        // focus : `Modal` apporte les trois.
+        <Modal
+          open
+          bare
+          labelledBy={titreReglementId}
+          onClose={fermerReglement}
+          closeDisabled={enCours}
+          size="md"
         >
-          <div className="animate-dialog-in w-full max-w-md rounded-2xl bg-white p-6 shadow-xl flex flex-col gap-4">
-            <h2 className="text-lg font-bold text-ink-900">
+          <div className="p-6 flex flex-col gap-4">
+            <h2
+              id={titreReglementId}
+              className="text-lg font-bold text-ink-900"
+            >
               Régler la commission de {aRegler.name}
             </h2>
             <p className="text-sm text-neutral-600">
@@ -217,10 +233,8 @@ export default function AdminCommissionsPage() {
             </label>
             <div className="flex gap-3">
               <button
-                onClick={() => {
-                  setARegler(null);
-                  setMotif("");
-                }}
+                type="button"
+                onClick={fermerReglement}
                 disabled={enCours}
                 className="flex-1 rounded-xl border border-neutral-200 py-2.5 text-sm font-medium text-neutral-700"
               >
@@ -236,7 +250,7 @@ export default function AdminCommissionsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       ) : null}
     </div>
   );

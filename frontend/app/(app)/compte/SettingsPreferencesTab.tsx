@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { Save, CheckCircle, Loader2 } from "lucide-react";
@@ -28,6 +29,8 @@ export default function SettingsPreferencesTab({
   prefsSaving,
   saveStatus,
 }: SettingsPreferencesTabProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
   return (
     <>
@@ -38,8 +41,11 @@ export default function SettingsPreferencesTab({
           </h2>
 
           <div>
-            <label className="label mb-[7px]">{t.settings.language}</label>
+            <label htmlFor={`${uid}-langue`} className="label mb-[7px]">
+              {t.settings.language}
+            </label>
             <select
+              id={`${uid}-langue`}
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
               className="field outline-none"
@@ -50,8 +56,11 @@ export default function SettingsPreferencesTab({
           </div>
 
           <div>
-            <label className="label mb-[7px]">{t.settings.currency}</label>
+            <label htmlFor={`${uid}-devise`} className="label mb-[7px]">
+              {t.settings.currency}
+            </label>
             <select
+              id={`${uid}-devise`}
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
               className="field outline-none"

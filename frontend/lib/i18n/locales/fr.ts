@@ -2668,6 +2668,26 @@ export const fr = {
     points: "{earned} / {max} points",
   },
 
+  // Titres et descriptions lus par les moteurs de recherche et les aperçus de
+  // partage. Rendus au serveur, donc toujours en français pour l'instant.
+  seo: {
+    login: {
+      title: "Connexion",
+      description:
+        "Connectez-vous à Transporti pour suivre vos demandes de transport, vos trajets retour et vos messages.",
+    },
+    register: {
+      title: "Créer un compte",
+      description:
+        "Inscription gratuite sur Transporti : envoyez une demande de transport ou proposez vos trajets retour partout en Tunisie.",
+    },
+    forgotPassword: {
+      title: "Mot de passe oublié",
+      description:
+        "Recevez par e-mail un lien pour choisir un nouveau mot de passe Transporti.",
+    },
+  },
+
   // Textes des écrans connectés (fichier voisin).
   ecrans: ecransFr,
 

@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing } from '@/shared/theme';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useFlatInfiniteList } from '@/core/api/useFlatInfiniteList';
@@ -30,6 +31,8 @@ export function DisputesPanel({ visible, onClose }: Props) {
     >
       {disputes.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
+      ) : loadFailed(disputes) ? (
+        <LoadError testID="disputes-load-error" onRetry={() => void disputes.refetch()} />
       ) : (
         <FlatList
           data={items}

@@ -3,6 +3,7 @@ Notifications Views - Transporti V1
 User notification API endpoints.
 """
 import logging
+from django.db import transaction
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -144,16 +145,32 @@ class DeviceTokenRegisterView(APIView):
         token = serializer.validated_data['token']
         device_name = serializer.validated_data.get('device_name', '')
 
-        # Upsert: create or reactivate
-        device, created = DeviceToken.objects.update_or_create(
-            user=request.user,
-            token=token,
-            defaults={
-                'platform': platform,
-                'device_name': device_name,
-                'is_active': True,
-            },
-        )
+        # Un jeton désigne un TÉLÉPHONE, pas un compte. Sur un appareil
+        # partagé, le compte précédent gardait ce jeton actif : le téléphone
+        # recevait alors les notifications des deux comptes. Le dernier
+        # connecté l'emporte, dans la même transaction que l'enregistrement.
+        with transaction.atomic():
+            taken_over = DeviceToken.objects.filter(
+                token=token,
+                is_active=True,
+            ).exclude(user=request.user).update(is_active=False)
+
+            # Upsert: create or reactivate
+            device, created = DeviceToken.objects.update_or_create(
+                user=request.user,
+                token=token,
+                defaults={
+                    'platform': platform,
+                    'device_name': device_name,
+                    'is_active': True,
+                },
+            )
+
+        if taken_over:
+            logger.info(
+                f"DEVICE_TOKEN_TAKEN_OVER: user_id={request.user.id}, "
+                f"deactivated_for_other_users={taken_over}"
+            )
 
         logger.info(
             f"DEVICE_TOKEN_{'CREATED' if created else 'REACTIVATED'}: "

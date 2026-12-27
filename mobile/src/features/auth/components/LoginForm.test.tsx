@@ -1,4 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import axios from 'axios';
+import { onlineManager } from '@tanstack/react-query';
+import { resetServerWakeForTests, wakeServer } from '@/core/api/serverWake';
 import i18n from '@/core/i18n'; // init i18n (effet de bord) — Txt() en a besoin (i18n.language).
 import { LoginForm } from './LoginForm';
 
@@ -103,5 +106,42 @@ describe('erreur serveur', () => {
     expect(screen.getByTestId('login-server-error')).toBeTruthy();
     expect(screen.getByText(i18n.t('auth.errors.network'))).toBeTruthy();
     expect(screen.queryByText(i18n.t('auth.errors.invalid_credentials'))).toBeNull();
+  });
+});
+
+describe('cause connue d un échec réseau', () => {
+  afterEach(() => {
+    resetServerWakeForTests();
+    act(() => onlineManager.setOnline(true));
+    jest.restoreAllMocks();
+  });
+
+  it('serveur qui se réveille : on le dit, au lieu de « Connexion impossible »', () => {
+    // `/ping/` est parti et n'a pas répondu : le serveur de production met
+    // jusqu'à une minute à se réveiller, ce n'est pas une panne.
+    jest.spyOn(axios, 'get').mockReturnValue(new Promise(() => undefined));
+    void wakeServer();
+    mockError = { kind: 'network' };
+    render(<LoginForm />);
+
+    expect(screen.getByText(i18n.t('common.server_waking'))).toBeTruthy();
+    expect(screen.queryByText(i18n.t('auth.errors.network'))).toBeNull();
+  });
+
+  it('appareil hors connexion : message « hors connexion »', () => {
+    act(() => onlineManager.setOnline(false));
+    mockError = { kind: 'network' };
+    render(<LoginForm />);
+
+    expect(screen.getByText(i18n.t('common.offline_action'))).toBeTruthy();
+  });
+
+  it('un refus d identifiants n est jamais maquillé en réveil du serveur', () => {
+    jest.spyOn(axios, 'get').mockReturnValue(new Promise(() => undefined));
+    void wakeServer();
+    mockError = { kind: 'invalid_credentials' };
+    render(<LoginForm />);
+
+    expect(screen.getByText(i18n.t('auth.errors.invalid_credentials'))).toBeTruthy();
   });
 });

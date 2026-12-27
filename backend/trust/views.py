@@ -1,3 +1,4 @@
+import logging
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -18,6 +19,9 @@ from .serializers import (
 from .fichiers import piece_presente
 from .services import recalculate_profile_status
 from admin_audit.services import log_admin_action
+
+
+logger = logging.getLogger('transporti')
 
 # Action d'audit pour la remise d'un lien signé vers une pièce KYC. Valeur hors
 # des choix du modèle AdminAuditLog, comme 'USERS_EXPORTED' : la colonne est un
@@ -159,8 +163,10 @@ class AdminVerificationApproveView(APIView):
         try:
             from notifications.emails import notify_verification_status
             notify_verification_status(verification.trust_profile.user, approved=True)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.error(
+                'VERIFICATION_EMAIL_FAILED: verification_id=%s error=%s', verification.id, type(exc).__name__,
+            )
 
         return Response({
             'message': f'Vérification #{pk} approuvée.',
@@ -197,8 +203,10 @@ class AdminVerificationRejectView(APIView):
         try:
             from notifications.emails import notify_verification_status
             notify_verification_status(verification.trust_profile.user, approved=False, reason=reason)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.error(
+                'VERIFICATION_EMAIL_FAILED: verification_id=%s error=%s', verification.id, type(exc).__name__,
+            )
 
         return Response({
             'message': f'Vérification #{pk} rejetée.',

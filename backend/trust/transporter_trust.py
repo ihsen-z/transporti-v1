@@ -82,15 +82,13 @@ def compute_transporter_trust_score(trust_profile) -> dict:
 
     # 8. No active disputes (+5)
     dispute_pts = 5
-    try:
-        from payments.models import Dispute
-        has_disputes = Dispute.objects.filter(
-            raised_by=user, status__in=['OPEN', 'IN_REVIEW']
-        ).exists()
-        if has_disputes:
-            dispute_pts = 0
-    except Exception:
-        pass  # If Dispute model doesn't exist, give full points
+    # Règle jamais active : l'ancien code importait `payments.models.Dispute`,
+    # qui n'existe pas (le modèle est dans `support`, et son champ s'appelle
+    # `opened_by`). L'erreur d'import était avalée, donc ces points ont
+    # toujours été accordés. On garde ce comportement réel, écrit en clair,
+    # plutôt que de l'« activer » sans décision : telle qu'elle était écrite,
+    # la règle aurait pénalisé la personne qui OUVRE un litige, pas celle qui
+    # est en tort. À trancher par le fondateur avant de la brancher.
     score += dispute_pts
     breakdown['no_disputes'] = dispute_pts
 

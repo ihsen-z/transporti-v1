@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Button } from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { Modal } from "@/components/ui/Modal";
@@ -66,6 +67,8 @@ export function JobDetailDialogs({
   onMarquerLivre,
   onAnnulerCoteTransporteur,
 }: Props) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
 
   return (
@@ -106,10 +109,11 @@ export function JobDetailDialogs({
           <div className="flex flex-col gap-3 text-start">
             {job?.booking_payment_method && (
               <div>
-                <label className="label mb-[7px]">
+                <label htmlFor={`${uid}-code`} className="label mb-[7px]">
                   {t.jobDetail.podPinInputLabel}
                 </label>
                 <input
+                  id={`${uid}-code`}
                   inputMode="numeric"
                   maxLength={4}
                   value={codeLivraison}
@@ -122,10 +126,11 @@ export function JobDetailDialogs({
               </div>
             )}
             <div>
-              <label className="label mb-[7px]">
+              <label htmlFor={`${uid}-photo`} className="label mb-[7px]">
                 {t.jobDetail.podPhotoLabel}
               </label>
               <input
+                id={`${uid}-photo`}
                 type="file"
                 accept="image/*"
                 onChange={(e) => onPhotoChange(e.target.files?.[0] ?? null)}

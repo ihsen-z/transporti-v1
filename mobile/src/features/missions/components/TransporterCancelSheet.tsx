@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { Txt } from '@/shared/ui/Txt';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import { useTransporterCancel } from '../api/useTransporterCancel';
 import { useSheetInset } from '@/shared/ui/useSheetInset';
@@ -18,6 +19,8 @@ interface Props {
 // repart en PUBLISHED et l'escrow éventuel est remboursé au client.
 export function TransporterCancelSheet({ jobId, onClose, onCancelled }: Props) {
   const { t } = useTranslation();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
   const cancel = useTransporterCancel();
   const [reason, setReason] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -48,7 +51,9 @@ export function TransporterCancelSheet({ jobId, onClose, onCancelled }: Props) {
   };
 
   const serverError = cancel.error
-    ? t(`missions.cancel.errors.${cancel.error.kind === 'network' ? 'network' : 'state'}`)
+    ? cancel.error.kind === 'network' && connexion
+      ? connexion
+      : t(`missions.cancel.errors.${cancel.error.kind === 'network' ? 'network' : 'state'}`)
     : null;
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.

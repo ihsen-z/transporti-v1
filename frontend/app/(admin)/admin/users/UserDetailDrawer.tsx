@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { formatDate } from "@/lib/format";
 import { editUser } from "@/lib/services/admin";
 import {
@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { getErrorMessage } from "@/lib/api/client";
 import { getAdminUserDetail } from "@/lib/services/admin";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
+import { useI18n } from "@/lib/i18n/useAppI18n";
 
 /* -------------------------------------------------------------------------- */
 /*  User Detail Drawer (R5)                                                    */
@@ -44,6 +46,15 @@ export function UserDetailDrawer({
   onClose: () => void;
   onUserUpdated?: () => void;
 }) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
+  const { t } = useI18n();
+  // Un tiroir n'a pas la forme de `Modal`, mais il en partage le clavier :
+  // Échap, piège de focus et retour du focus à la fermeture.
+  const tiroirRef = useDialogA11y<HTMLDivElement>({
+    open: userId !== null,
+    onClose,
+  });
   const [detail, setDetail] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -74,12 +85,22 @@ export function UserDetailDrawer({
       <div
         className="fixed inset-0 animate-overlay-in bg-black/30 z-50 transition-opacity"
         onClick={onClose}
+        aria-hidden="true"
       />
       {/* Drawer */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-lg bg-surface dark:bg-[#1e293b] z-50 shadow-2xl overflow-y-auto animate-slide-in-r">
+      <div
+        ref={tiroirRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${uid}-titre`}
+        className="fixed right-0 top-0 h-full w-full max-w-lg bg-surface dark:bg-[#1e293b] z-50 shadow-2xl overflow-y-auto animate-slide-in-r"
+      >
         {/* Header */}
         <div className="sticky top-0 bg-surface dark:bg-[#1e293b] border-b border-line dark:border-neutral-700 px-6 py-4 flex items-center justify-between z-10">
-          <h2 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white flex items-center gap-2">
+          <h2
+            id={`${uid}-titre`}
+            className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white flex items-center gap-2"
+          >
             <Eye className="w-5 h-5 text-brand-600" />
             Profil Utilisateur
           </h2>
@@ -105,7 +126,9 @@ export function UserDetailDrawer({
               </button>
             )}
             <button
+              type="button"
               onClick={onClose}
+              aria-label={t.common.close}
               className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
             >
               <X className="w-5 h-5 text-neutral-400" />
@@ -163,10 +186,14 @@ export function UserDetailDrawer({
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                    <label
+                      htmlFor={`${uid}-prenom`}
+                      className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1"
+                    >
                       Prénom
                     </label>
                     <input
+                      id={`${uid}-prenom`}
                       type="text"
                       value={editForm.first_name}
                       onChange={(e) =>
@@ -176,10 +203,14 @@ export function UserDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                    <label
+                      htmlFor={`${uid}-nom`}
+                      className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1"
+                    >
                       Nom
                     </label>
                     <input
+                      id={`${uid}-nom`}
                       type="text"
                       value={editForm.last_name}
                       onChange={(e) =>
@@ -190,10 +221,14 @@ export function UserDetailDrawer({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                  <label
+                    htmlFor={`${uid}-telephone`}
+                    className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1"
+                  >
                     Téléphone
                   </label>
                   <input
+                    id={`${uid}-telephone`}
                     type="text"
                     value={editForm.phone}
                     onChange={(e) =>
@@ -203,10 +238,14 @@ export function UserDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                  <label
+                    htmlFor={`${uid}-role`}
+                    className="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1"
+                  >
                     Rôle
                   </label>
                   <select
+                    id={`${uid}-role`}
                     value={editForm.role}
                     onChange={(e) =>
                       setEditForm({ ...editForm, role: e.target.value })

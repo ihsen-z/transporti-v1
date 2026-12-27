@@ -157,8 +157,12 @@ function fichiers(dossier) {
 }
 
 process.chdir(path.join(__dirname, ".."));
+// Les tests unitaires (`*.test.ts`, Vitest) ne sont jamais affichés : leurs
+// titres et leurs valeurs attendues sont du français écrit exprès.
 const exclu = (f) =>
-  BILINGUES.includes(f) || HORS_PERIMETRE.some((p) => f.startsWith(p));
+  /\.test\.tsx?$/.test(f) ||
+  BILINGUES.includes(f) ||
+  HORS_PERIMETRE.some((p) => f.startsWith(p));
 const trouves = ["app", "components", "hooks", "contexts", "lib"]
   .filter((d) => fs.existsSync(d))
   .flatMap(fichiers)

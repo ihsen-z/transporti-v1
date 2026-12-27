@@ -2,6 +2,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import type { MissionDto } from '../api/dto';
 import { useMyMissions } from '../api/useMyMissions';
 import { MissionCard } from './MissionCard';
@@ -20,6 +21,8 @@ export function MissionsList() {
 
       {missions.isLoading ? (
         <ActivityIndicator color={colors.brand[500]} />
+      ) : loadFailed(missions) ? (
+        <LoadError testID="missions-load-error" onRetry={() => void missions.refetch()} />
       ) : data.length === 0 ? (
         <EmptyState icon="package" title={t('missions.empty')} />
       ) : (

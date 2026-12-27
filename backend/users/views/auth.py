@@ -46,8 +46,10 @@ class RegisterView(APIView):
             try:
                 from notifications.emails import notify_welcome
                 notify_welcome(user)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.error(
+                    'WELCOME_EMAIL_FAILED: user_id=%s error=%s', user.id, type(exc).__name__,
+                )
             
             # Generate JWT tokens (auto-login)
             refresh = RefreshToken.for_user(user)

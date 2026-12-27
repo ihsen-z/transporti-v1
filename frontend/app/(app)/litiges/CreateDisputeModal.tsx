@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { ApiError } from "@/lib/api/client";
 import {
   createDispute,
@@ -12,6 +12,7 @@ import { Plus, Scale, Loader2, X, MapPin } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 import { getJobTypeLabels, getReasonLabels } from "./disputeLabels";
 import { useVilles } from "@/lib/i18n/textesServeur";
+import { Modal } from "@/components/ui/Modal";
 
 /* -------------------------------------------------------------------------- */
 /*  Create Dispute Modal — Premium + Connected                                */
@@ -27,6 +28,8 @@ export function CreateDisputeModal({
   /** Mission déjà choisie, quand on arrive depuis son détail. */
   missionInitiale?: number | null;
 }) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { ville } = useVilles();
   const { t: allT } = useAppI18n();
   const t = allT.disputes;
@@ -96,8 +99,17 @@ export function CreateDisputeModal({
   };
 
   return (
-    <div className="fixed inset-0 animate-overlay-in bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="animate-dialog-in bg-surface rounded-card shadow-2xl w-full max-w-lg overflow-hidden">
+    // Le composant n'est monté que lorsque la fenêtre est ouverte : `open`
+    // vaut donc toujours vrai. `bare` garde le bandeau et le pied d'origine.
+    <Modal
+      open
+      title={t.openDisputeTitle}
+      onClose={onClose}
+      closeDisabled={submitting}
+      size="lg"
+      bare
+    >
+      <>
         {/* Header */}
         <div className="bg-band px-6 py-5 flex items-center justify-between">
           <div className="flex items-center gap-3 text-white">
@@ -110,7 +122,10 @@ export function CreateDisputeModal({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            disabled={submitting}
+            aria-label={allT.common.close}
             className="text-white/70 hover:text-white transition-colors p-1.5 hover:bg-white/10 rounded-lg"
           >
             <X className="w-5 h-5" />
@@ -121,7 +136,10 @@ export function CreateDisputeModal({
         <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
           {/* ✅ P0-03: Dropdown with user's own jobs */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+            <label
+              htmlFor={`${uid}-mission`}
+              className="block text-sm font-medium text-neutral-700 mb-1.5"
+            >
               {t.mission}
             </label>
             {loadingJobs ? (
@@ -136,6 +154,7 @@ export function CreateDisputeModal({
               </div>
             ) : (
               <select
+                id={`${uid}-mission`}
                 value={selectedJobId}
                 onChange={(e) => setSelectedJobId(e.target.value)}
                 className="field focus:ring-2 focus:ring-brand-500 focus:border-brand-600 outline-none bg-white"
@@ -177,10 +196,14 @@ export function CreateDisputeModal({
 
           {/* ✅ P0-02: Reason codes aligned with backend */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+            <label
+              htmlFor={`${uid}-motif`}
+              className="block text-sm font-medium text-neutral-700 mb-1.5"
+            >
               {t.reason}
             </label>
             <select
+              id={`${uid}-motif`}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="field focus:ring-2 focus:ring-brand-500 focus:border-brand-600 outline-none bg-white"
@@ -197,10 +220,14 @@ export function CreateDisputeModal({
 
           {/* ✅ P2-03: Character counter */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+            <label
+              htmlFor={`${uid}-description`}
+              className="block text-sm font-medium text-neutral-700 mb-1.5"
+            >
               {t.detailedDesc}
             </label>
             <textarea
+              id={`${uid}-description`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
@@ -254,7 +281,7 @@ export function CreateDisputeModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </>
+    </Modal>
   );
 }

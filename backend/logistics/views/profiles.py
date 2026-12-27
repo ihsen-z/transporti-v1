@@ -1,4 +1,5 @@
 """Public and self-service profile views (transporter, client) + role lookup."""
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -120,7 +121,7 @@ class TransporterProfileEditView(APIView):
                 profile = user.profile
                 profile.bio = data['bio']
                 profile.save(update_fields=['bio'])
-            except Exception:
+            except ObjectDoesNotExist:
                 pass  # Profile might not exist yet
 
         # Return updated profile
@@ -216,7 +217,7 @@ class ClientProfileEditView(APIView):
         profile_fields = ['bio', 'address_summary']
         try:
             profile = user.profile
-        except Exception:
+        except ObjectDoesNotExist:
             from users.models import Profile
             profile = Profile.objects.create(user=user)
         for field in profile_fields:

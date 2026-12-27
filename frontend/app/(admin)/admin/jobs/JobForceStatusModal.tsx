@@ -1,10 +1,12 @@
 "use client";
 
+import { useId } from "react";
 import type { AdminTranslationKeys } from "@/lib/i18n/useAppI18n";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
 import { RefreshCw, X, Loader2 } from "lucide-react";
 import { type AdminJob } from "@/lib/services/types";
+import { Modal } from "@/components/ui/Modal";
 
 interface JobForceStatusModalProps {
   showForceModal: boolean;
@@ -41,18 +43,31 @@ export default function JobForceStatusModal({
   confirmForceStatus,
   actionLoading,
 }: JobForceStatusModalProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   return (
     <>
       {showForceModal && targetJob && (
-        <div className="fixed inset-0 animate-overlay-in z-50 flex items-center justify-center bg-black/40">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-titre`}
+          onClose={() => setShowForceModal(false)}
+          closeDisabled={actionLoading}
+          size="md"
+          panelClassName="dark:bg-[#1e293b]"
+        >
+          <>
             <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-warning-100 flex items-center justify-center">
                   <RefreshCw className="w-5 h-5 text-warning-600" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-neutral-900 dark:text-white">
+                  <h3
+                    id={`${uid}-titre`}
+                    className="font-bold text-neutral-900 dark:text-white"
+                  >
                     {t.jobs.changeStatus} — Job #{targetJob.id}
                   </h3>
                   <p className="text-xs text-neutral-500">
@@ -62,7 +77,9 @@ export default function JobForceStatusModal({
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowForceModal(false)}
+                aria-label={t.common.close}
                 className="p-1 hover:bg-neutral-100 rounded-lg"
               >
                 <X className="w-5 h-5" />
@@ -70,8 +87,11 @@ export default function JobForceStatusModal({
             </div>
             <div className="p-6 flex flex-col gap-4">
               <div>
-                <label className="label mb-[7px]">{t.jobs.newStatus} *</label>
+                <label htmlFor={`${uid}-statut`} className="label mb-[7px]">
+                  {t.jobs.newStatus} *
+                </label>
                 <select
+                  id={`${uid}-statut`}
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
                   className="w-full border border-neutral-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
@@ -87,10 +107,14 @@ export default function JobForceStatusModal({
                 </select>
               </div>
               <div>
-                <label className="label mb-[7px]">
+                <label
+                  htmlFor={`${uid}-justification`}
+                  className="label mb-[7px]"
+                >
                   {t.jobs.justification} *
                 </label>
                 <textarea
+                  id={`${uid}-justification`}
                   value={actionReason}
                   onChange={(e) => setActionReason(e.target.value)}
                   placeholder={t.jobs.justificationPlaceholder}
@@ -120,8 +144,8 @@ export default function JobForceStatusModal({
                 {t.jobs.applyChange}
               </button>
             </div>
-          </div>
-        </div>
+          </>
+        </Modal>
       )}
     </>
   );

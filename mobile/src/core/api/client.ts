@@ -6,6 +6,8 @@ import { env } from '@/core/env';
 import { tokenService } from '@/core/auth/tokenService';
 import { useAuthStore } from '@/core/auth/authStore';
 import { jwtExpiryMs } from '@/core/auth/jwt';
+import { UPLOAD_TIMEOUT_MS } from './uploadConfig';
+import { markServerAwake, noteRequestTimeout } from './serverWake';
 
 // Client HTTP unique. Toute la logique réseau (Bearer, refresh, erreurs) est
 // centralisée ici ; les features consomment via des hooks React Query.
@@ -49,9 +51,20 @@ apiClient.interceptors.request.use(
     if (access) {
       config.headers.set('Authorization', `Bearer ${access}`);
     }
+
+    // Un envoi de fichier n'a pas le rythme d'un appel JSON : on lui donne son
+    // propre délai, ici et pour TOUS les envois multipart, plutôt que dans
+    // chaque hook. Un délai posé explicitement par l'appelant est respecté.
+    if (isMultipart(config) && config.timeout === env.apiTimeout) {
+      config.timeout = UPLOAD_TIMEOUT_MS;
+    }
     return config;
   },
 );
+
+function isMultipart(config: InternalAxiosRequestConfig): boolean {
+  return typeof FormData !== 'undefined' && config.data instanceof FormData;
+}
 
 // Issue d'une tentative de refresh. La distinction est essentielle : seul un
 // refus du serveur (le refresh token n'est plus valide) justifie de déconnecter
@@ -111,11 +124,29 @@ async function refreshAccessToken(): Promise<RefreshOutcome> {
 
 // Rejeu unique après refresh sur 401 ; sinon déconnexion.
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    markServerAwake();
+    return response;
+  },
   async (error: AxiosError) => {
     const original = error.config as
       | (InternalAxiosRequestConfig & { _retried?: boolean })
       | undefined;
+
+    // Suivi du réveil du serveur (voir serverWake.ts). Une réponse, même un
+    // refus, prouve qu'il est debout ; un 5xx peut venir du relais de
+    // l'hébergeur pendant le démarrage et ne prouve rien. Un délai dépassé sur
+    // un appel JSON, serveur réputé éveillé, signale qu'il s'est rendormi —
+    // un envoi de photo trop lent en 3G, lui, ne dit rien du serveur.
+    if (error.response) {
+      if (error.response.status < 500) markServerAwake();
+    } else if (
+      (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') &&
+      original &&
+      !isMultipart(original)
+    ) {
+      noteRequestTimeout();
+    }
 
     if (error.response?.status === 401 && original && !original._retried) {
       original._retried = true;

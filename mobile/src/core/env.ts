@@ -46,9 +46,10 @@ export const env = {
   // changent de domaine entre recette et production, et le texte juridique
   // évolue sans qu'on republie un binaire.
   //
-  // Vide = l'entrée correspondante n'apparaît pas dans le menu, plutôt qu'un
-  // lien mort. Ce repli permet de livrer l'écran avant que les textes soient
-  // rédigés — mais il ne dispense pas de les fournir avant soumission.
+  // Vide = l'entrée correspondante n'apparaît ni dans le menu du profil ni sous
+  // le bouton d'inscription, plutôt qu'un lien mort. Ce repli ne vaut qu'en
+  // développement : eas.json pose les trois URL pour les profils `pilote` et
+  // `production`, et app.config.js refuse de les construire sans la première.
   termsUrl: asString(process.env.EXPO_PUBLIC_TERMS_URL),
   privacyUrl: asString(process.env.EXPO_PUBLIC_PRIVACY_URL),
   helpUrl: asString(process.env.EXPO_PUBLIC_HELP_URL),

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useId } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { X, ZoomIn, ZoomOut, Check, RotateCcw } from "lucide-react";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 
 /* -------------------------------------------------------------------------- */
 /*  Canvas util — crop pixels from image                                       */
@@ -90,6 +91,14 @@ export default function ImageCropper({
   const [rotation, setRotation] = useState(0);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [processing, setProcessing] = useState(false);
+  // Le recadreur garde sa forme (voile plus sombre, au-dessus de tout) mais
+  // partage la logique clavier de `Modal` : Échap, piège et retour du focus.
+  const titleId = useId();
+  const panelRef = useDialogA11y<HTMLDivElement>({
+    open: true,
+    onClose: onCancel,
+    closeDisabled: processing,
+  });
 
   const onCropComplete = useCallback((_: Area, croppedPixels: Area) => {
     setCroppedAreaPixels(croppedPixels);
@@ -114,14 +123,22 @@ export default function ImageCropper({
       <div className="absolute inset-0 bg-black/70" onClick={onCancel} />
 
       {/* Modal */}
-      <div className="relative z-10 bg-surface rounded-card shadow-2xl w-[95vw] max-w-lg overflow-hidden animate-dialog-in">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative z-10 bg-surface rounded-card shadow-2xl w-[95vw] max-w-lg overflow-hidden animate-dialog-in"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-neutral-50">
-          <h3 className="text-sm font-bold text-neutral-800">
+          <h3 id={titleId} className="text-sm font-bold text-neutral-800">
             {title ?? t.profile.cropProfilePhoto}
           </h3>
           <button
+            type="button"
             onClick={onCancel}
+            aria-label={t.common.close}
             className="w-8 h-8 rounded-lg hover:bg-neutral-200 flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4 text-neutral-500" />
@@ -152,6 +169,7 @@ export default function ImageCropper({
             <ZoomOut className="w-4 h-4 text-neutral-400 flex-shrink-0" />
             <input
               type="range"
+              aria-label={t.ecrans.commun.zoom}
               min={1}
               max={3}
               step={0.05}

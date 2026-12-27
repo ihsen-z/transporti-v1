@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import type { Dispatch } from "react";
 import type { SetStateAction } from "react";
+import { Modal } from "@/components/ui/Modal";
 
 interface VerificationRejectModalProps {
   showRejectModal: boolean;
@@ -21,18 +23,40 @@ export default function VerificationRejectModal({
   confirmReject,
   actionLoading,
 }: VerificationRejectModalProps) {
+  // Identifiants du titre (nom de la fenêtre) et de la consigne (nom du champ).
+  const uid = useId();
+  // Même sortie que le bouton « Annuler » : le motif saisi est effacé.
+  const fermer = () => {
+    setShowRejectModal(false);
+    setRejectReason("");
+  };
   return (
     <>
       {showRejectModal && (
-        <div className="fixed inset-0 animate-overlay-in bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="animate-dialog-in bg-surface dark:bg-[#1e293b] rounded-2xl shadow-xl max-w-md w-full p-6 border border-neutral-200 dark:border-neutral-700">
-            <h3 className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2">
+        <Modal
+          open
+          bare
+          labelledBy={`${uid}-titre`}
+          onClose={fermer}
+          closeDisabled={actionLoading}
+          size="md"
+          panelClassName="dark:bg-[#1e293b] border border-neutral-200 dark:border-neutral-700"
+        >
+          <div className="p-6">
+            <h3
+              id={`${uid}-titre`}
+              className="text-[17px] font-extrabold tracking-heading text-ink-900 dark:text-white mb-2"
+            >
               Rejeter la vérification
             </h3>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
+            <p
+              id={`${uid}-consigne`}
+              className="text-sm text-neutral-500 dark:text-neutral-400 mb-4"
+            >
               Indiquez la raison du rejet. Le transporteur sera notifié.
             </p>
             <textarea
+              aria-labelledby={`${uid}-consigne`}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Raison du rejet..."
@@ -41,10 +65,8 @@ export default function VerificationRejectModal({
             />
             <div className="flex gap-3 mt-4">
               <button
-                onClick={() => {
-                  setShowRejectModal(false);
-                  setRejectReason("");
-                }}
+                type="button"
+                onClick={fermer}
                 className="flex-1 bg-neutral-100 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 py-2.5 rounded-xl font-medium hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
               >
                 Annuler
@@ -58,7 +80,7 @@ export default function VerificationRejectModal({
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );

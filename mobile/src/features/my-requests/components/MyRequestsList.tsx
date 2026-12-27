@@ -7,6 +7,7 @@ import { MyRequestCard } from './MyRequestCard';
 import { ongletDeLaDemande, type OngletDemande } from '../model/onglets';
 import { Txt } from '@/shared/ui/Txt';
 import { Card } from '@/shared/ui/Card';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 
 interface Props {
   /** Onglet actif. Sans lui, toutes les demandes sont affichées. */
@@ -29,6 +30,11 @@ export function MyRequestsList({ onglet }: Props = {}) {
     <View style={styles.wrap}>
       {requests.isLoading ? (
         <ActivityIndicator color={colors.brand[500]} />
+      ) : loadFailed(requests) ? (
+        // Dans une carte, comme l'état vide : lisible sur le bord du bandeau.
+        <Card>
+          <LoadError testID="mes-demandes-load-error" onRetry={() => void requests.refetch()} />
+        </Card>
       ) : data.length === 0 ? (
         // Dans une carte : le haut de la liste passe sur le bord du bandeau
         // bleu, ou un texte gris pose a nu devenait illisible.

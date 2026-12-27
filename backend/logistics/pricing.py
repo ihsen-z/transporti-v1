@@ -144,6 +144,7 @@ def estimate_price(
     dropoff_lat: float,
     dropoff_lng: float,
     job_type: str = 'TRANSPORT',
+    grid: dict | None = None,
 ) -> dict:
     """
     Estimate a price range for a job based on distance and type.
@@ -152,6 +153,8 @@ def estimate_price(
         pickup_lat, pickup_lng: Origin GPS coordinates
         dropoff_lat, dropoff_lng: Destination GPS coordinates
         job_type: 'TRANSPORT' or 'MOVING'
+        grid: grille déjà lue par `get_pricing_grid`. Une liste la lit une
+            fois et la repasse ici, au lieu d'une requête par ligne.
     
     Returns:
         {
@@ -179,7 +182,8 @@ def estimate_price(
     distance = haversine_distance(lat1, lng1, lat2, lng2)
 
     # Get grid
-    grid = get_pricing_grid(job_type)
+    if grid is None:
+        grid = get_pricing_grid(job_type)
 
     # Calculate price
     base = grid['base_rate'] + (distance * grid['per_km_rate'])

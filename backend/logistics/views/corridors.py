@@ -7,11 +7,12 @@ Sprint 4 (pivot) — matching v1 & corridor alerts.
 - /api/corridor-alerts/ : client subscriptions to a corridor (D14 — clients).
   Publication trigger lives in ReturnTripCreateView.
 """
+import logging
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.db.models.functions import Greatest
-from django.db.models import F, ExpressionWrapper, DurationField, Avg, Count, Q
+from django.db.models import F, ExpressionWrapper, DurationField, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime, parse_date
@@ -22,7 +23,10 @@ from rest_framework.permissions import IsAuthenticated
 
 from users.permissions import RequireRole
 from ..models import TransportJob, CorridorAlert
+from ..requetes_listes import trajets_pour_liste
 from ..serializers import TransportJobListSerializer
+
+logger = logging.getLogger('transporti')
 
 
 class ReturnTripMatchView(APIView):
@@ -189,15 +193,10 @@ class ReturnTripMatchView(APIView):
             offset = 0
         offset = max(0, offset)
 
-        # Trust signals are annotated here (not computed per row in the
-        # serializer) so that showing a rating and a verification badge on the
-        # matching screen costs one query instead of three per result.
-        results = queryset.select_related(
-            'owner', 'owner__trust_profile'
-        ).annotate(
-            _owner_rating=Avg('owner__reviews_received__rating'),
-            _owner_review_count=Count('owner__reviews_received', distinct=True),
-        )[offset:offset + limit]
+        # Trust signals are annotated with the list (not computed per row in
+        # the serializer) so that showing a rating, a verification badge and
+        # the pending offers costs one query instead of several per result.
+        results = trajets_pour_liste(queryset)[offset:offset + limit]
 
         return Response({
             'count': total,
@@ -302,4 +301,5 @@ def notify_corridor_alerts(job):
                 metadata={'job_id': job.id, 'alert_id': alert.id, 'i18n': 'CORRIDOR_TRIP_PUBLISHED', 'from': job.pickup_governorate, 'to': job.dropoff_governorate},
             )
     except Exception:
-        pass
+        # Prévenir les abonnés ne doit jamais faire échouer la publication.
+        logger.exception('CORRIDOR_ALERT_NOTIFY_FAILED: job_id=%s', job.id)

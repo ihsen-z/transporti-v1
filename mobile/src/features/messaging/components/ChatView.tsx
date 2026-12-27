@@ -17,6 +17,9 @@ import { useJobMessages } from '../api/useJobMessages';
 import { useSendMessage } from '../api/useSendMessage';
 import { MessageBubble } from './MessageBubble';
 import { Txt } from '@/shared/ui/Txt';
+import { FormMessage } from '@/shared/ui/FormMessage';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 
 export function ChatView({ jobId }: { jobId: number }) {
   const { t } = useTranslation();
@@ -36,17 +39,38 @@ export function ChatView({ jobId }: { jobId: number }) {
   // qu'aucun indice ne le signale.
   const truncated = (messagesQ.data?.total_count ?? 0) > messages.length;
 
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
+
   const onSend = () => {
     const content = text.trim();
-    if (!content) return;
-    setText('');
-    send.mutate({ jobId, content });
+    // `isPending` : un second appui pendant l'envoi doublerait le message.
+    if (!content || send.isPending) return;
+    // Le champ n'est vidé qu'AU SUCCÈS. Vidé avant l'appel, un envoi raté sur
+    // réseau instable faisait disparaître le texte sans rien dire. On ne
+    // vide que si le texte n'a pas changé entre-temps.
+    send.mutate(
+      { jobId, content },
+      { onSuccess: () => setText((actuel) => (actuel.trim() === content ? '' : actuel)) },
+    );
   };
+
+  const sendError = send.error
+    ? send.error.kind === 'network'
+      ? (connexion ?? t('messaging.errors.network'))
+      : t(`messaging.errors.${send.error.kind}`)
+    : null;
 
   return (
     <View style={styles.feuille}>
       {messagesQ.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
+      ) : loadFailed(messagesQ) ? (
+        // Sans cette branche, un fil qui n'a pas pu se charger affichait
+        // « Aucun message » : faux, et invitant à réécrire ce qui existe déjà.
+        <View style={styles.erreurChargement}>
+          <LoadError testID="chat-load-error" onRetry={() => void messagesQ.refetch()} />
+        </View>
       ) : messages.length === 0 ? (
         <Txt style={styles.empty}>{t('messaging.no_messages')}</Txt>
       ) : (
@@ -79,6 +103,12 @@ export function ChatView({ jobId }: { jobId: number }) {
           {t('messaging.locked')}
         </Txt>
       ) : (
+        <>
+        {sendError ? (
+          <View style={styles.sendError}>
+            <FormMessage testID="chat-send-error">{sendError}</FormMessage>
+          </View>
+        ) : null}
         <View style={[styles.inputRow, { paddingBottom: margeBasse }]}>
           <TextInput
             testID="chat-message-input"
@@ -94,13 +124,19 @@ export function ChatView({ jobId }: { jobId: number }) {
             testID="chat-send"
             accessibilityRole="button"
             accessibilityLabel={t('messaging.send_a11y')}
-            style={styles.sendBtn}
+            accessibilityState={{ disabled: send.isPending, busy: send.isPending }}
+            style={[styles.sendBtn, send.isPending ? styles.sendBtnBusy : null]}
             onPress={onSend}
             disabled={send.isPending}
           >
-            <Icon name="send" size={20} color={colors.neutral[0]} />
+            {send.isPending ? (
+              <ActivityIndicator color={colors.neutral[0]} />
+            ) : (
+              <Icon name="send" size={20} color={colors.neutral[0]} />
+            )}
           </Pressable>
         </View>
+        </>
       )}
     </View>
   );
@@ -117,6 +153,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   loader: { marginTop: spacing['2xl'] },
+  // `flex: 1` : garde la saisie en bas pendant que l'erreur occupe le fil.
+  erreurChargement: { flex: 1, justifyContent: 'center' },
+  sendError: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+  sendBtnBusy: { opacity: 0.6 },
   list: { padding: spacing.lg },
   empty: { textAlign: 'center', color: colors.neutral[500], marginTop: spacing['2xl'] },
   truncated: {

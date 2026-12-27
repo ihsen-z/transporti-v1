@@ -1,4 +1,7 @@
 """Annulation par le client : réservation ou demande."""
+import logging
+from functools import partial
+
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -8,6 +11,54 @@ from django.shortcuts import get_object_or_404
 from ...models import TransportJob, Offer
 from ...participants import get_job_client, get_job_transporter
 from users.permissions import RequireRole
+
+
+logger = logging.getLogger('transporti')
+
+
+def _annoncer_annulation_client(job, client, transporter, reason):
+    """Message de conversation et notification du transporteur.
+
+    Appelée après l'enregistrement de l'annulation. `transporter` a été relevé
+    AVANT le changement d'état : une fois l'offre retirée, il n'est plus
+    retrouvable sur une mission classique. Un échec ici est journalisé, jamais
+    propagé.
+    """
+    try:
+        from messaging.services import send_system_message
+        client_name = f"{client.first_name} {client.last_name}".strip()
+        send_system_message(
+            job,
+            f"Le client {client_name} a annulé la mission.\n"
+            f"Raison : {reason}",
+            actor=client,
+            code='CLIENT_CANCELLED',
+            params={'name': client_name, 'reason': reason},
+        )
+    except Exception:
+        logger.exception('CLIENT_CANCEL_MESSAGE_FAILED: job_id=%s', job.id)
+
+    try:
+        from notifications.services import notify
+        if transporter is not None:
+            notify(
+                user=transporter,
+                notification_type='JOB_CANCELLED',
+                title='Mission annulée par le client',
+                message=f"La mission #{job.id} a été annulée. Raison : {reason}",
+                metadata={'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_CLIENT', 'note': reason},
+            )
+    except Exception:
+        logger.exception('CLIENT_CANCEL_NOTIFICATION_FAILED: job_id=%s', job.id)
+
+
+def _annoncer_annulation_avant_accord(job):
+    """Prévient qu'une mission encore ouverte a été annulée par son client."""
+    try:
+        from notifications.services import notify_job_cancelled
+        notify_job_cancelled(job)
+    except Exception:
+        logger.exception('JOB_CANCEL_NOTIFICATION_FAILED: job_id=%s', job.id)
 
 
 class ClientBookingCancelView(APIView):
@@ -59,6 +110,8 @@ class ClientBookingCancelView(APIView):
 
         # 1. The accepted offer is void
         offer = job.offers.filter(status=Offer.Status.ACCEPTED).first()
+        # Destinataire de l'annonce, relevé avant que l'offre ne soit retirée.
+        transporter = offer.transporter if offer else get_job_transporter(job)
         if offer:
             offer.status = Offer.Status.WITHDRAWN
             offer.save()
@@ -85,14 +138,16 @@ class ClientBookingCancelView(APIView):
                 actor=request.user, metadata={'reason': reason},
             )
         except Exception:
-            pass
+            logger.exception('CLIENT_CANCEL_EVENT_FAILED: job_id=%s', job.id)
 
         # 4. Refund any refundable escrow (HELD/INITIATED)
         try:
             from payments.services import refund_escrow
             refund_escrow(job, reason=f"Client cancellation: {reason}")
         except Exception:
-            pass  # Never block the cancellation on the refund path
+            # Never block the cancellation on the refund path — mais l'échec
+            # d'un remboursement doit se voir dans les journaux.
+            logger.exception('CLIENT_CANCEL_REFUND_FAILED: job_id=%s', job.id)
 
         # 5. The Booking contract is void (Booking.job is a OneToOneField, so it
         #    must go for a future acceptance to be able to create a fresh one)
@@ -100,36 +155,13 @@ class ClientBookingCancelView(APIView):
             from payments.models import Booking
             Booking.objects.filter(job=job).delete()
         except Exception:
-            pass
+            logger.exception('CLIENT_CANCEL_BOOKING_DELETE_FAILED: job_id=%s', job.id)
 
-        # 6. System message + notify the transporter
-        transporter = get_job_transporter(job)
-        try:
-            from messaging.services import send_system_message
-            client_name = f"{request.user.first_name} {request.user.last_name}".strip()
-            send_system_message(
-                job,
-                f"Le client {client_name} a annulé la mission.\n"
-                f"Raison : {reason}",
-                actor=request.user,
-                code='CLIENT_CANCELLED',
-                params={'name': client_name, 'reason': reason},
-            )
-        except Exception:
-            pass
-
-        try:
-            from notifications.services import notify
-            if transporter is not None:
-                notify(
-                    user=transporter,
-                    notification_type='JOB_CANCELLED',
-                    title='Mission annulée par le client',
-                    message=f"La mission #{job.id} a été annulée. Raison : {reason}",
-                    metadata={'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_CLIENT', 'note': reason},
-                )
-        except Exception:
-            pass
+        # 6. Message de conversation et notification du transporteur : après
+        # l'enregistrement, pour ne rien annoncer d'une annulation avortée.
+        transaction.on_commit(partial(
+            _annoncer_annulation_client, job, request.user, transporter, reason,
+        ))
 
         return Response({
             'message': 'Mission annulée.',
@@ -162,7 +194,7 @@ class JobCancelView(APIView):
             JobEvent.objects.create(
                 job=job, event='CANCELLED_BY_CLIENT', actor=request.user)
         except Exception:
-            pass
+            logger.exception('JOB_CANCEL_EVENT_FAILED: job_id=%s', job.id)
 
         # Withdraw all offers
         job.offers.update(status=Offer.Status.EXPIRED)
@@ -174,13 +206,10 @@ class JobCancelView(APIView):
             if conv:
                 conv.lock()
         except Exception:
-            pass
+            logger.exception('JOB_CANCEL_CONVERSATION_LOCK_FAILED: job_id=%s', job.id)
 
-        # DB notification (P0 Fix)
-        try:
-            from notifications.services import notify_job_cancelled
-            notify_job_cancelled(job)
-        except Exception:
-            pass
+        # DB notification (P0 Fix). Cette vue n'ouvre pas de transaction : la
+        # notification part donc tout de suite, comme avant.
+        _annoncer_annulation_avant_accord(job)
 
         return Response({'message': 'Job cancelled successfully.'})

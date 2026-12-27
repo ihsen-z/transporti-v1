@@ -2,6 +2,13 @@
 # Render : le serveur Django de Transporti (offre GRATUITE)
 # Mode d'emploi pas à pas : docs/guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md
 #
+# ÉTAT RÉEL au 25/12/2026 (mesuré, voir docs/PLAN_LANCEMENT_PILOTE.md) :
+#   - la base est ENCORE celle de Render (elle expire le 05/01/2027) ;
+#   - le site est ENCORE sur Render (transporti-frontend.onrender.com) ;
+#   - les tâches planifiées passent par GitHub Actions, qui ne tient pas
+#     l'horaire (une dizaine d'exécutions par jour).
+# Ce qui suit décrit la CIBLE décidée le 26/10, pas l'existant.
+#
 # Hébergement gratuit retenu le 26/10/2026 :
 #   - serveur Django : CE service, offre gratuite de Render ;
 #   - base PostgreSQL : Neon (gratuit, n'expire pas) — plus de base Render :

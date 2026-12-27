@@ -105,3 +105,64 @@ class SendPushNotificationModeTests(TestCase):
             DeviceToken.objects.get(user=self.user).is_active,
             'a DeviceNotRegistered error must deactivate the token',
         )
+
+
+class DeviceTokenRegisterViewTests(TestCase):
+    """Un jeton d'appareil ne reste actif que pour le dernier compte connecté."""
+
+    URL = '/api/v1/notifications/devices/register/'
+    TOKEN = 'ExponentPushToken[telephone-partage]'
+
+    def setUp(self):
+        from rest_framework.test import APIClient
+
+        self.client = APIClient()
+        self.user_a = User.objects.create_user(
+            username='partage_a', email='a@test.tn',
+            password='SecurePass123!', role='CLIENT',
+        )
+        self.user_b = User.objects.create_user(
+            username='partage_b', email='b@test.tn',
+            password='SecurePass123!', role='TRANSPORTER',
+        )
+
+    def _register(self, user, token=None):
+        self.client.force_authenticate(user=user)
+        return self.client.post(
+            self.URL,
+            {'platform': 'ANDROID', 'token': token or self.TOKEN},
+            format='json',
+        )
+
+    def test_same_token_registered_by_another_user_is_deactivated_for_the_first(self):
+        self.assertEqual(self._register(self.user_a).status_code, 201)
+        self.assertEqual(self._register(self.user_b).status_code, 201)
+
+        self.assertFalse(
+            DeviceToken.objects.get(user=self.user_a, token=self.TOKEN).is_active,
+            'le compte précédent ne doit plus recevoir de push sur ce téléphone',
+        )
+        self.assertTrue(
+            DeviceToken.objects.get(user=self.user_b, token=self.TOKEN).is_active,
+        )
+
+    def test_coming_back_reactivates_and_takes_the_phone_back(self):
+        self._register(self.user_a)
+        self._register(self.user_b)
+
+        self.assertEqual(self._register(self.user_a).status_code, 200)
+
+        self.assertTrue(
+            DeviceToken.objects.get(user=self.user_a, token=self.TOKEN).is_active,
+        )
+        self.assertFalse(
+            DeviceToken.objects.get(user=self.user_b, token=self.TOKEN).is_active,
+        )
+
+    def test_other_users_with_a_different_token_are_untouched(self):
+        self._register(self.user_a, token='ExponentPushToken[autre-telephone]')
+        self._register(self.user_b)
+
+        self.assertTrue(
+            DeviceToken.objects.get(user=self.user_a).is_active,
+        )

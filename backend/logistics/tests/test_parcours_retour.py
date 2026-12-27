@@ -26,6 +26,7 @@ from rest_framework.test import APITestCase
 from logistics.models import TransportJob, Offer, ReturnTripRequest
 from payments.models import Booking, CommissionLedger, EscrowTransaction
 from trust.models import TrustProfile, VerificationStatus
+from logistics.tests.aides_commit import ClientQuiEnregistre
 
 User = get_user_model()
 
@@ -38,6 +39,10 @@ V1 = '/api/v1'
 )
 class ReturnTripJourneyBase(APITestCase):
     """Un transporteur vérifié, un client, un trajet retour publié."""
+
+    # Les messages et notifications partent après l'enregistrement : ce client
+    # les joue à la fin de chaque requête, comme en production.
+    client_class = ClientQuiEnregistre
 
     def setUp(self):
         self.client_user = User.objects.create_user(

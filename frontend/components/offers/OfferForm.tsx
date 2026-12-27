@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -42,6 +42,8 @@ export function OfferForm({
   priceTndMax,
   onOfferSubmitted,
 }: OfferFormProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t: allT } = useAppI18n();
   // Plafond espèces du serveur, cité dans la note sous le prix.
   const { cod_max_amount } = usePlatformConfig();
@@ -300,9 +302,12 @@ export function OfferForm({
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
         <div>
-          <label className="label mb-[7px]">{t.netTariff}</label>
+          <label htmlFor={`${uid}-tarif`} className="label mb-[7px]">
+            {t.netTariff}
+          </label>
           <div className="relative">
             <input
+              id={`${uid}-tarif`}
               type="number"
               min="1"
               step="0.1"
@@ -388,8 +393,11 @@ export function OfferForm({
         )}
 
         <div>
-          <label className="label mb-[7px]">{t.messageLabel}</label>
+          <label htmlFor={`${uid}-message`} className="label mb-[7px]">
+            {t.messageLabel}
+          </label>
           <textarea
+            id={`${uid}-message`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t.messagePlaceholder}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { VehiculeProfil } from "@/hooks/useVehiclePrefill";
 import type { ReturnTripForm } from "./returnTripFormConfig";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
@@ -31,6 +32,8 @@ export default function ReturnTripCapacitySection({
   instantBooking,
   setInstantBooking,
 }: ReturnTripCapacitySectionProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t: textes } = useAppI18n();
   return (
     <>
@@ -42,7 +45,10 @@ export default function ReturnTripCapacitySection({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-neutral-500 mb-1.5">
+            <label
+              htmlFor={`${uid}-capacite`}
+              className="block text-xs font-medium text-neutral-500 mb-1.5"
+            >
               {t.capacityLabel}
             </label>
             {/* T1.2 — saisie 4 : la place restante par choix tactile. Les
@@ -92,6 +98,7 @@ export default function ReturnTripCapacitySection({
               </div>
             )}
             <input
+              id={`${uid}-capacite`}
               type="text"
               data-testid="retours-nouveau-capacite-preciser"
               value={form.available_capacity}
@@ -106,11 +113,15 @@ export default function ReturnTripCapacitySection({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-neutral-500 mb-1.5 flex items-center gap-1">
+            <label
+              htmlFor={`${uid}-prix`}
+              className="block text-xs font-medium text-neutral-500 mb-1.5 flex items-center gap-1"
+            >
               <Banknote className="w-3.5 h-3.5" />
               {t.priceLabel}
             </label>
             <input
+              id={`${uid}-prix`}
               type="number"
               value={form.price_tnd_min}
               onChange={(e) => update("price_tnd_min", e.target.value)}

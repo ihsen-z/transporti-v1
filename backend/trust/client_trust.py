@@ -11,6 +11,7 @@ Algorithm (0-100):
 - Phone verified (phone present): +10 pts
 - No active disputes: +10 pts
 """
+from django.core.exceptions import ObjectDoesNotExist
 from django.utils import timezone
 from datetime import timedelta
 
@@ -37,7 +38,7 @@ def compute_client_trust_score(user) -> dict:
         has_avatar = bool(profile.avatar or profile.avatar_url)
         has_bio = bool(profile.bio and len(profile.bio) > 10)
         has_address = bool(profile.address_summary)
-    except Exception:
+    except ObjectDoesNotExist:
         pass
 
     profile_pts = 0
@@ -84,15 +85,13 @@ def compute_client_trust_score(user) -> dict:
 
     # 6. No active disputes (+10)
     dispute_pts = 10
-    try:
-        from payments.models import Dispute
-        active_disputes = Dispute.objects.filter(
-            raised_by=user, status__in=['OPEN', 'IN_REVIEW']
-        ).exists()
-        if active_disputes:
-            dispute_pts = 0
-    except Exception:
-        pass  # If Dispute model doesn't exist, give full points
+    # Règle jamais active : l'ancien code importait `payments.models.Dispute`,
+    # qui n'existe pas (le modèle est dans `support`, et son champ s'appelle
+    # `opened_by`). L'erreur d'import était avalée, donc ces points ont
+    # toujours été accordés. On garde ce comportement réel, écrit en clair,
+    # plutôt que de l'« activer » sans décision : telle qu'elle était écrite,
+    # la règle aurait pénalisé la personne qui OUVRE un litige, pas celle qui
+    # est en tort. À trancher par le fondateur avant de la brancher.
     score += dispute_pts
     breakdown['no_disputes'] = dispute_pts
 

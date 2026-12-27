@@ -5,7 +5,7 @@
  * Shows received structured requests (accept / reject / counter — D5),
  * lets the owner edit key fields and delete the trip.
  */
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useId } from "react";
 import {
   Inbox,
   Pencil,
@@ -50,6 +50,8 @@ interface TripRequestsPanelProps {
 }
 
 export function TripRequestsPanel({ job, onChanged }: TripRequestsPanelProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t: allT } = useAppI18n();
   const t = allT.tripOwner;
   const { showToast } = useToast();
@@ -236,20 +238,28 @@ export function TripRequestsPanel({ job, onChanged }: TripRequestsPanelProps) {
       {editing && (
         <div className="mb-4 p-3 bg-blue-50 rounded-xl flex flex-col gap-3">
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 mb-1">
+            <label
+              htmlFor={`${uid}-capacite`}
+              className="block text-xs font-semibold text-neutral-600 mb-1"
+            >
               {t.capacityLabel}
             </label>
             <input
+              id={`${uid}-capacite`}
               value={editCapacity}
               onChange={(e) => setEditCapacity(e.target.value)}
               className="w-full px-3 py-2 border rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-neutral-600 mb-1">
+            <label
+              htmlFor={`${uid}-prix`}
+              className="block text-xs font-semibold text-neutral-600 mb-1"
+            >
               {t.priceLabel}
             </label>
             <input
+              id={`${uid}-prix`}
               type="number"
               min="1"
               value={editPriceMin}

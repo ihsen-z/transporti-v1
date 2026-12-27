@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useId } from "react";
 import { Star, Send, ShieldCheck } from "lucide-react";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
 import { submitReview } from "@/lib/services/reviews";
@@ -13,6 +13,8 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { t } = useAppI18n();
   const { showToast } = useToast();
   const [rating, setRating] = useState(0);
@@ -95,8 +97,11 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <div>
-          <label className="label mb-[7px]">{t.ecrans.avis.noteGlobale}</label>
+        {/* Les étoiles sont des boutons : le libellé nomme leur groupe. */}
+        <div role="group" aria-labelledby={`${uid}-note`}>
+          <p id={`${uid}-note`} className="label mb-[7px]">
+            {t.ecrans.avis.noteGlobale}
+          </p>
           <StarRating value={rating} onChange={setRating} />
         </div>
 
@@ -140,8 +145,11 @@ export function ReviewForm({ jobId, onReviewSubmitted }: ReviewFormProps) {
         </div>
 
         <div>
-          <label className="label mb-[7px]">{t.ecrans.avis.commentaire}</label>
+          <label htmlFor={`${uid}-commentaire`} className="label mb-[7px]">
+            {t.ecrans.avis.commentaire}
+          </label>
           <textarea
+            id={`${uid}-commentaire`}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             className="w-full p-3 border rounded-xl h-24 focus:ring-2 focus:ring-blue-700 focus:border-brand-600 outline-none"

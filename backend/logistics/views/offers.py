@@ -1,4 +1,7 @@
 """Offer views: creation, listing, acceptance, withdrawal and counter-offers."""
+import logging
+from functools import partial
+
 from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -40,9 +43,14 @@ class JobOffersView(generics.ListAPIView):
         job_id = self.kwargs['job_id']
         job = get_object_or_404(TransportJob, id=job_id)
 
+        # `offres_pour_liste` charge avec la liste tout ce qu'une ligne
+        # affiche du transporteur (note, missions livrées, profil) : pas de
+        # requête par offre.
+        from ..requetes_listes import offres_pour_liste
+
         if job.owner_id == self.request.user.id:
-            return Offer.objects.filter(job=job).select_related(
-                'transporter', 'transporter__trust_profile'
+            return offres_pour_liste(
+                Offer.objects.filter(job=job)
             ).order_by('-created_at')
 
         client_a_ete_accepte = ReturnTripRequest.objects.filter(
@@ -55,10 +63,8 @@ class JobOffersView(generics.ListAPIView):
             # qu'il existe et appartient à quelqu'un d'autre.
             raise Http404
 
-        return Offer.objects.filter(
-            job=job, status=Offer.Status.ACCEPTED
-        ).select_related(
-            'transporter', 'transporter__trust_profile'
+        return offres_pour_liste(
+            Offer.objects.filter(job=job, status=Offer.Status.ACCEPTED)
         ).order_by('-created_at')
 
 
@@ -94,9 +100,12 @@ class OfferMyListView(generics.ListAPIView):
     serializer_class = OfferListSerializer
 
     def get_queryset(self):
-        queryset = Offer.objects.filter(
-            transporter=self.request.user
-        ).select_related('job', 'job__owner', 'transporter').order_by('-created_at')
+        # Voir requetes_listes.py : note, missions livrées et profil du
+        # transporteur arrivent avec la liste.
+        from ..requetes_listes import offres_pour_liste
+        queryset = offres_pour_liste(
+            Offer.objects.filter(transporter=self.request.user)
+        ).order_by('-created_at')
 
         status_param = self.request.query_params.get('status')
         if status_param:
@@ -104,6 +113,77 @@ class OfferMyListView(generics.ListAPIView):
             if status_param in valid_statuses:
                 queryset = queryset.filter(status=status_param)
         return queryset
+
+
+logger = logging.getLogger('transporti')
+
+
+def _annoncer_offre_acceptee(job, offer, losing_offers, payment_method, client):
+    """Suites d'une offre acceptée : perdants, conversation, e-mail, notification.
+
+    Appelée après l'enregistrement : rien n'est annoncé si l'acceptation est
+    annulée, et un serveur d'e-mail lent ne retient plus le verrou de la
+    mission. `losing_offers` a été relevé avant que les offres ne passent à
+    REJECTED. Chaque échec est journalisé, jamais propagé.
+    """
+    # E1: notify_offer_rejected existed but had no caller — audit bug n°6.
+    for losing in losing_offers:
+        try:
+            from notifications.services import notify_offer_rejected
+            notify_offer_rejected(losing)
+        except Exception:
+            logger.exception('OFFER_REJECTED_NOTIFICATION_FAILED: offer_id=%s', losing.id)
+
+    try:
+        from messaging.services import send_system_message
+        transporter_name = f"{offer.transporter.first_name} {offer.transporter.last_name}".strip()
+        if payment_method == 'DIGITAL':
+            next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
+            payment_label = "Paiement en ligne sécurisé"
+        else:
+            next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
+            payment_label = "Paiement en espèces à la livraison"
+        send_system_message(
+            job,
+            f"Offre acceptée — Mission assignée.\n"
+            f"Transporteur : {transporter_name}\n"
+            f"Montant : {offer.total_price} TND\n"
+            f"Mode de paiement : {payment_label}\n"
+            f"{next_step}\n"
+            f"Réservation : /booking/{job.id}\n"
+            f"Vous pouvez désormais échanger librement.",
+            actor=client,
+            code=f'OFFER_ACCEPTED_{payment_method}',
+            params={'name': transporter_name, 'amount': str(offer.total_price)},
+        )
+    except Exception:
+        logger.exception('OFFER_ACCEPTED_MESSAGE_FAILED: job_id=%s', job.id)
+
+    try:
+        from notifications.emails import notify_offer_accepted as email_offer_accepted
+        email_offer_accepted(offer)
+    except Exception:
+        logger.exception('OFFER_ACCEPTED_EMAIL_FAILED: offer_id=%s', offer.id)
+
+    # DB notification (P0 Fix — makes notifications page alive)
+    try:
+        from notifications.services import notify_offer_accepted as db_notify_accepted
+        db_notify_accepted(offer)
+    except Exception:
+        logger.exception('OFFER_ACCEPTED_NOTIFICATION_FAILED: offer_id=%s', offer.id)
+
+
+def _notifier_contre_offre(user, title, message, metadata):
+    """Notification d'une contre-offre ; son échec ne bloque jamais l'action."""
+    try:
+        from notifications.services import create_notification
+        create_notification(
+            user=user, title=title, message=message, category="JOB", metadata=metadata,
+        )
+    except Exception:
+        logger.exception(
+            'COUNTER_OFFER_NOTIFICATION_FAILED: offer_id=%s', metadata.get('offer_id'),
+        )
 
 
 class OfferAcceptView(generics.GenericAPIView):
@@ -125,17 +205,18 @@ class OfferAcceptView(generics.GenericAPIView):
         # « espèces seules ») et refuse DIGITAL quand le paiement en ligne est coupé.
         payment_method = serializer.validated_data['payment_method']
 
-        # Get offer with row lock to prevent race conditions
+        # Mission verrouillée avant l'offre (voir logistics/verrous.py) : deux
+        # acceptations simultanées passent l'une après l'autre au lieu de se
+        # bloquer mutuellement.
+        from django.http import Http404
+        from ..verrous import verrouiller_offre
         try:
-            offer = Offer.objects.select_for_update().get(id=offer_id)
-        except Offer.DoesNotExist:
+            offer, job = verrouiller_offre(offer_id)
+        except Http404:
             return Response(
                 {'error': 'Offer not found.'},
                 status=status.HTTP_404_NOT_FOUND
             )
-
-        # Lock the job row as well
-        job = TransportJob.objects.select_for_update().get(id=offer.job_id)
 
         # Verify client owns the job
         if job.owner != request.user:
@@ -180,8 +261,9 @@ class OfferAcceptView(generics.GenericAPIView):
         offer.status = Offer.Status.ACCEPTED
         offer.save()
 
-        # 2. Reject all other offers on this job — and tell their authors
-        # (E1: notify_offer_rejected existed but had no caller — audit bug n°6)
+        # 2. Reject all other offers on this job. Leurs auteurs sont relevés
+        # ici, avant le changement de statut, et prévenus après l'enregistrement
+        # (voir _annoncer_offre_acceptee).
         losing_offers = list(
             Offer.objects.filter(job=job, status=Offer.Status.PENDING)
             .exclude(id=offer.id).select_related('transporter')
@@ -189,12 +271,6 @@ class OfferAcceptView(generics.GenericAPIView):
         Offer.objects.filter(job=job).exclude(id=offer.id).update(
             status=Offer.Status.REJECTED
         )
-        for losing in losing_offers:
-            try:
-                from notifications.services import notify_offer_rejected
-                notify_offer_rejected(losing)
-            except Exception:
-                pass
 
         # 2 bis. La négociation est close : les contre-offres encore en attente
         # sur les offres de cette mission expirent, pour qu'aucune ne puisse
@@ -224,32 +300,20 @@ class OfferAcceptView(generics.GenericAPIView):
             }
         )
 
-        # 5. Create conversation + system message (FIX #1 + #6 + P2-02)
+        # 5. Conversation (FIX #1 + #6 + P2-02) : elle fait partie de l'état de
+        # la mission assignée, donc de la transaction. La fonction ouvre son
+        # propre point de sauvegarde : un échec ne casse pas l'acceptation.
         try:
-            from messaging.services import get_or_create_conversation, send_system_message
+            from messaging.services import get_or_create_conversation
             get_or_create_conversation(job)
-            transporter_name = f"{offer.transporter.first_name} {offer.transporter.last_name}".strip()
-            if payment_method == 'DIGITAL':
-                next_step = "Prochaine étape : le client procède au paiement sécurisé pour démarrer la mission."
-                payment_label = "Paiement en ligne sécurisé"
-            else:
-                next_step = "Prochaine étape : le transporteur confirme le démarrage (paiement en espèces à la livraison)."
-                payment_label = "Paiement en espèces à la livraison"
-            send_system_message(
-                job,
-                f"Offre acceptée — Mission assignée.\n"
-                f"Transporteur : {transporter_name}\n"
-                f"Montant : {offer.total_price} TND\n"
-                f"Mode de paiement : {payment_label}\n"
-                f"{next_step}\n"
-                f"Réservation : /booking/{job.id}\n"
-                f"Vous pouvez désormais échanger librement.",
-                actor=request.user,
-                code=f'OFFER_ACCEPTED_{payment_method}',
-                params={'name': transporter_name, 'amount': str(offer.total_price)},
-            )
         except Exception:
-            pass  # Conversation failure must never block booking
+            logger.exception('OFFER_ACCEPTED_CONVERSATION_FAILED: job_id=%s', job.id)
+
+        # 6. Perdants, message de conversation, e-mail et notification partent
+        # APRÈS l'enregistrement.
+        transaction.on_commit(partial(
+            _annoncer_offre_acceptee, job, offer, losing_offers, payment_method, request.user,
+        ))
 
         response_data = {
             'message': 'Offre acceptée. ' + client_next_step(payment_method),
@@ -258,20 +322,6 @@ class OfferAcceptView(generics.GenericAPIView):
             # La requête est passée pour que le client voie ses propres adresses.
             'accepted_offer': OfferDetailSerializer(offer, context={'request': request}).data
         }
-
-        # Send email notification to transporter
-        try:
-            from notifications.emails import notify_offer_accepted as email_offer_accepted
-            email_offer_accepted(offer)
-        except Exception:
-            pass  # Email failure must never block business logic
-
-        # DB notification (P0 Fix — makes notifications page alive)
-        try:
-            from notifications.services import notify_offer_accepted as db_notify_accepted
-            db_notify_accepted(offer)
-        except Exception:
-            pass
 
         return Response(response_data)
 
@@ -358,19 +408,14 @@ class CounterOfferCreateView(APIView):
             message=request.data.get('message', ''),
         )
 
-        # Notify transporter
-        try:
-            from notifications.services import create_notification
-            client_name = f"{request.user.first_name} {request.user.last_name}".strip()
-            create_notification(
-                user=offer.transporter,
-                title="Contre-offre reçue",
-                message=f"{client_name} propose {proposed_price} TND pour votre offre à {offer.total_price} TND.",
-                category="JOB",
-                metadata={'job_id': offer.job_id, 'offer_id': offer.id, 'counter_offer_id': counter.id}
-            )
-        except Exception:
-            pass
+        # Notify transporter (vue sans transaction : part tout de suite).
+        client_name = f"{request.user.first_name} {request.user.last_name}".strip()
+        _notifier_contre_offre(
+            offer.transporter,
+            "Contre-offre reçue",
+            f"{client_name} propose {proposed_price} TND pour votre offre à {offer.total_price} TND.",
+            {'job_id': offer.job_id, 'offer_id': offer.id, 'counter_offer_id': counter.id},
+        )
 
         return Response({
             'id': counter.id,
@@ -393,9 +438,9 @@ class CounterOfferRespondView(APIView):
         from logistics.models import CounterOffer
         # Contre-offre, offre et mission verrouillées : la réponse ne peut pas
         # croiser une acceptation de l'offre faite au même moment.
-        counter = get_object_or_404(CounterOffer.objects.select_for_update(), id=counter_id)
-        offer = Offer.objects.select_for_update().get(id=counter.offer_id)
-        job = TransportJob.objects.select_for_update().get(id=offer.job_id)
+        # Ordre : mission, offre, contre-offre (voir logistics/verrous.py).
+        from ..verrous import verrouiller_contre_offre
+        counter, offer, job = verrouiller_contre_offre(counter_id)
 
         # Verify transporter owns the offer
         if offer.transporter != request.user:
@@ -458,19 +503,17 @@ class CounterOfferRespondView(APIView):
         counter.status = CounterOffer.Status.ACCEPTED
         counter.save()
 
-        # Notify client
-        try:
-            from notifications.services import create_notification
-            transporter_name = f"{request.user.first_name} {request.user.last_name}".strip()
-            create_notification(
-                user=offer.job.owner,
-                title="Contre-offre acceptée",
-                message=f"{transporter_name} a accepté votre contre-offre de {new_total} TND.",
-                category="JOB",
-                metadata={'job_id': offer.job_id, 'offer_id': offer.id}
-            )
-        except Exception:
-            pass
+        # Notify client — après l'enregistrement : la mission est verrouillée
+        # ici, et rien ne doit partir si la réponse est annulée. Le texte est
+        # déjà calculé, rien ne dépend d'un état ultérieur.
+        transporter_name = f"{request.user.first_name} {request.user.last_name}".strip()
+        transaction.on_commit(partial(
+            _notifier_contre_offre,
+            offer.job.owner,
+            "Contre-offre acceptée",
+            f"{transporter_name} a accepté votre contre-offre de {new_total} TND.",
+            {'job_id': offer.job_id, 'offer_id': offer.id},
+        ))
 
         return Response({
             'status': 'accepted',

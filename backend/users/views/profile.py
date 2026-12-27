@@ -1,4 +1,5 @@
 """Profil et préférences de notification."""
+from django.core.exceptions import ObjectDoesNotExist
 import logging
 from rest_framework import status
 from rest_framework.views import APIView
@@ -26,15 +27,17 @@ class ProfileView(APIView):
                 avatar_url = request.build_absolute_uri(profile.avatar.url)
             elif profile.avatar_url:
                 avatar_url = profile.avatar_url
+        except ObjectDoesNotExist:
+            pass  # pas de profil : cas normal, rien à signaler
         except Exception:
-            pass
+            logger.exception('PROFILE_AVATAR_URL_FAILED: user_id=%s', request.user.id)
         user_data['avatar_url'] = avatar_url
         # Include profile fields for frontend settings page
         try:
             prof = request.user.profile
             user_data['address_summary'] = prof.address_summary or ''
             user_data['language_pref'] = prof.language_pref or 'fr'
-        except Exception:
+        except ObjectDoesNotExist:
             user_data['address_summary'] = ''
             user_data['language_pref'] = 'fr'
         return Response({

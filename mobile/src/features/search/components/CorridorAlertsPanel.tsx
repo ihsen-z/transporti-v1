@@ -2,6 +2,7 @@ import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing, SCREEN_PADDING } from '@/shared/theme';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { PanelScreen } from '@/shared/ui/PanelScreen';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useCorridorAlerts } from '../api/useCorridorAlerts';
@@ -31,6 +32,8 @@ export function CorridorAlertsPanel({ visible, onClose }: Props) {
     >
       {alerts.isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.brand[500]} />
+      ) : loadFailed(alerts) ? (
+        <LoadError testID="corridor-alerts-load-error" onRetry={() => void alerts.refetch()} />
       ) : (
         <FlatList
           data={alerts.data ?? []}

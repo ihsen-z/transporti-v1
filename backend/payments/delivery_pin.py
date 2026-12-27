@@ -12,6 +12,7 @@ une mission qui ne l'était pas. La règle :
   la saisie reste fermée jusqu'à intervention du support (remise à zéro de
   Booking.pin_lock_count). Même code PIN_LOCKED, sans délai d'attente.
 """
+import logging
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
@@ -21,6 +22,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Booking
+
+
+logger = logging.getLogger('payments')
 
 MAX_PIN_ATTEMPTS = 5
 PIN_LOCK_DURATION = timedelta(minutes=15)
@@ -79,7 +83,8 @@ def _notify_client_locked(booking: Booking, permanent: bool = False) -> None:
             },
         )
     except Exception:
-        pass  # La notification ne doit jamais casser la vérification
+        # La notification ne doit jamais casser la vérification
+        logger.exception('DELIVERY_PIN_LOCK_NOTIFICATION_FAILED: booking_id=%s', booking.id)
 
 
 def check_delivery_pin(booking: Booking, pin: str) -> PinCheck:

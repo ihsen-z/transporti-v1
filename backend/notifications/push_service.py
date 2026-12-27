@@ -215,6 +215,7 @@ def _is_push_enabled(user) -> bool:
             return True  # Default: opt-in
         return pref.push_enabled
     except Exception:
+        logger.exception('PUSH_PREFERENCE_CHECK_FAILED: user_id=%s', getattr(user, 'id', None))
         return True  # Fail-open: send if we can't check
 
 

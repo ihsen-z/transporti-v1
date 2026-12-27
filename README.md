@@ -16,7 +16,6 @@ livraison.
 | `.github/workflows/` | Tests automatiques et tâches planifiées de production | GitHub Actions |
 | `design-system/` | Maquettes HTML d'origine de la charte | — |
 | `graphify-out/` | Graphe de connaissances du code (outil Graphify) | — |
-| `.agents/` | Compétences d'outils d'assistance au développement | — |
 
 ## Par où commencer
 
@@ -34,13 +33,22 @@ livraison.
 | API | `https://transporti-v1.onrender.com` | Render (offre gratuite) |
 | Site | `https://transporti-frontend.onrender.com` | Render (offre gratuite) |
 
-Chaque fusion dans `master` déclenche un déploiement automatique. Le serveur
-gratuit s'endort après 15 minutes : le workflow « Tâches planifiées » le
-réveille toutes les 10 minutes.
+Chaque fusion dans `master` déclenche un déploiement automatique.
+
+Les deux services gratuits s'endorment après 15 minutes sans visite (25 à 40
+secondes pour se réveiller, mesurées le 25/12/2026). Le workflow « Tâches
+planifiées » devait réveiller le serveur toutes les 10 minutes ; en pratique
+GitHub ne le lance qu'une dizaine de fois par jour. Le remède est décrit dans
+[`docs/PLAN_LANCEMENT_PILOTE.md`](./docs/PLAN_LANCEMENT_PILOTE.md) : serveur en
+offre payante et réveil par un planificateur externe.
 
 ## Règles de travail
 
 - Une branche par sujet, nommée `feature/…`, `fix/…`, `hotfix/…` ou `release/…`.
 - Rien n'entre dans `master` sans pull request et tests verts.
-- Les trois suites doivent passer : serveur (`manage.py test`), mobile
-  (`npx jest`, `npx tsc --noEmit`, `npx eslint .`), site (`npm run build`).
+- Les trois suites doivent passer : serveur (`manage.py test`, toutes les
+  applications), mobile (`npm test`, `npm run typecheck`, `npm run lint`), site
+  (`npm run typecheck`, `npm run test:unit`, `npm run build`).
+- Les crochets git vivent dans `frontend/.husky` : il faut `npm ci` dans
+  `frontend/` pour pouvoir committer (nom de branche, format du message) et
+  pousser (build du site).

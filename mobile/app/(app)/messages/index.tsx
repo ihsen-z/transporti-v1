@@ -7,6 +7,7 @@ import { colors, spacing, SCREEN_PADDING } from '@/shared/theme';
 import { AppScreen } from '@/shared/ui/AppScreen';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { LoadError, loadFailed } from '@/shared/ui/LoadError';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { queryRefreshControl } from '@/shared/ui/queryRefreshControl';
 import { useFlatInfiniteList } from '@/core/api/useFlatInfiniteList';
@@ -38,6 +39,8 @@ export default function MessagesScreen() {
     >
       {conversations.isLoading ? (
         <SkeletonList />
+      ) : loadFailed(conversations) ? (
+        <LoadError testID="messages-load-error" onRetry={() => void conversations.refetch()} />
       ) : (
         <FlatList
           data={items}

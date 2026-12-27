@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
+import { Modal } from "@/components/ui/Modal";
 
 interface OfferListProps {
   jobId: number;
@@ -163,16 +164,21 @@ export function OfferList({
 
       {/* Payment Method Selection Modal */}
       {showPaymentModal && selectedOffer && (
-        <div
-          className="fixed inset-0 animate-overlay-in bg-black/50 z-50 flex items-center justify-center p-4"
-          onClick={() => setShowPaymentModal(false)}
+        <Modal
+          open
+          title={t.offersComponents.choosePayment}
+          onClose={() => setShowPaymentModal(false)}
+          closeDisabled={accepting}
+          closeOnBackdrop
+          size="md"
+          bare
         >
-          <div
-            className="animate-dialog-in bg-surface rounded-card shadow-2xl max-w-md w-full p-6 relative"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="p-6 relative">
             <button
+              type="button"
               onClick={() => setShowPaymentModal(false)}
+              disabled={accepting}
+              aria-label={t.common.close}
               className="absolute top-4 end-4 text-neutral-400 hover:text-neutral-600"
             >
               <X className="w-5 h-5" />
@@ -268,7 +274,7 @@ export function OfferList({
               </div>
             )}
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );

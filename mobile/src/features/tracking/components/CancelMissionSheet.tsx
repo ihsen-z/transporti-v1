@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { Txt } from '@/shared/ui/Txt';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 import { colors, spacing, fontSize, radii } from '@/shared/theme';
 import { useClientCancel } from '../api/useClientCancel';
 import { useSheetInset } from '@/shared/ui/useSheetInset';
@@ -18,6 +19,8 @@ interface Props {
 // suit. On le demande donc franchement plutôt que d'envoyer un texte vide.
 export function CancelMissionSheet({ jobId, onClose, onCancelled }: Props) {
   const { t } = useTranslation();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
   const cancel = useClientCancel();
   const [reason, setReason] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -47,7 +50,11 @@ export function CancelMissionSheet({ jobId, onClose, onCancelled }: Props) {
     );
   };
 
-  const serverError = cancel.error ? t(`tracking.errors.${cancel.error.kind}`) : null;
+  const serverError = cancel.error
+    ? cancel.error.kind === 'network' && connexion
+      ? connexion
+      : t(`tracking.errors.${cancel.error.kind}`)
+    : null;
 
   // Bord à bord Android 16 : la feuille ne colle pas la barre de gestes.
   const sheetInset = useSheetInset(spacing.xl);

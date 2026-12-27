@@ -8,7 +8,7 @@
  * demande de retrait manuelle (virement traité en back-office).
  * Chiffres servis par GET /api/wallet/ (formules DICTIONNAIRE_KPI K10/K11).
  */
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useId } from "react";
 import Link from "next/link";
 import {
   Clock,
@@ -35,6 +35,8 @@ import { usePlatformConfig } from "@/hooks/usePlatformConfig";
 import { urlJob } from "@/lib/routes/jobs";
 
 export default function WalletPage() {
+  // Identifiants uniques : relient chaque libellé à son champ.
+  const uid = useId();
   const { user, isLoading: authLoading } = useAuth();
   const { t: allT } = useAppI18n();
   const t = allT.wallet;
@@ -228,9 +230,12 @@ export default function WalletPage() {
             noValidate
           >
             <div>
-              <label className="label mb-[7px]">{t.amountLabel}</label>
+              <label htmlFor={`${uid}-montant`} className="label mb-[7px]">
+                {t.amountLabel}
+              </label>
               <div className="relative">
                 <input
+                  id={`${uid}-montant`}
                   type="number"
                   min="10"
                   step="0.01"
@@ -248,8 +253,11 @@ export default function WalletPage() {
               </p>
             </div>
             <div>
-              <label className="label mb-[7px]">{t.bankDetailsLabel}</label>
+              <label htmlFor={`${uid}-banque`} className="label mb-[7px]">
+                {t.bankDetailsLabel}
+              </label>
               <input
+                id={`${uid}-banque`}
                 type="text"
                 value={bankDetails}
                 onChange={(e) => setBankDetails(e.target.value)}

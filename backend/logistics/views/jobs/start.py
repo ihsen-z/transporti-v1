@@ -1,4 +1,5 @@
 """Confirmation du départ d'une mission."""
+import logging
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -9,6 +10,9 @@ from ...models import TransportJob, Offer
 from ...participants import get_job_client
 from ...serializers import TransportJobDetailSerializer
 from users.permissions import RequireRole
+
+
+logger = logging.getLogger('transporti')
 
 
 class JobConfirmStartView(APIView):
@@ -70,7 +74,7 @@ class JobConfirmStartView(APIView):
                 code='JOB_STARTED_COD',
             )
         except Exception:
-            pass
+            logger.exception('JOB_STARTED_MESSAGE_FAILED: job_id=%s', job.id)
         try:
             from notifications.services import notify
             # Le vrai client : sur un trajet retour, job.owner est le transporteur.
@@ -85,7 +89,7 @@ class JobConfirmStartView(APIView):
                 metadata={'job_id': job.id, 'i18n': 'JOB_STARTED_COD'},
             )
         except Exception:
-            pass
+            logger.exception('JOB_STARTED_NOTIFICATION_FAILED: job_id=%s', job.id)
 
         return Response({
             'message': 'Démarrage confirmé. La mission est en cours.',

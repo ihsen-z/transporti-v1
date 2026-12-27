@@ -501,7 +501,7 @@ def notify_job_cancelled(job):
                 metadata={'job_id': job.id, 'i18n': 'JOB_CANCELLED_BY_CLIENT', 'note': ''}
             )
     except Exception:
-        pass
+        logger.exception('JOB_CANCELLED_NOTIFICATION_FAILED: job_id=%s', job.id)
     return None
 
 
@@ -536,17 +536,22 @@ def notify_job_cancelled_by_admin(job, reason: str):
     ]
 
 
-def notify_transporter_cancelled(job, transporter, reason: str = ""):
+def notify_transporter_cancelled(job, transporter, reason: str = "", client=None):
     """Notify the client that the assigned transporter cancelled the mission.
 
     (Was imported by TransporterCancelView but never implemented — audit
     Sprint 0, bug latent n°3.)
+
+    ``client`` : à fournir quand l'appel a lieu après l'annulation (envoi
+    différé) — sur un trajet retour, le client n'est alors plus retrouvable
+    depuis la mission.
     """
     name = f"{transporter.first_name} {transporter.last_name}".strip() or transporter.email
     message = f"Le transporteur {name} a annulé la mission. Elle est de nouveau ouverte aux offres."
     if reason:
         message += f" Raison : {reason}"
-    client, _ = _job_parties(job)
+    if client is None:
+        client, _ = _job_parties(job)
     if client is None:
         return None
     return _safe_notify(

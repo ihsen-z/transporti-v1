@@ -11,6 +11,7 @@ import type { MyRequestDto } from '../api/dto';
 import { useAcceptCounter } from '../api/useAcceptCounter';
 import { useCancelRequest } from '../api/useCancelRequest';
 import { Txt } from '@/shared/ui/Txt';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 import { formatApiAmount } from '@/shared/format/money';
 
 function formatWhen(iso: string): string {
@@ -24,6 +25,8 @@ function formatWhen(iso: string): string {
 
 export function MyRequestCard({ request }: { request: MyRequestDto }) {
   const { t } = useTranslation();
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
   const router = useRouter();
   const accept = useAcceptCounter();
   const cancel = useCancelRequest();
@@ -49,7 +52,9 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
   // Texte du serveur d'abord : il dit pourquoi la contre-offre ou le
   // retrait est refusé (statut déjà changé, délai dépassé).
   const errMsg = accept.error
-    ? (accept.error.serverMessage ?? t(`my_requests.errors.${errKey}`))
+    ? accept.error.kind === 'network' && connexion
+      ? connexion
+      : (accept.error.serverMessage ?? t(`my_requests.errors.${errKey}`))
     : null;
   const cancelErrKey = cancel.error
     ? cancel.error.kind === 'unknown' || cancel.error.kind === 'network'
@@ -57,7 +62,9 @@ export function MyRequestCard({ request }: { request: MyRequestDto }) {
       : 'state'
     : null;
   const cancelErrMsg = cancel.error
-    ? (cancel.error.serverMessage ?? t(`my_requests.errors.${cancelErrKey}`))
+    ? cancel.error.kind === 'network' && connexion
+      ? connexion
+      : (cancel.error.serverMessage ?? t(`my_requests.errors.${cancelErrKey}`))
     : null;
 
   const confirmWithdraw = () => {

@@ -11,6 +11,8 @@ import {
   useUploadPhoto,
   type PhotoAsset,
 } from '@/core/api/usePhotoUpload';
+import { PHOTO_PICK_QUALITY } from '@/core/api/uploadConfig';
+import { useConnectionErrorText } from '@/shared/ui/useConnectionErrorText';
 import { PREFERER_MESSAGE_SERVEUR, type SendRequestField } from '../../api/requestError';
 import type { SendRequestBody, TripResultDto } from '../../api/dto';
 import {
@@ -65,6 +67,12 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
   // ne veut rien dire sur l'appareil du transporteur.
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  // Photos choisies mais pas encore arrivées au serveur (celle qui a échoué et
+  // les suivantes). On les GARDE : en 3G, un envoi raté ne doit pas obliger à
+  // rouvrir la galerie et à refaire sa sélection.
+  const [photosEnAttente, setPhotosEnAttente] = useState<PhotoAsset[]>([]);
+  // Hors connexion ou serveur qui se réveille : on dit la vraie cause.
+  const connexion = useConnectionErrorText();
 
   const {
     control,
@@ -102,11 +110,47 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
     [t, paymentConfig],
   );
 
+  /** Envoie les fichiers un par un ; au premier échec, garde le reste en attente. */
+  const envoyerPhotos = useCallback(
+    async (fichiers: PhotoAsset[]) => {
+      setPhotoError(null);
+      setPhotosEnAttente(fichiers);
+      for (const [i, fichier] of fichiers.entries()) {
+        try {
+          const url = await upload.mutateAsync(fichier);
+          setPhotos((precedentes) => [...precedentes, url]);
+          setPhotosEnAttente(fichiers.slice(i + 1));
+        } catch (err) {
+          // Le serveur porte le seuil exact (« dépasse la taille maximale de
+          // 5 MB », « Format non supporté »). On ne le remplace pas.
+          const refus = err instanceof PhotoUploadError ? err : null;
+          setPhotoError(
+            refus?.serverMessage ??
+              (refus?.kind === 'network' && connexion
+                ? connexion
+                : t('search.errors.photo_upload')),
+          );
+          // Un fichier refusé par le serveur (taille, format) le sera encore :
+          // on ne le repropose pas, seulement les suivants.
+          setPhotosEnAttente(fichiers.slice(refus?.kind === 'validation' ? i + 1 : i));
+          return; // inutile d'insister sur les suivantes
+        }
+      }
+    },
+    [upload, t, connexion],
+  );
+
+  const reessayerPhotos = useCallback(
+    () => envoyerPhotos(photosEnAttente),
+    [envoyerPhotos, photosEnAttente],
+  );
+
   /**
    * Galerie puis envoi immédiat. Aucune permission à demander : la
    * documentation Expo SDK 54 précise que `launchImageLibraryAsync` n'en exige
-   * pas. La compression, l'orientation EXIF et le redimensionnement sont faits
-   * par le serveur — inutile de les refaire ici.
+   * pas. L'orientation EXIF et le redimensionnement sont faits par le serveur ;
+   * la compression, elle, se fait ICI (`quality`) : c'est le poids envoyé sur
+   * le réseau mobile qui compte, pas celui que le serveur stocke ensuite.
    */
   const ajouterPhotos = useCallback(async () => {
     setPhotoError(null);
@@ -119,6 +163,7 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
         mediaTypes: ['images'],
         allowsMultipleSelection: true,
         selectionLimit: restant,
+        quality: PHOTO_PICK_QUALITY,
       });
     } catch {
       // La galerie elle-même peut échouer, et pas seulement l'envoi qui suit.
@@ -132,27 +177,15 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
     }
     if (choix.canceled) return;
 
-    for (const asset of choix.assets.slice(0, restant)) {
-      const fichier: PhotoAsset = {
+    const fichiers = choix.assets.slice(0, restant).map(
+      (asset, index): PhotoAsset => ({
         uri: asset.uri,
-        fileName: asset.fileName ?? `photo-${Date.now()}.jpg`,
+        fileName: asset.fileName ?? `photo-${Date.now()}-${index}.jpg`,
         mimeType: asset.mimeType ?? 'image/jpeg',
-      };
-      try {
-        const url = await upload.mutateAsync(fichier);
-        setPhotos((precedentes) => [...precedentes, url]);
-      } catch (err) {
-        // Le serveur porte le seuil exact (« dépasse la taille maximale de
-        // 5 MB », « Format non supporté »). On ne le remplace pas.
-        setPhotoError(
-          err instanceof PhotoUploadError && err.serverMessage
-            ? err.serverMessage
-            : t('search.errors.photo_upload'),
-        );
-        break; // inutile d'insister sur les suivantes
-      }
-    }
-  }, [photos.length, upload, t]);
+      }),
+    );
+    await envoyerPhotos(fichiers);
+  }, [photos.length, envoyerPhotos, t]);
 
   const retirerPhoto = useCallback((url: string) => {
     setPhotos((precedentes) => precedentes.filter((u) => u !== url));
@@ -210,6 +243,7 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
   const close = useCallback(() => {
     reset(VALEURS_INITIALES);
     setPhotos([]);
+    setPhotosEnAttente([]);
     setPhotoError(null);
     send.reset();
     onClose();
@@ -227,7 +261,11 @@ export function useSendRequestForm(trip: TripResultDto | null, onClose: () => vo
     photos,
     photoError,
     photoPending: upload.isPending,
-    peutAjouterPhoto: photos.length < MAX_PHOTOS,
+    photosEnAttente,
+    reessayerPhotos,
+    // Tant que des photos attendent d'être renvoyées, on ne rouvre pas la
+    // galerie : le total dépasserait la limite une fois l'attente résorbée.
+    peutAjouterPhoto: photos.length + photosEnAttente.length < MAX_PHOTOS,
     ajouterPhotos,
     retirerPhoto,
     submit,

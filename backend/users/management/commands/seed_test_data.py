@@ -39,6 +39,26 @@ class Command(BaseCommand):
             help='Also create N extra PUBLISHED jobs for volumetry testing (REC-L1)',
         )
 
+    def reset_sequences(self):
+        """Remet les compteurs d'identifiants au niveau des lignes créées.
+
+        Ce jeu de données fixe des identifiants à la main (trajets et offres
+        1 à 9) pour que les parcours de test les retrouvent. PostgreSQL ne met
+        pas son compteur à jour dans ce cas : la création suivante reprenait
+        l'identifiant 1 et échouait en erreur 500 (« duplicate key »). C'est
+        ce qui faisait échouer la publication d'un trajet et l'acceptation
+        d'une contre-proposition juste après un seed. Sans effet sur SQLite,
+        qui n'a pas ce problème.
+        """
+        from django.apps import apps
+        from django.core.management.color import no_style
+        from django.db import connection
+
+        requetes = connection.ops.sequence_reset_sql(no_style(), apps.get_models())
+        with connection.cursor() as curseur:
+            for requete in requetes:
+                curseur.execute(requete)
+
     def handle(self, *args, **options):
         # Garde de production, sans option pour la forcer : cette commande crée
         # un administrateur et un modérateur dont le mot de passe est écrit
@@ -65,6 +85,8 @@ class Command(BaseCommand):
             self.seed_notifications()
             if options['jobs']:
                 self.seed_volumetry(options['jobs'])
+
+        self.reset_sequences()
 
         self.stdout.write(self.style.SUCCESS('✅ Test data seeded successfully!'))
         self.stdout.write('\n📊 Summary:')

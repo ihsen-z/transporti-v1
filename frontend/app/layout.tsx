@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { config } from "@/lib/config";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -19,9 +20,15 @@ const cairo = localFont({
   weight: "200 1000",
   display: "swap",
   variable: "--font-cairo",
+  // Pas de préchargement : seuls les lecteurs arabophones s'en servent, et le
+  // navigateur la télécharge de lui-même dès qu'un texte arabe s'affiche.
+  // Préchargée, elle pesait 31 Ko en priorité haute pour tous les autres.
+  preload: false,
 });
 
 export const metadata: Metadata = {
+  // Base des adresses absolues (aperçus de partage, liens canoniques).
+  metadataBase: new URL(config.SITE_URL),
   title: {
     default: "Transporti — La logistique réinventée",
     template: "%s | Transporti",

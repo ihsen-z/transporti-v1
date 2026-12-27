@@ -11,6 +11,7 @@ import { FormMessage } from '@/shared/ui/FormMessage';
 import { PasswordStrength } from '@/shared/ui/PasswordStrength';
 import { colors, radii, spacing, fontSize, TOUCH_TARGET } from '@/shared/theme';
 import { useRegister } from '../api/useRegister';
+import { LegalNotice } from './LegalNotice';
 
 // Messages = clés i18n (traduites au rendu) => schéma statique.
 const schema = z
@@ -232,6 +233,9 @@ export function RegisterForm() {
         loading={register.isPending}
         style={styles.submit}
       />
+
+      {/* Conditions et confidentialité, lisibles avant de créer le compte. */}
+      <LegalNotice />
     </View>
   );
 }
