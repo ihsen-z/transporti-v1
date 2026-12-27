@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import type { VehiculeProfil } from "@/hooks/useVehiclePrefill";
-import type { ReturnTripForm } from "./returnTripFormConfig";
+import type { ReturnTripForm } from "@/lib/returnTrips/formulaire";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 
 import type { Dispatch } from "react";

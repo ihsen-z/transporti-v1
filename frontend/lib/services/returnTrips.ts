@@ -7,7 +7,8 @@
 // Aucun appel réseau ne doit vivre dans une page : c'est ici que passent la
 // liste, l'édition, la prolongation, la duplication et la dépublication.
 
-import { apiClient } from "@/lib/api/client";
+import { ApiError, apiClient } from "@/lib/api/client";
+import type { ModificationTrajet } from "@/lib/returnTrips/edition";
 import type { PaginatedResponse } from "./types";
 
 /** Un trajet retour tel que renvoyé par GET /api/jobs/transporter/?type=owned */
@@ -69,20 +70,47 @@ function publiesDabord(liste: ReturnTrip[]): ReturnTrip[] {
   ];
 }
 
+/** Le détail d'un trajet, avec ce que l'inventaire ne porte pas. */
+export interface ReturnTripDetail extends ReturnTrip {
+  owner: { id: number };
+  price_tnd_min: string | null;
+  instant_booking: boolean;
+  specifications: { vehicle_type?: string } | null;
+}
+
+export type TrajetAModifier =
+  | { etat: "pret"; trajet: ReturnTripDetail }
+  | { etat: "introuvable" }
+  | { etat: "verrouille" };
+
+/**
+ * Charge un trajet pour l'éditer. Le trajet d'un autre transporteur rend
+ * « introuvable », comme un identifiant inconnu : l'écran ne révèle pas qu'il
+ * existe. Une panne (réseau, 500) est propagée : elle, se réessaie.
+ */
+export async function getReturnTripToEdit(
+  id: number,
+  utilisateurId: number | string | undefined,
+): Promise<TrajetAModifier> {
+  let trajet: ReturnTripDetail;
+  try {
+    trajet = await apiClient.get<ReturnTripDetail>(`/api/jobs/${id}/`);
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 403)) {
+      return { etat: "introuvable" };
+    }
+    throw e;
+  }
+  const estLeSien = String(trajet.owner.id) === String(utilisateurId);
+  if (!trajet.is_return_trip || !estLeSien) return { etat: "introuvable" };
+  return isEditable(trajet) ? { etat: "pret", trajet } : { etat: "verrouille" };
+}
+
 /** Édition d'un trajet publié. Le backend refuse tout autre statut. */
 export async function updateReturnTrip(
   id: number,
-  champs: Partial<
-    Pick<
-      ReturnTrip,
-      | "pickup_governorate"
-      | "dropoff_governorate"
-      | "scheduled_time"
-      | "description"
-      | "available_capacity"
-    >
-  > & { available_capacity_kg?: number; available_capacity_m3?: number },
-): Promise<unknown> {
+  champs: ModificationTrajet,
+): Promise<{ closed_requests?: number }> {
   return apiClient.patch(`/api/jobs/${id}/return-trip/`, champs);
 }
 

@@ -86,3 +86,25 @@ class ReturnTripUpdateSerializer(StructuredCapacityValidationMixin,
         if value < timezone.now():
             raise serializers.ValidationError("La date doit être dans le futur.")
         return value
+
+    def update(self, instance, validated_data):
+        """Un nouveau parcours rend faux l'ancien tracé, l'ancienne distance et
+        les coordonnées précises de l'extrémité déplacée : on les recalcule."""
+        deplacees = [
+            cote for cote in ('pickup', 'dropoff')
+            if validated_data.get(f'{cote}_governorate', getattr(instance, f'{cote}_governorate'))
+            != getattr(instance, f'{cote}_governorate')
+        ]
+        if deplacees:
+            parcours = {}
+            for cote in ('pickup', 'dropoff'):
+                gouvernorat = f'{cote}_governorate'
+                parcours[gouvernorat] = validated_data.get(
+                    gouvernorat, getattr(instance, gouvernorat))
+                for axe in ('lat', 'lng'):
+                    champ = f'{cote}_{axe}'
+                    parcours[champ] = None if cote in deplacees else getattr(instance, champ)
+            from ..routing import annotate_distance_and_route
+            annotate_distance_and_route(parcours)
+            validated_data.update(parcours)
+        return super().update(instance, validated_data)

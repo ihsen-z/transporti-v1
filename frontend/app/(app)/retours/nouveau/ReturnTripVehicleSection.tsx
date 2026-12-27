@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReturnTripForm } from "./returnTripFormConfig";
+import type { ReturnTripForm } from "@/lib/returnTrips/formulaire";
 import { type AppTranslationKeys, useAppI18n } from "@/lib/i18n/useAppI18n";
 
 import { Truck } from "lucide-react";

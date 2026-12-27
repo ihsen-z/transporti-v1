@@ -1,10 +1,10 @@
 "use client";
 
-import type { ReturnTripForm } from "./returnTripFormConfig";
+import type { ReturnTripForm } from "@/lib/returnTrips/formulaire";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 
 import { Calendar } from "lucide-react";
-import { dateDepartRapide } from "./returnTripFormConfig";
+import { dateDepartRapide } from "@/lib/returnTrips/formulaire";
 import { useAppI18n } from "@/lib/i18n/useAppI18n";
 
 interface ReturnTripDateSectionProps {
