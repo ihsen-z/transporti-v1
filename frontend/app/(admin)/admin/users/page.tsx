@@ -6,7 +6,7 @@ import Pagination from "@/components/admin/Pagination";
 
 import { X, ShieldAlert, Download } from "lucide-react";
 
-import { config as apiConfig } from "@/lib/config";
+import { downloadFile } from "@/lib/api/download";
 
 import { useI18n } from "@/lib/i18n/useAppI18n";
 import { ActionModal } from "./ActionModal";
@@ -130,28 +130,11 @@ export default function AdminUsersPage() {
           <button
             onClick={async () => {
               try {
-                const { getAccessToken } =
-                  await import("@/lib/api/tokenManager");
-                const token = getAccessToken();
-                if (!token) {
-                  alert("Session expirée. Veuillez vous reconnecter.");
-                  return;
-                }
-                // Adresse d'API commune (lib/config.ts), jamais recopiée ici.
-                const res = await fetch(
-                  `${apiConfig.API_BASE_URL}/api/admin/users/export/`,
-                  { headers: { Authorization: `Bearer ${token}` } },
+                // Jeton dans l'en-tête, rafraîchi au besoin (lib/api/download.ts).
+                await downloadFile(
+                  "/api/admin/users/export/",
+                  "transporti_users.csv",
                 );
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const blob = await res.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "transporti_users.csv";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                window.URL.revokeObjectURL(url);
               } catch (err) {
                 alert("Erreur lors de l'export CSV.");
                 console.error(err);

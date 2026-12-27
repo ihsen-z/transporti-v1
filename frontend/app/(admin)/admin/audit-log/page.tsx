@@ -23,6 +23,7 @@ import {
 import { getErrorMessage } from "@/lib/api/client";
 import { getAuditLog } from "@/lib/services/admin";
 import { useI18n } from "@/lib/i18n/useAppI18n";
+import { csvLine } from "@/lib/csv";
 
 interface AuditEntry {
   id: number;
@@ -184,11 +185,8 @@ export default function AdminAuditLogPage() {
                 JSON.stringify(e.details || {}),
                 e.ipAddress || "",
               ]);
-              const csv = [headers, ...rows]
-                .map((r) =>
-                  r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","),
-                )
-                .join("\n");
+              // csvLine neutralise les cellules qui commencent comme une formule.
+              const csv = [headers, ...rows].map(csvLine).join("\n");
               const blob = new Blob(["\uFEFF" + csv], {
                 type: "text/csv;charset=utf-8;",
               });

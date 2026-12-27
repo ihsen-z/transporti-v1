@@ -2,6 +2,7 @@
 from decimal import Decimal
 from rest_framework import serializers
 from ..models import TransportJob
+from ..noms import nom_abrege
 from ..address_privacy import ExactAddressesAfterAgreementMixin
 
 
@@ -45,7 +46,7 @@ class TransportJobListSerializer(ExactAddressesAfterAgreementMixin,
         read_only_fields = fields
 
     def get_owner_name(self, obj) -> str:
-        return f"{obj.owner.first_name} {obj.owner.last_name[0]}."
+        return nom_abrege(obj.owner)
 
     def get_offer_count(self, obj) -> int:
         return obj.offers.filter(status='PENDING').count()

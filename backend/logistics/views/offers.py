@@ -196,6 +196,14 @@ class OfferAcceptView(generics.GenericAPIView):
             except Exception:
                 pass
 
+        # 2 bis. La négociation est close : les contre-offres encore en attente
+        # sur les offres de cette mission expirent, pour qu'aucune ne puisse
+        # plus modifier un prix après l'accord.
+        from ..models import CounterOffer
+        CounterOffer.objects.filter(
+            offer__job=job, status=CounterOffer.Status.PENDING,
+        ).update(status=CounterOffer.Status.EXPIRED)
+
         # 3. Job becomes MATCHED — IN_PROGRESS only happens once the payment
         #    is secured (escrow HELD) or the transporter confirms a COD start.
         job.status = TransportJob.Status.MATCHED
@@ -383,8 +391,11 @@ class CounterOfferRespondView(APIView):
     @transaction.atomic
     def post(self, request, counter_id):
         from logistics.models import CounterOffer
-        counter = get_object_or_404(CounterOffer, id=counter_id)
-        offer = counter.offer
+        # Contre-offre, offre et mission verrouillées : la réponse ne peut pas
+        # croiser une acceptation de l'offre faite au même moment.
+        counter = get_object_or_404(CounterOffer.objects.select_for_update(), id=counter_id)
+        offer = Offer.objects.select_for_update().get(id=counter.offer_id)
+        job = TransportJob.objects.select_for_update().get(id=offer.job_id)
 
         # Verify transporter owns the offer
         if offer.transporter != request.user:
@@ -396,6 +407,19 @@ class CounterOfferRespondView(APIView):
         if counter.status != CounterOffer.Status.PENDING:
             return Response(
                 {'error': 'Cette contre-offre n\'est plus en attente.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Une contre-offre ne vaut que tant que l'offre se négocie encore. Une
+        # fois l'offre acceptée (ou retirée, refusée), son prix est figé dans
+        # le contrat : y répondre « oui » baissait le prix et la commission
+        # d'une mission déjà conclue. On la clôt et on refuse.
+        if offer.status != Offer.Status.PENDING or job.status != TransportJob.Status.PUBLISHED:
+            counter.status = CounterOffer.Status.EXPIRED
+            counter.save(update_fields=['status'])
+            return Response(
+                {'error': 'Cette contre-offre n\'est plus valable : l\'offre n\'est plus en négociation.',
+                 'code': 'COUNTER_OFFER_EXPIRED'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

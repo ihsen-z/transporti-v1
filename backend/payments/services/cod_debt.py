@@ -7,14 +7,14 @@ from typing import Optional
 from ..models import CommissionLedger
 from logistics.models import TransportJob, Offer
 from support.models import AuditLog
-from .commission import calculate_commission
+from decimal import Decimal, ROUND_HALF_UP
+from .commission import TWO_PLACES
 
 
 # Logger for payment operations
 logger = logging.getLogger('payments')
 
 
-@transaction.atomic
 def _cod_trust_anomaly(job: TransportJob, transporter) -> Optional[str]:
     """
     Raison pour laquelle ce transporteur n'aurait PAS dû encaisser en espèces,
@@ -44,6 +44,54 @@ def _cod_trust_anomaly(job: TransportJob, transporter) -> Optional[str]:
     return None
 
 
+def _commission_du_contrat(job: TransportJob, offer: Offer) -> Decimal:
+    """
+    Commission à inscrire, vérifiée contre le contrat figé à l'acceptation.
+
+    Le contrat (Booking) garde le prix et le taux du moment de l'accord.
+    Cas normal : l'offre porte le même prix, on inscrit sa commission.
+    Si l'offre a été modifiée APRÈS l'accord (son prix ne correspond plus au
+    contrat), c'est le contrat qui fait foi : on recalcule depuis lui et on
+    le signale au back-office.
+    """
+    from payments.models import Booking
+
+    booking = Booking.objects.filter(job=job).first()
+    if booking is None:
+        return offer.commission_amount
+
+    total = booking.final_price.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    net = (total / (Decimal('1') + booking.commission_rate)).quantize(
+        TWO_PLACES, rounding=ROUND_HALF_UP,
+    )
+    attendue = total - net
+
+    prix_modifie = offer.total_price != booking.final_price
+    # Un centime d'écart est normal : il vient de l'arrondi net -> total -> net.
+    ecart = abs(offer.commission_amount - attendue) > TWO_PLACES
+    if not prix_modifie and not ecart:
+        return offer.commission_amount
+
+    AuditLog.objects.create(
+        actor=None,
+        action='COMMISSION_MISMATCH',
+        target_entity=f'TransportJob:{job.id}',
+        changes={
+            'contrat_prix': str(booking.final_price),
+            'offre_prix': str(offer.total_price),
+            'commission_offre': str(offer.commission_amount),
+            'commission_contrat': str(attendue),
+        },
+        reason='Offre différente du contrat à la livraison : commission du contrat retenue',
+    )
+    logger.error(
+        'COMMISSION_MISMATCH: job=%s contrat=%s offre=%s commission_offre=%s commission_contrat=%s',
+        job.id, booking.final_price, offer.total_price, offer.commission_amount, attendue,
+    )
+    return attendue
+
+
+@transaction.atomic
 def create_commission_debt_on_cod(job: TransportJob, offer: Offer) -> CommissionLedger:
     """
     Creates commission debt entry when COD job is completed.
@@ -72,16 +120,15 @@ def create_commission_debt_on_cod(job: TransportJob, offer: Offer) -> Commission
         logger.warning(f"Commission debt creation rejected: duplicate for job {job.id}")
         raise ValueError(f"Commission ledger already exists for job {job.id}")
     
-    # Validate commission amount matches expected
-    expected_commission, _ = calculate_commission(job.job_type, offer.total_price)
-    if offer.commission_amount != expected_commission:
-        logger.error(f"Commission mismatch detected: job={job.id}, expected={expected_commission}, actual={offer.commission_amount}")
-    
+    # Montant vérifié contre le contrat (l'ancien contrôle comparait à
+    # total x taux, toujours faux, donc l'alerte sonnait à chaque livraison).
+    montant = _commission_du_contrat(job, offer)
+
     # Create debt entry
     ledger = CommissionLedger.objects.create(
         transporter=transporter,
         job_reference=job,
-        amount=offer.commission_amount,
+        amount=montant,
         is_settled=False
     )
     
@@ -90,11 +137,11 @@ def create_commission_debt_on_cod(job: TransportJob, offer: Offer) -> Commission
         actor=None,  # System action
         action='COMMISSION_DEBT_CREATED',
         target_entity=f'CommissionLedger:{ledger.id}',
-        changes={'amount': str(offer.commission_amount), 'transporter': transporter.id},
+        changes={'amount': str(montant), 'transporter': transporter.id},
         reason=f'COD job {job.id} completed'
     )
     
-    logger.info(f"COMMISSION_DEBT_CREATED: ledger_id={ledger.id}, job_id={job.id}, transporter_id={transporter.id}, amount={offer.commission_amount}")
+    logger.info(f"COMMISSION_DEBT_CREATED: ledger_id={ledger.id}, job_id={job.id}, transporter_id={transporter.id}, amount={montant}")
 
     if anomalie:
         # La dette est inscrite quand même ; l'anomalie part au back-office.

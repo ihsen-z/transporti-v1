@@ -6,7 +6,8 @@ Usage:
     python manage.py seed_test_data          # Seed data
     python manage.py seed_test_data --clear  # Clear existing test data first
 """
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from django.db import transaction
 from datetime import timedelta
@@ -39,6 +40,16 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        # Garde de production, sans option pour la forcer : cette commande crée
+        # un administrateur et un modérateur dont le mot de passe est écrit
+        # dans ce fichier, lisible par tous puisque le dépôt est public.
+        if settings.IS_PRODUCTION:
+            raise CommandError(
+                "seed_test_data est interdit en production : il crée des comptes "
+                "d'administration au mot de passe public. Pour un premier "
+                "administrateur, utilisez « manage.py creer_admin »."
+            )
+
         if options['clear']:
             self.clear_test_data()
 

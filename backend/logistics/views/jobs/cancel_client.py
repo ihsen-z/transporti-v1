@@ -34,7 +34,8 @@ class ClientBookingCancelView(APIView):
 
     @transaction.atomic
     def post(self, request, job_id):
-        job = get_object_or_404(TransportJob, id=job_id)
+        # Ligne verrouillée : voir cancel_transporter (même raison).
+        job = get_object_or_404(TransportJob.objects.select_for_update(), id=job_id)
 
         client = get_job_client(job)
         if client is None or client.id != request.user.id:

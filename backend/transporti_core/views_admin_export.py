@@ -4,39 +4,23 @@ Sprint 3 R6: CSV export for users and jobs.
 """
 import csv
 import logging
-from io import StringIO
 
 logger = logging.getLogger(__name__)
 
 from django.http import HttpResponse
 from django.db.models import Q
-from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
-from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework.authentication import BaseAuthentication
-from rest_framework.exceptions import AuthenticationFailed
 
 from users.models import User
 from users.permissions import RequireRole
 from logistics.models import TransportJob, Offer
+from .csv_securise import ligne_sure
 
-import jwt
-
-
-class QueryTokenAuthentication(BaseAuthentication):
-    """Allow token via ?token= query parameter for file downloads."""
-    def authenticate(self, request):
-        token = request.query_params.get('token')
-        if not token:
-            return None
-        try:
-            jwt_auth = JWTAuthentication()
-            validated = jwt_auth.get_validated_token(token)
-            user = jwt_auth.get_user(validated)
-            return (user, validated)
-        except Exception:
-            raise AuthenticationFailed('Invalid or expired token.')
+# Authentification : celle par défaut du projet (en-tête `Authorization: Bearer`),
+# comme toutes les autres vues d'administration. L'ancien `?token=` dans l'URL
+# est retiré : une URL finit dans les journaux du serveur, l'historique du
+# navigateur et l'en-tête Referer, et le jeton avec elle.
 
 
 class AdminExportUsersCSV(APIView):
@@ -46,7 +30,6 @@ class AdminExportUsersCSV(APIView):
     Supports same filters as list: ?role=CLIENT&search=ahmed
     """
     permission_classes = [IsAuthenticated, RequireRole.for_roles('ADMIN')]
-    authentication_classes = [JWTAuthentication, QueryTokenAuthentication]
 
     def get(self, request):
         queryset = User.objects.exclude(
@@ -86,7 +69,8 @@ class AdminExportUsersCSV(APIView):
             except Exception as e:
                 logger.warning(f"Export: Failed to get trust_score for user {user.id}: {e}")
 
-            writer.writerow([
+            # ligne_sure : nom, prénom, e-mail et téléphone sont des saisies libres.
+            writer.writerow(ligne_sure([
                 user.id,
                 user.last_name or '',
                 user.first_name or '',
@@ -97,7 +81,7 @@ class AdminExportUsersCSV(APIView):
                 trust_score,
                 user.date_joined.strftime('%d/%m/%Y %H:%M'),
                 user.last_seen_at.strftime('%d/%m/%Y %H:%M') if user.last_seen_at else '-',
-            ])
+            ]))
 
         # Audit trail
         try:
@@ -119,7 +103,6 @@ class AdminExportJobsCSV(APIView):
     Supports: ?status=PUBLISHED
     """
     permission_classes = [IsAuthenticated, RequireRole.for_roles('ADMIN')]
-    authentication_classes = [JWTAuthentication, QueryTokenAuthentication]
 
     def get(self, request):
         queryset = TransportJob.objects.select_related('owner').order_by('-created_at')
@@ -147,7 +130,9 @@ class AdminExportJobsCSV(APIView):
                 t = accepted.transporter
                 transporter_name = f"{t.first_name} {t.last_name}".strip() or t.email
 
-            writer.writerow([
+            # ligne_sure : noms et adresses sont des saisies libres ; les prix
+            # restent des nombres et ne sont pas touchés.
+            writer.writerow(ligne_sure([
                 job.id,
                 job.get_job_type_display(),
                 job.get_status_display(),
@@ -159,6 +144,6 @@ class AdminExportJobsCSV(APIView):
                 float(job.price_tnd_max) if job.price_tnd_max else '',
                 transporter_name,
                 job.created_at.strftime('%d/%m/%Y %H:%M'),
-            ])
+            ]))
 
         return response

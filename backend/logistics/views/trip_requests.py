@@ -168,6 +168,28 @@ class ReceivedTripRequestsView(generics.ListAPIView):
         return queryset.order_by('-created_at')
 
 
+def reject_other_requests(job, keep_id):
+    """Refuse les demandes encore ouvertes d'un trajet qui vient d'être pris.
+
+    Sert aux deux chemins de réservation : demande acceptée et réservation
+    immédiate. `keep_id` est la demande retenue, qu'on ne touche pas.
+    """
+    others = list(
+        job.trip_requests.filter(status__in=['PENDING', 'COUNTERED']).exclude(id=keep_id)
+    )
+    job.trip_requests.filter(id__in=[o.id for o in others]).update(
+        status=ReturnTripRequest.Status.REJECTED,
+        response_message='Le trajet a été réservé par un autre client.',
+    )
+    for other in others:
+        _notify(
+            other.client, 'TRIP_REQUEST_REJECTED',
+            'Trajet plus disponible',
+            'Le trajet retour a été réservé par un autre client.',
+            {'job_id': job.id, 'request_id': other.id, 'i18n': 'REQUEST_TAKEN'},
+        )
+
+
 def _accept_request(request_obj, client_total):
     """
     Shared acceptance path (transporter accepts / client accepts counter).
@@ -201,7 +223,9 @@ def _accept_request(request_obj, client_total):
 
     from payments.debt import cod_max_amount
     COD_MAX = cod_max_amount()
-    Booking.objects.get_or_create(
+    # update_or_create : un contrat resté d'une réservation précédente (trajet
+    # republié) est remplacé, jamais réutilisé avec l'ancien prix.
+    Booking.objects.update_or_create(
         job=job,
         defaults={
             'accepted_offer': offer,
@@ -220,18 +244,7 @@ def _accept_request(request_obj, client_total):
     request_obj.save()
 
     # D12 unitaire: the trip is closed — reject all other pending requests
-    others = list(job.trip_requests.filter(status__in=['PENDING', 'COUNTERED']).exclude(id=request_obj.id))
-    job.trip_requests.filter(id__in=[o.id for o in others]).update(
-        status=ReturnTripRequest.Status.REJECTED,
-        response_message='Le trajet a été réservé par un autre client.',
-    )
-    for other in others:
-        _notify(
-            other.client, 'TRIP_REQUEST_REJECTED',
-            'Trajet plus disponible',
-            'Le trajet retour a été réservé par un autre client.',
-            {'job_id': job.id, 'request_id': other.id, 'i18n': 'REQUEST_TAKEN'},
-        )
+    reject_other_requests(job, keep_id=request_obj.id)
 
     # Conversation : les participants sont resynchronisés depuis la demande
     # ACCEPTED (messaging.services.sync_conversation_participants).

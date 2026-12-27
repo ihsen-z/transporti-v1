@@ -19,7 +19,9 @@ class TransporterCancelView(APIView):
 
     @transaction.atomic
     def post(self, request, job_id):
-        job = get_object_or_404(TransportJob, id=job_id)
+        # Ligne verrouillée : l'annulation ne peut pas croiser une livraison ou
+        # une autre annulation faite au même moment.
+        job = get_object_or_404(TransportJob.objects.select_for_update(), id=job_id)
 
         # Verify transporter is the assignee
         offer = job.offers.filter(
@@ -100,6 +102,21 @@ class TransporterCancelView(APIView):
             notify_transporter_cancelled(job, request.user, reason)
         except Exception:
             pass
+
+        # 6. Trajet retour : la demande du client était « acceptée », elle ne
+        # l'est plus. Sans cela le client gardait une réservation fantôme sur
+        # un trajet republié, sans aucun moyen de la fermer, et restait reconnu
+        # comme le client du trajet (il pouvait lire l'offre du client suivant).
+        # Fait en dernier : les messages ci-dessus ont besoin de savoir qui
+        # était le client, et c'est cette demande qui le dit.
+        if job.is_return_trip:
+            from ...models import ReturnTripRequest
+            job.trip_requests.filter(
+                status=ReturnTripRequest.Status.ACCEPTED,
+            ).update(
+                status=ReturnTripRequest.Status.CANCELLED,
+                response_message=f"Annulée par le transporteur : {reason}"[:500],
+            )
 
         return Response({
             'message': 'Mission annulée. La mission est de nouveau ouverte aux offres.',

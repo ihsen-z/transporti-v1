@@ -19,6 +19,7 @@ import JobsControlsBar from "./JobsControlsBar";
 import JobsStatsBar from "./JobsStatsBar";
 import JobCancelModal from "./JobCancelModal";
 import JobForceStatusModal from "./JobForceStatusModal";
+import { csvLine } from "@/lib/csv";
 
 // Status tabs and options are now generated inside the component using translations
 
@@ -211,13 +212,10 @@ export default function AdminJobsPage() {
               Date: j.created_at ? formatDate(j.created_at) : "",
             }));
             const headers = Object.keys(rows[0] || {}).join(",");
+            // csvLine neutralise les cellules qui commencent comme une formule.
             const csv = [
               headers,
-              ...rows.map((r) =>
-                Object.values(r)
-                  .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-                  .join(","),
-              ),
+              ...rows.map((r) => csvLine(Object.values(r))),
             ].join("\n");
             const blob = new Blob(["\uFEFF" + csv], {
               type: "text/csv;charset=utf-8;",

@@ -39,10 +39,16 @@ def composer(template_key: str, langue: str, ctx: dict) -> tuple[str, str, str]:
     corps = _remplir(textes['corps'], ctx) or commun['repli']
     nom = str(ctx.get('recipient_name') or '').strip()
     salut = f"{commun['bonjour']} {nom}".strip() + commun['virgule']
-    support = ctx['support_email']
+    # Sans adresse de contact réglée (SUPPORT_EMAIL), la ligne n'est pas écrite.
+    support = str(ctx.get('support_email') or '').strip()
 
-    brut = '\n'.join(
-        [salut, '', corps, '', commun['signature'], '', f"{commun['support']}{support}"])
+    lignes_brut = [salut, '', corps, '', commun['signature']]
+    if support:
+        lignes_brut += ['', f"{commun['support']}{support}"]
+    brut = '\n'.join(lignes_brut)
+    pied = f"© {timezone.localdate().year} Transporti"
+    if support:
+        pied += f" · {escape(support)}"
 
     arabe = langue == 'ar'
     sens, cote = ('rtl', 'right') if arabe else ('ltr', 'left')
@@ -63,7 +69,7 @@ def composer(template_key: str, langue: str, ctx: dict) -> tuple[str, str, str]:
         </div>
     </div>
     <div style="padding:16px 24px;background:#f9fafb;text-align:center;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:0;">
-        <p dir="ltr" style="font-size:12px;color:#6b7280;margin:0;">© {timezone.localdate().year} Transporti · {escape(support)}</p>
+        <p dir="ltr" style="font-size:12px;color:#6b7280;margin:0;">{pied}</p>
     </div>
 </div>
 </body>

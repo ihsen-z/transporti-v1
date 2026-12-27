@@ -3,7 +3,9 @@ import logging
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from django.db import transaction
 from users.permissions import RequireRole
+from logistics.admin_transitions import appliquer_suites
 from logistics.cancellation import annoncer_annulation_admin
 from logistics.models import TransportJob
 from payments.models import EscrowTransaction
@@ -42,10 +44,10 @@ class AdminJobCancelView(APIView):
         # Refund any HELD escrow transactions
         refunded_count = 0
         try:
-            held_escrows = EscrowTransaction.objects.filter(
-                booking_reference=job, status='HELD'
-            )
-            refunded_count = held_escrows.update(status='REFUNDED')
+            # Par le service de remboursement, pas par une écriture directe :
+            # lui seul crée la demande de remboursement qui entre dans la file.
+            from payments.services import refund_escrow
+            refunded_count = 1 if refund_escrow(job, reason=f"Annulation admin : {reason}") else 0
             if refunded_count > 0:
                 logger.info(
                     f"ADMIN_ACTION: escrow_refunded | admin={request.user.email} "
@@ -93,9 +95,11 @@ class AdminJobForceStatusView(APIView):
         'DISPUTED': ['IN_PROGRESS', 'CANCELLED'],
     }
 
+    # Statut, commission et nettoyage de la réservation sont écrits ensemble.
+    @transaction.atomic
     def patch(self, request, pk):
         from rest_framework import status as drf_status
-        job = TransportJob.objects.filter(pk=pk).first()
+        job = TransportJob.objects.select_for_update().filter(pk=pk).first()
         if not job:
             return Response({'error': 'Job introuvable.'}, status=drf_status.HTTP_404_NOT_FOUND)
 
@@ -132,6 +136,10 @@ class AdminJobForceStatusView(APIView):
         job.status = new_status
         job.save(update_fields=['status', 'updated_at'])
 
+        # Commission d'une course en espèces forcée « livrée », ou réservation
+        # défaite quand la mission redevient libre (voir admin_transitions).
+        suite = appliquer_suites(job, new_status, reason)
+
         # J8: Sync escrow state on status change
         escrow_action = None
         try:
@@ -143,9 +151,8 @@ class AdminJobForceStatusView(APIView):
                     escrow_action = f'{updated} escrow(s) libéré(s)'
                     logger.info(f"ADMIN_ACTION: escrow_released | job={job.id} | count={updated}")
             elif new_status == 'CANCELLED':
-                updated = EscrowTransaction.objects.filter(
-                    booking_reference=job, status='HELD'
-                ).update(status='REFUNDED')
+                from payments.services import refund_escrow
+                updated = 1 if refund_escrow(job, reason=f"Annulation admin : {reason}") else 0
                 if updated > 0:
                     escrow_action = f'{updated} escrow(s) remboursé(s)'
                     logger.info(f"ADMIN_ACTION: escrow_refunded | job={job.id} | count={updated}")
@@ -161,6 +168,7 @@ class AdminJobForceStatusView(APIView):
                 details={
                     'reason': reason, 'old_status': old_status,
                     'new_status': new_status, 'escrow_action': escrow_action,
+                    'suite': suite,
                 },
             )
         except Exception as e:
