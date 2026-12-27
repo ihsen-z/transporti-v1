@@ -3250,8 +3250,8 @@
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/page.tsx": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "57f1bfcb5822ee5b019368dd710c986a",
+    "mtime": 1798414515.094606,
+    "ast_hash": "1bf4c6fe0b23580856e53c2b7f060a06",
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/page.tsx": {
@@ -3330,8 +3330,8 @@
     "semantic_hash": ""
   },
   "frontend/lib/services/returnTrips.ts": {
-    "mtime": 1798407742.14802,
-    "ast_hash": "6adfc322ac33d83186f2a834a684a42c",
+    "mtime": 1798414522.2025788,
+    "ast_hash": "0a95b9e040c5575be412286f39ac2768",
     "semantic_hash": ""
   },
   "frontend/lib/services/tripRequests.ts": {
@@ -4295,8 +4295,8 @@
     "semantic_hash": ""
   },
   "backend/logistics/serializers/return_trips.py": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "042d3aac57852b4211c4f9e84c29f852",
+    "mtime": 1798414515.094606,
+    "ast_hash": "35bcf1d8bb603dc82463e105067c58b0",
     "semantic_hash": ""
   },
   "backend/logistics/serializers/transporter_edit.py": {
@@ -5435,38 +5435,33 @@
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/ReturnTripCapacitySection.tsx": {
-    "mtime": 1798231452.8121126,
-    "ast_hash": "773a6bc836d992a2fd89a903079d559c",
+    "mtime": 1798414515.094606,
+    "ast_hash": "f68727c9e64ace3354b4015d18dc9b97",
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/ReturnTripDateSection.tsx": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "86830bfacea6e9c403d4f9c1054c3837",
+    "mtime": 1798414515.094606,
+    "ast_hash": "5e80263effc1ebe86dcd7e34172cc412",
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/ReturnTripRouteSection.tsx": {
-    "mtime": 1798231452.828117,
-    "ast_hash": "ee811b89de79eeec5fca4c771aff7097",
+    "mtime": 1798414515.094606,
+    "ast_hash": "81cf8ef6086981ecbf0d6c7712bda09d",
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/ReturnTripSubmitBar.tsx": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "5becd1ac698e9f3eea60030c026d60b9",
+    "mtime": 1798414515.094606,
+    "ast_hash": "28e5b1f809f031383160e9d6509a9302",
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/ReturnTripVehicleSection.tsx": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "7b8678a77d12f2c78309ca8ff3b01cd4",
-    "semantic_hash": ""
-  },
-  "frontend/app/(app)/retours/nouveau/returnTripFormConfig.ts": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "ef0185a3cc830c4c30f9439207b43734",
+    "mtime": 1798414515.094606,
+    "ast_hash": "d56fcceb83d8d5f23dcef76f65582046",
     "semantic_hash": ""
   },
   "frontend/app/(app)/retours/nouveau/useReturnTripSubmit.ts": {
-    "mtime": 1798213287.3723981,
-    "ast_hash": "4b65427cbdcd3a22f7340373c44a6ec7",
+    "mtime": 1798414515.094606,
+    "ast_hash": "66256e38fcf0f58f748fe71bfe5ea8ec",
     "semantic_hash": ""
   },
   "frontend/app/(app)/template.tsx": {
@@ -5660,13 +5655,13 @@
     "semantic_hash": ""
   },
   "frontend/lib/i18n/locales/ecrans.ar.ts": {
-    "mtime": 1798407742.1500218,
-    "ast_hash": "2ca5ff509321a26064754fd39c442d28",
+    "mtime": 1798414515.1075675,
+    "ast_hash": "ed942a6299c9c3c24124610f1f2a0622",
     "semantic_hash": ""
   },
   "frontend/lib/i18n/locales/ecrans.fr.ts": {
-    "mtime": 1798407742.1490195,
-    "ast_hash": "100445d69c329874e934f51c4d7e9249",
+    "mtime": 1798414515.1075675,
+    "ast_hash": "280fb887a3c761c63142fa8fd5bfee3d",
     "semantic_hash": ""
   },
   "frontend/lib/i18n/locales/serveur.ar.json": {
@@ -6872,6 +6867,56 @@
   "mobile/src/shared/ui/PhoneLink.tsx": {
     "mtime": 1798407751.7205157,
     "ast_hash": "6c0fbc05e4b7b7cc6f31e250f55b2fca",
+    "semantic_hash": ""
+  },
+  "backend/logistics/tests/test_edition_trajet_retour.py": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "ea0f344efea0f33035f2dddcbb08059a",
+    "semantic_hash": ""
+  },
+  "frontend/app/(app)/retours/nouveau/ModifierRetour.tsx": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "15f5a21ca017c2d12248088c4869ae7f",
+    "semantic_hash": ""
+  },
+  "frontend/app/(app)/retours/nouveau/ModifierRetourFormulaire.tsx": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "c498207d2c8fdc8ee818926c0164e5b4",
+    "semantic_hash": ""
+  },
+  "frontend/app/(app)/retours/nouveau/PublierRetour.tsx": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "9a1490aac68d77d3c9ed7287e14f3ec8",
+    "semantic_hash": ""
+  },
+  "frontend/app/(app)/retours/nouveau/ReturnTripFields.tsx": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "c879a479f72db146b510a6cdad4817d3",
+    "semantic_hash": ""
+  },
+  "frontend/app/(app)/retours/nouveau/returnTripSubmitHelpers.ts": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "c5e54a3295a791a15803db8ed83bc53d",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/parcours-edition-retour.spec.ts": {
+    "mtime": 1798414515.094606,
+    "ast_hash": "32318539eb7c8748d005703657f9faf5",
+    "semantic_hash": ""
+  },
+  "frontend/lib/returnTrips/edition.test.ts": {
+    "mtime": 1798414515.1098075,
+    "ast_hash": "dfa679babd485766f870199b707e67fc",
+    "semantic_hash": ""
+  },
+  "frontend/lib/returnTrips/edition.ts": {
+    "mtime": 1798414515.1098075,
+    "ast_hash": "190d461edcd9b9c9b9393cb7cfd4feb0",
+    "semantic_hash": ""
+  },
+  "frontend/lib/returnTrips/formulaire.ts": {
+    "mtime": 1798414515.1098075,
+    "ast_hash": "1ff695bddedb5c3f35df2ffbcf70797b",
     "semantic_hash": ""
   }
 }
