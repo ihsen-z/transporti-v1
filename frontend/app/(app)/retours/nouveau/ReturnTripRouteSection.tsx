@@ -1,11 +1,11 @@
 "use client";
 
 import { useId } from "react";
-import type { ReturnTripForm } from "./returnTripFormConfig";
+import type { ReturnTripForm } from "@/lib/returnTrips/formulaire";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 
 import { MapPin, ArrowRight, Info } from "lucide-react";
-import { GOVERNORATES } from "./returnTripFormConfig";
+import { GOVERNORATES } from "@/lib/returnTrips/formulaire";
 import { useVilles } from "@/lib/i18n/textesServeur";
 
 interface ReturnTripRouteSectionProps {

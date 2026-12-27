@@ -77,6 +77,11 @@ export function dateDepartRapide(joursApres: number): string {
     d.setDate(d.getDate() + joursApres);
     d.setHours(8, 0, 0, 0);
   }
+  return versChampDate(d);
+}
+
+/** Date au format de `<input type="datetime-local">`, en heure locale. */
+export function versChampDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -93,3 +98,59 @@ export type ReturnTripForm = {
   price_tnd_min: string;
   description: string;
 };
+
+/** Formulaire vierge. */
+export const FORMULAIRE_VIDE: ReturnTripForm = {
+  pickup_governorate: "",
+  dropoff_governorate: "",
+  pickup_address: "",
+  dropoff_address: "",
+  scheduled_time: "",
+  vehicle_type: "",
+  available_capacity: "",
+  price_tnd_min: "",
+  description: "",
+};
+
+/**
+ * Libellés enregistrés dans l'annonce : ils restent en français quelle que soit
+ * la langue de l'écran, qui les traduit à l'affichage.
+ */
+export const LIBELLES_VEHICULE: Record<string, string> = {
+  camion: "Camion",
+  camionnette: "Camionnette",
+  fourgon: "Fourgon",
+  pickup: "Pickup",
+  remorque: "Remorque",
+};
+
+const CAPACITE_INCONNUE = "Capacité non précisée";
+const SEPARATEUR = " — ";
+
+/** « Camion — 5000 kg » : le véhicule et la place, dans un seul champ texte. */
+export function composerCapacite(type: string, capacite: string): string {
+  const place = capacite || CAPACITE_INCONNUE;
+  return type
+    ? `${LIBELLES_VEHICULE[type] ?? type}${SEPARATEUR}${place}`
+    : place;
+}
+
+/** Inverse de `composerCapacite`. Un texte libre est rendu entier, sans type. */
+export function lireCapacite(texte: string): {
+  type: string;
+  capacite: string;
+} {
+  for (const [type, libelle] of Object.entries(LIBELLES_VEHICULE)) {
+    const prefixe = `${libelle}${SEPARATEUR}`;
+    if (texte.startsWith(prefixe)) {
+      const place = texte.slice(prefixe.length);
+      return { type, capacite: place === CAPACITE_INCONNUE ? "" : place };
+    }
+  }
+  return { type: "", capacite: texte };
+}
+
+/** Adresse enregistrée quand le transporteur n'en précise aucune. */
+export function adresseParDefaut(gouvernorat: string): string {
+  return `Centre ${gouvernorat}`;
+}

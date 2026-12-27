@@ -86,6 +86,20 @@ export const ecransAr = {
     demain: "غدوة",
     toutLeCamion: "الكميون الكل",
     laMoitie: "النصف",
+    modifierTitre: "بدّل رحلتك",
+    modifierSousTitre:
+      "الرحلة تبقى أونلاين : التبديلات متاعك تعوّض الإعلان الحالي.",
+    modifierEnregistrer: "سجّل التبديلات",
+    modifierEnCours: "قاعدين نسجّلو...",
+    modifierRien: "ما فمّا حتى تبديل باش يتسجّل.",
+    modifie: "الرحلة تبدّلت.",
+    modifieDemandesFermees:
+      "الرحلة تبدّلت. الطلبات اللي تستنّى تسكّرت وأصحابها وصلهم إعلام.",
+    modifierEchec: "ما نجمناش نبدّلو الرحلة. عاود جرّب.",
+    modifierPanne: "ما نجمناش نجيبو الرحلة هاذي توّا.",
+    modifierIntrouvable: "الرحلة هاذي موش موجودة ولا تنحّات.",
+    modifierVerrouille: "الرحلة هاذي ما عادش تتبدّل : محجوزة ولا منتهية.",
+    modifierRetourListe: "شوف رحلات الرجوع اللي نشرتها",
     vehicules: {
       camion: "كميون",
       camionnette: "كميون صغير",

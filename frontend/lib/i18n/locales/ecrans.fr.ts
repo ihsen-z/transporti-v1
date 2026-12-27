@@ -88,6 +88,21 @@ export const ecransFr = {
     demain: "Demain",
     toutLeCamion: "Tout le camion",
     laMoitie: "La moitié",
+    modifierTitre: "Modifier votre trajet",
+    modifierSousTitre:
+      "Le trajet reste en ligne : vos changements remplacent l'annonce actuelle.",
+    modifierEnregistrer: "Enregistrer les modifications",
+    modifierEnCours: "Enregistrement...",
+    modifierRien: "Aucune modification à enregistrer.",
+    modifie: "Trajet modifié.",
+    modifieDemandesFermees:
+      "Trajet modifié. Les demandes en attente sont fermées et leurs clients prévenus.",
+    modifierEchec: "Le trajet n'a pas pu être modifié. Réessayez.",
+    modifierPanne: "Impossible de charger ce trajet pour le moment.",
+    modifierIntrouvable: "Ce trajet est introuvable ou a été retiré.",
+    modifierVerrouille:
+      "Ce trajet n'est plus modifiable : il est déjà réservé ou terminé.",
+    modifierRetourListe: "Voir mes retours publiés",
     vehicules: {
       camion: "Camion",
       camionnette: "Camionnette",
