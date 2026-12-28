@@ -377,17 +377,18 @@ export function JobDetailScreen({ nature }: { nature: NatureDeJob }) {
             <TrustSecurityBanner t={t} paymentConfig={paymentConfig} />
 
             {/* D3 — MATCHED: assigned, payment being secured */}
-            {job.status === "MATCHED" && (isOwner || isAssignedTransporter) && (
-              <MissionMatchedPanel
-                job={job}
-                estLeProprietaire={isOwner}
-                estLeTransporteurAssigne={isAssignedTransporter}
-                paiementEnCours={paying}
-                demarrageEnCours={confirmingStart}
-                onPayer={handlePayNow}
-                onConfirmerLeDemarrage={handleConfirmStart}
-              />
-            )}
+            {job.status === "MATCHED" &&
+              (isEngagedClient || isAssignedTransporter) && (
+                <MissionMatchedPanel
+                  job={job}
+                  estLeClient={isEngagedClient}
+                  estLeTransporteurAssigne={isAssignedTransporter}
+                  paiementEnCours={paying}
+                  demarrageEnCours={confirmingStart}
+                  onPayer={handlePayNow}
+                  onConfirmerLeDemarrage={handleConfirmStart}
+                />
+              )}
 
             {/* In Progress Status */}
             {job.status === "IN_PROGRESS" && (

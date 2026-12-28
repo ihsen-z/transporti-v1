@@ -8,6 +8,8 @@ RULES:
 - Metadata always serializable
 """
 import logging
+from functools import partial
+
 from django.utils import timezone
 from django.db import transaction
 
@@ -95,7 +97,12 @@ def notify(
             f"PUSH_TRIGGER_FAILED: notification_id={notification.id}, "
             f"user_id={user.id}, error={str(e)}"
         )
-    
+
+    # L'e-mail part après l'enregistrement : jamais pour une action annulée.
+    from .emails_evenements import envoyer_email_evenement
+    transaction.on_commit(
+        partial(envoyer_email_evenement, user, title, message, metadata or {}))
+
     return notification
 
 

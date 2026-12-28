@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from users.permissions import RequireRole
+from ..expiration import refus_si_expire
 from ..verrous import verrouiller_demande
 from ..models import TransportJob, Offer, ReturnTripRequest
 from ..serializers import (
@@ -93,11 +94,9 @@ class JobTripRequestsView(APIView):
                 {'error': "Ce trajet n'est plus disponible."},
                 status=status.HTTP_400_BAD_REQUEST
             )
-        if job.scheduled_time and job.scheduled_time < timezone.now():
-            return Response(
-                {'error': 'Ce trajet retour est expiré.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        expire = refus_si_expire(job)
+        if expire:
+            return expire
         if job.trip_requests.filter(
             client=request.user, status__in=['PENDING', 'COUNTERED']
         ).exists():
@@ -230,6 +229,9 @@ def _accept_request(request_obj, client_total):
             {'error': "Ce trajet n'est plus disponible."},
             status=status.HTTP_400_BAD_REQUEST
         )
+    expire = refus_si_expire(job)
+    if expire:
+        return None, expire
 
     total = Decimal(str(client_total))
     commission, price_net = derive_net_from_total(job.job_type, total, is_return_trip=True)
@@ -361,6 +363,9 @@ class TripRequestRespondView(APIView):
             return Response({'status': 'rejected', 'message': 'Demande refusée.'})
 
         if action == 'counter':
+            expire = refus_si_expire(trip_request.job)
+            if expire:
+                return expire
             from decimal import Decimal, InvalidOperation
             try:
                 counter = Decimal(str(request.data.get('counter_price', '')))

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Txt } from '@/shared/ui/Txt';
 import { Card } from '@/shared/ui/Card';
 import { Badge } from '@/shared/ui/Badge';
+import { PhoneLink } from '@/shared/ui/PhoneLink';
 import { statusVariant } from '@/shared/ui/statusVariant';
 import { SkeletonList } from '@/shared/ui/SkeletonList';
 import { RouteUnavailable } from '@/shared/ui/RouteUnavailable';
@@ -97,6 +98,13 @@ export function TransporterMissionView({ jobId }: Props) {
           <Txt style={s.client}>
             {t('missions.detail.client', { nom: acceptee.client_name })}
           </Txt>
+        ) : null}
+        {d.client_contact ? (
+          <PhoneLink
+            testID="mission-call-client"
+            name={d.client_contact.name}
+            phone={d.client_contact.phone}
+          />
         ) : null}
         {d.description ? <Txt style={s.description}>{d.description}</Txt> : null}
       </Card>

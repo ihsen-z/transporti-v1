@@ -62,9 +62,11 @@ export function useExtendReturnTrip() {
     }) => {
       const date = new Date(trajet.scheduled_time);
       date.setDate(date.getDate() + jours);
-      const res = await apiClient.patch(`jobs/${trajet.id}/return-trip/`, {
-        scheduled_time: date.toISOString(),
-      });
+      // `closed_requests` : demandes fermées, car elles portaient sur l'ancienne date.
+      const res = await apiClient.patch<{ closed_requests?: number }>(
+        `jobs/${trajet.id}/return-trip/`,
+        { scheduled_time: date.toISOString() },
+      );
       return res.data;
     },
     onSuccess: invalider,

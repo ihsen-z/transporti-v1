@@ -127,7 +127,7 @@ class EmailTests(TestCase):
         self.assertNotIn('application mobile', composer('password_reset', 'fr', ctx)[1])
         ctx['mobile_link'] = 'transporti://r'
         self.assertIn('application mobile : transporti://r', composer('password_reset', 'fr', ctx)[1])
-        self.assertNotIn('Raison', composer('verification_rejected', 'fr', {**self.CTX, 'reason': ''})[1])
+        self.assertNotIn('Motif', composer('account_warning', 'fr', {**self.CTX, 'reason': ''})[1])
 
     def test_le_html_saisi_par_une_personne_est_echappe(self):
         _, _, html = composer('account_warning', 'fr', {

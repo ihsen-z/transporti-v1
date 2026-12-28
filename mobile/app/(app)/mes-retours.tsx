@@ -126,7 +126,10 @@ export default function MesRetoursScreen() {
               trajet={trajet}
               enCours={enCours === trajet.id}
               onProlonger={(tr: ReturnTripDto) =>
-                void executer(tr, () => prolonger.mutateAsync({ trajet: tr }))
+                void executer(tr, async () => {
+                  const { closed_requests } = await prolonger.mutateAsync({ trajet: tr });
+                  if (closed_requests) showToast(t('trips.inventory.requests_closed'));
+                })
               }
               onDupliquer={(tr: ReturnTripDto) =>
                 void executer(tr, () => dupliquer.mutateAsync({ trajet: tr }))

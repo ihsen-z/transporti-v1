@@ -125,7 +125,7 @@ export async function updateReturnTrip(
 export async function extendReturnTrip(
   trajet: ReturnTrip,
   jours = 7,
-): Promise<unknown> {
+): Promise<{ closed_requests?: number }> {
   const nouvelleDate = new Date(trajet.scheduled_time);
   nouvelleDate.setDate(nouvelleDate.getDate() + jours);
   return updateReturnTrip(trajet.id, {

@@ -21,22 +21,33 @@ def _remplir(corps: str, ctx: dict) -> str:
     return '\n'.join(lignes)
 
 
-def _ligne_html(ligne: str) -> str:
+def _ligne_html(ligne: str, liens: bool = True) -> str:
     """
     Une ligne dans SON sens : un lien ou un mot de passe posé dans un message
     arabe reste lisible de gauche à droite. `urlize` échappe le HTML.
+
+    `liens=False` quand le texte cite un autre utilisateur : une adresse qu'il a
+    écrite ne doit pas devenir un lien cliquable dans un e-mail de Transporti.
     """
     if not ligne.strip():
         return '<div style="height:12px;"></div>'
     sens = 'rtl' if _LETTRE_ARABE.search(ligne) else 'ltr'
-    return f'<div dir="{sens}">{urlize(ligne, autoescape=True)}</div>'
+    contenu = urlize(ligne, autoescape=True) if liens else escape(ligne)
+    return f'<div dir="{sens}">{contenu}</div>'
 
 
 def composer(template_key: str, langue: str, ctx: dict) -> tuple[str, str, str]:
     """(sujet, texte brut, HTML) d'un e-mail."""
-    commun = COMMUN[langue]
     textes = TEXTES[template_key][langue]
-    corps = _remplir(textes['corps'], ctx) or commun['repli']
+    corps = _remplir(textes['corps'], ctx) or COMMUN[langue]['repli']
+    brut, html = mettre_en_page(langue, corps, ctx, bouton=textes.get('bouton'))
+    return textes['sujet'], brut, html
+
+
+def mettre_en_page(langue: str, corps: str, ctx: dict, bouton: str | None = None,
+                   liens: bool = True) -> tuple[str, str]:
+    """(texte brut, HTML) d'un corps déjà rédigé : salut, bouton, signature."""
+    commun = COMMUN[langue]
     nom = str(ctx.get('recipient_name') or '').strip()
     salut = f"{commun['bonjour']} {nom}".strip() + commun['virgule']
     # Sans adresse de contact réglée (SUPPORT_EMAIL), la ligne n'est pas écrite.
@@ -52,7 +63,7 @@ def composer(template_key: str, langue: str, ctx: dict) -> tuple[str, str, str]:
 
     arabe = langue == 'ar'
     sens, cote = ('rtl', 'right') if arabe else ('ltr', 'left')
-    contenu = ''.join(_ligne_html(ligne) for ligne in corps.split('\n'))
+    contenu = ''.join(_ligne_html(ligne, liens) for ligne in corps.split('\n'))
     html = f"""<!doctype html>
 <html lang="{langue}" dir="{sens}">
 <body style="margin:0;padding:16px;background:#f3f4f6;">
@@ -65,7 +76,7 @@ def composer(template_key: str, langue: str, ctx: dict) -> tuple[str, str, str]:
         <p style="font-size:16px;margin:0 0 16px;">{escape(salut)}</p>
         <div style="font-size:15px;line-height:1.7;color:#374151;overflow-wrap:anywhere;">{contenu}</div>
         <div style="text-align:center;margin:24px 0 0;">
-            <a href="{escape(ctx['platform_url'])}" style="display:inline-block;background:#1e3a8a;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-weight:bold;">{textes.get('bouton', commun['bouton'])}</a>
+            <a href="{escape(ctx['platform_url'])}" style="display:inline-block;background:#1e3a8a;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-weight:bold;">{bouton or commun['bouton']}</a>
         </div>
     </div>
     <div style="padding:16px 24px;background:#f9fafb;text-align:center;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:0;">
@@ -74,4 +85,4 @@ def composer(template_key: str, langue: str, ctx: dict) -> tuple[str, str, str]:
 </div>
 </body>
 </html>"""
-    return textes['sujet'], brut, html
+    return brut, html

@@ -1,3 +1,4 @@
+import { telephoneValide } from "@/lib/telephone";
 import type React from "react";
 import {
   useCallback,
@@ -96,7 +97,7 @@ export function useClientProfileEdit({ client, setClient }: Options) {
       errors.first_name = t.ecrans.profilClient.prenomCourt;
     if (editLastName.trim().length < 2)
       errors.last_name = t.ecrans.profilClient.nomCourt;
-    if (editPhone.trim() && !/^\+?216?\d{8}$/.test(editPhone.trim())) {
+    if (editPhone.trim() && !telephoneValide(editPhone)) {
       errors.phone = t.ecrans.profilClient.telephoneInvalide;
     }
     if (editBio.trim().length > 500)

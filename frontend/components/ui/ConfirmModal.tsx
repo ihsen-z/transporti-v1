@@ -74,7 +74,7 @@ export default function ConfirmModal({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-50 bg-[#0E2058]/45 animate-fade-in"
+        className="fixed inset-0 z-modal-backdrop bg-[#0E2058]/45 animate-fade-in"
         onClick={loading ? undefined : onCancel}
         aria-hidden="true"
       />
@@ -85,7 +85,7 @@ export default function ConfirmModal({
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-desc"
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+        className="fixed inset-0 z-modal flex items-end sm:items-center justify-center sm:p-4"
       >
         <div
           className="relative w-full max-w-sm overflow-hidden bg-surface shadow-2xl

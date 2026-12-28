@@ -25,7 +25,7 @@ function getActiveIndex(status: string): number {
     case "PUBLISHED":
       return 0;
     case "MATCHED":
-      return 1;
+      return 2;
     case "IN_PROGRESS":
       return 3;
     case "COMPLETED":

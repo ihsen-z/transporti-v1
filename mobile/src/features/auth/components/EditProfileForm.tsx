@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/Button';
 import { colors, spacing, fontSize } from '@/shared/theme';
 import { showToast } from '@/shared/ui/toastStore';
 import { useAuthStore } from '@/core/auth/authStore';
+import { telephoneValide } from '../model/telephone';
 import { useUpdateProfile } from '../api/useUpdateProfile';
 import { Txt } from '@/shared/ui/Txt';
 
@@ -16,7 +17,10 @@ import { Txt } from '@/shared/ui/Txt';
 const schema = z.object({
   first_name: z.string().min(1, 'auth.errors.first_name_required'),
   last_name: z.string().min(1, 'auth.errors.last_name_required'),
-  phone: z.string().min(1, 'auth.errors.phone_required'),
+  phone: z
+      .string()
+      .min(1, 'auth.errors.phone_required')
+      .refine(telephoneValide, 'auth.errors.phone_invalid'),
 });
 
 type FormValues = z.infer<typeof schema>;

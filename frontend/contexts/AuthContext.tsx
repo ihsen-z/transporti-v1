@@ -2,6 +2,10 @@
 
 import { getSavedLocale } from "@/lib/i18n/useAppI18n";
 import {
+  lireErreurInscription,
+  type ErreurInscription,
+} from "@/lib/auth/erreurInscription";
+import {
   createContext,
   useContext,
   useState,
@@ -95,7 +99,7 @@ interface AuthContextType {
   /** Real register — creates account via backend API */
   registerWithCredentials: (
     payload: RegisterPayload,
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{ success: boolean; error?: ErreurInscription }>;
   /** Social login — exchanges provider token for Transporti JWT */
   loginWithSocialToken: (
     provider: "google" | "facebook",
@@ -271,7 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerWithCredentials = useCallback(
     async (
       payload: RegisterPayload,
-    ): Promise<{ success: boolean; error?: string }> => {
+    ): Promise<{ success: boolean; error?: ErreurInscription }> => {
       setIsLoading(true);
       try {
         const data = await apiClient.post<AuthApiResponse>(
@@ -294,11 +298,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: true };
       } catch (err) {
         if (err instanceof ApiError && err.body) {
-          const messages = Object.values(err.body).flat();
-          return {
-            success: false,
-            error: messages[0] ? String(messages[0]) : undefined,
-          };
+          return { success: false, error: lireErreurInscription(err.body) };
         }
         // Pas de motif : l'écran affiche son message, traduit.
         return { success: false };

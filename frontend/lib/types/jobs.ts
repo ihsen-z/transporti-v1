@@ -58,6 +58,8 @@ export interface JobDetail extends JobListItem {
     review_count?: number;
     total_price?: string;
   } | null;
+  /** Le client, servi au seul transporteur engagé, dès l'accord. */
+  client_contact?: { id: number; name: string; phone: string | null } | null;
   offers_count: number;
   client_confirmed?: boolean;
   has_reviewed?: boolean;

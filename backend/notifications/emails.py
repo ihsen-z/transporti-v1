@@ -164,17 +164,6 @@ def send_warning_email(user, reason: str) -> bool:
     )
 
 
-def notify_verification_status(user, approved: bool, reason: str = ''):
-    """Notify transporter about verification result."""
-    template = 'verification_approved' if approved else 'verification_rejected'
-    send_transactional_email(
-        template,
-        recipient_email=user.email,
-        recipient_name=user.first_name,
-        context={'reason': reason},
-    )
-
-
 def notify_welcome(user):
     """Send welcome email on registration."""
     send_transactional_email(

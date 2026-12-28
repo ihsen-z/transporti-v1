@@ -3,8 +3,9 @@
 import type { JobDetail } from "@/lib/types/jobs";
 import type { AppTranslationKeys } from "@/lib/i18n/useAppI18n";
 import { formatTND } from "@/lib/format";
-import { Truck, ArrowRight, Phone } from "lucide-react";
+import { Truck, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CallLink } from "./CallLink";
 
 interface AcceptedTransporterCardProps {
   job: JobDetail;
@@ -21,8 +22,13 @@ export default function AcceptedTransporterCard({
   return (
     <>
       {job.accepted_transporter &&
-        (job.status === "IN_PROGRESS" || isCompleted) && (
-          <div className="mt-6 bg-surface rounded-card shadow-card p-5">
+        (job.status === "MATCHED" ||
+          job.status === "IN_PROGRESS" ||
+          isCompleted) && (
+          <div
+            data-testid="mission-transporter"
+            className="mt-6 bg-surface rounded-card shadow-card p-5"
+          >
             <h3 className="text-[14px] font-bold text-ink-700 mb-3 flex items-center gap-2">
               <Truck className="w-4 h-4 text-brand-600" />
               {t.jobDetail.assignedTransporter}
@@ -43,12 +49,6 @@ export default function AcceptedTransporterCard({
                   >
                     {job.accepted_transporter.name}
                   </Link>
-                  {job.accepted_transporter.phone && (
-                    <p className="text-xs text-neutral-500">
-                      <Phone className="me-1 inline h-3 w-3" aria-hidden />
-                      {job.accepted_transporter.phone}
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="text-end">
@@ -60,6 +60,11 @@ export default function AcceptedTransporterCard({
                 </p>
               </div>
             </div>
+            <CallLink
+              name={job.accepted_transporter.name ?? ""}
+              phone={job.accepted_transporter.phone}
+              testId="mission-call-transporter"
+            />
             {/* P2-06: Quick link to profile */}
             <Link
               href={`/profile/${job.accepted_transporter.id}`}
