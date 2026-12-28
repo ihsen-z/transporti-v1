@@ -231,6 +231,10 @@ remplir ces variables :
 
 ## 3. Neon : la base de données
 
+> **Une base Render existe déjà avec des données ?** Suivez plutôt
+> [`GUIDE_BASCULE_NEON.md`](./GUIDE_BASCULE_NEON.md) : cette section crée une
+> base vide, sans copier l'ancienne.
+
 ### 3.1 Créer le compte et le projet
 
 1. Inscrivez-vous sur https://console.neon.tech (offre **Free**, sans carte

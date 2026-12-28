@@ -17,6 +17,7 @@ tient à jour. Ce qui est dans `archive/` est daté et ne bouge plus.
 | Guide | Pour |
 | --- | --- |
 | [`GUIDE_MISE_EN_PRODUCTION_RENDER.md`](./guides/GUIDE_MISE_EN_PRODUCTION_RENDER.md) | Déployer, variables d'environnement, base, tâches planifiées |
+| [`GUIDE_BASCULE_NEON.md`](./guides/GUIDE_BASCULE_NEON.md) | Copier la base de Render vers Neon avant le 05/01/2027 |
 | [`GUIDE_LANCEMENT_EMULATEUR.md`](./guides/GUIDE_LANCEMENT_EMULATEUR.md) | Lancer l'application sur l'émulateur Android |
 | [`GUIDE_TEST_TELEPHONE.md`](./guides/GUIDE_TEST_TELEPHONE.md) | Tester sur un vrai téléphone |
 | [`GUIDE_APK_PILOTE.md`](./guides/GUIDE_APK_PILOTE.md) | Construire l'APK remis aux transporteurs pilotes |
